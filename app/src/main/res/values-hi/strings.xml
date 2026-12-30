@@ -67,7 +67,7 @@
     <string name="search_apps">ऐप खोजें</string>
     <string name="commands">कमांड</string>
     <string name="privacy">निजता</string>
-    <string name="privacy_body">सूचनाएँ इसी फ़ोन पर पढ़ी और रखी जाती हैं और कहीं नहीं भेजी जातीं। टेक्स्ट और तस्वीरें सिर्फ़ भेजें दबाने पर आपके चुने ऐप को जाती हैं। मौसम चालू करने पर आपकी अनुमानित जगह open-meteo.com को भेजी जाती है। आवाज़ को फ़ोन की स्पीच सेवा टेक्स्ट में बदलती है, जो इंटरनेट इस्तेमाल कर सकती है।</string>
+    <string name="privacy_body">सूचनाएँ इसी फ़ोन पर पढ़ी और रखी जाती हैं और कहीं नहीं भेजी जातीं। टेक्स्ट और तस्वीरें सिर्फ़ भेजें दबाने पर आपके चुने ऐप को जाती हैं। मौसम चालू करने पर आपकी अनुमानित जगह open-meteo.com को भेजी जाती है। आवाज़ को फ़ोन की स्पीच सेवा टेक्स्ट में बदलती है, जो इंटरनेट इस्तेमाल कर सकती है। आपके जोड़े समाचार फ़ीड उनकी साइट से लिए जाते हैं।</string>
     <string name="money_hidden">रकम दबाने तक छिपी रहती है</string>
     <string name="welcome_see_title">जो भी आया, एक जगह</string>
     <string name="welcome_see_body">Dawnly इसी फ़ोन पर आपकी सूचनाएँ पढ़कर छाँटता है। वे फ़ोन से बाहर नहीं जातीं।</string>
@@ -208,7 +208,7 @@
     <string name="size_large">बड़ा</string>
     <string name="news">समाचार</string>
     <string name="news_choose">समाचार ऐप चुनें</string>
-    <string name="news_empty">आपके समाचार ऐप जैसे ही सुर्खियाँ भेजते हैं, वे यहाँ दिखती हैं।</string>
+    <string name="news_empty">कोई समाचार साइट जोड़ें या समाचार ऐप चुनें।</string>
     <string name="icon_shape">आइकन का आकार-रूप</string>
     <string name="shape_circle">गोल</string>
     <string name="shape_rounded">गोल कोने</string>
@@ -219,4 +219,8 @@
     <string name="backed_up">सहेजा गया</string>
     <string name="restored">सेटिंग वापस आ गईं</string>
     <string name="file_failed">वह फ़ाइल काम नहीं आई</string>
+    <string name="news_sources">समाचार के स्रोत</string>
+    <string name="feed_address">साइट या फ़ीड का पता</string>
+    <string name="feed_add">जोड़ें</string>
+    <string name="feed_failed">उस पते पर कोई फ़ीड नहीं मिली</string>
 </resources>

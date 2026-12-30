@@ -66,7 +66,7 @@
     <string name="search_apps">搜索应用</string>
     <string name="commands">指令</string>
     <string name="privacy">隐私</string>
-    <string name="privacy_body">通知只在本机读取和保存，不会发送到任何地方。文字和图片只有在你点按发送后才会交给所选应用。开启天气后，你的大致位置会发送到 open-meteo.com。语音由手机的语音服务转成文字，该服务可能联网。</string>
+    <string name="privacy_body">通知只在本机读取和保存，不会发送到任何地方。文字和图片只有在你点按发送后才会交给所选应用。开启天气后，你的大致位置会发送到 open-meteo.com。语音由手机的语音服务转成文字，该服务可能联网。 你添加的订阅源从其网站获取。</string>
     <string name="money_hidden">金额会隐藏，点按后显示</string>
     <string name="welcome_see_title">新消息都在一处</string>
     <string name="welcome_see_body">Dawnly 在本机读取并整理通知，通知不会离开手机。</string>
@@ -205,7 +205,7 @@
     <string name="size_large">大</string>
     <string name="news">新闻</string>
     <string name="news_choose">选择新闻应用</string>
-    <string name="news_empty">新闻应用发来的标题会显示在这里。</string>
+    <string name="news_empty">添加新闻网站或选择新闻应用。</string>
     <string name="icon_shape">图标形状</string>
     <string name="shape_circle">圆形</string>
     <string name="shape_rounded">圆角</string>
@@ -216,4 +216,8 @@
     <string name="backed_up">已保存</string>
     <string name="restored">设置已恢复</string>
     <string name="file_failed">无法使用该文件</string>
+    <string name="news_sources">新闻来源</string>
+    <string name="feed_address">网站或订阅源地址</string>
+    <string name="feed_add">添加</string>
+    <string name="feed_failed">该地址没有找到订阅源</string>
 </resources>

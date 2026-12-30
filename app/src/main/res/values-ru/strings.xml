@@ -69,7 +69,7 @@
     <string name="search_apps">Поиск приложений</string>
     <string name="commands">Команды</string>
     <string name="privacy">Конфиденциальность</string>
-    <string name="privacy_body">Уведомления читаются и хранятся на этом телефоне и никуда не отправляются. Текст и изображения уходят только после нажатия «Отправить», в выбранное приложение. Если включить погоду, примерное местоположение отправляется на open-meteo.com. Голос в текст переводит служба распознавания телефона, она может использовать интернет.</string>
+    <string name="privacy_body">Уведомления читаются и хранятся на этом телефоне и никуда не отправляются. Текст и изображения уходят только после нажатия «Отправить», в выбранное приложение. Если включить погоду, примерное местоположение отправляется на open-meteo.com. Голос в текст переводит служба распознавания телефона, она может использовать интернет. Добавленные ленты загружаются с их сайтов.</string>
     <string name="money_hidden">Суммы скрыты, пока не нажмёте</string>
     <string name="welcome_see_title">Всё новое в одном месте</string>
     <string name="welcome_see_body">Dawnly читает уведомления на этом телефоне и раскладывает их. Они его не покидают.</string>
@@ -214,7 +214,7 @@
     <string name="size_large">Крупный</string>
     <string name="news">Новости</string>
     <string name="news_choose">Выбрать новостные приложения</string>
-    <string name="news_empty">Заголовки появляются здесь, когда их присылают новостные приложения.</string>
+    <string name="news_empty">Добавьте новостной сайт или выберите приложение.</string>
     <string name="icon_shape">Форма значков</string>
     <string name="shape_circle">Круг</string>
     <string name="shape_rounded">Скруглённые</string>
@@ -225,4 +225,8 @@
     <string name="backed_up">Сохранено</string>
     <string name="restored">Настройки восстановлены</string>
     <string name="file_failed">Этот файл не подошёл</string>
+    <string name="news_sources">Источники новостей</string>
+    <string name="feed_address">Адрес сайта или ленты</string>
+    <string name="feed_add">Добавить</string>
+    <string name="feed_failed">По этому адресу ленты нет</string>
 </resources>

@@ -68,7 +68,7 @@
     <string name="search_apps">Chercher une appli</string>
     <string name="commands">Commandes</string>
     <string name="privacy">Confidentialité</string>
-    <string name="privacy_body">Les notifications sont lues et restent sur ce téléphone, sans être envoyées nulle part. Le texte et les images ne partent que lorsque vous touchez envoyer, vers l’appli choisie. Si vous activez la météo, votre position approximative est envoyée à open-meteo.com. Le service vocal du téléphone transcrit la voix et peut utiliser internet.</string>
+    <string name="privacy_body">Les notifications sont lues et restent sur ce téléphone, sans être envoyées nulle part. Le texte et les images ne partent que lorsque vous touchez envoyer, vers l’appli choisie. Si vous activez la météo, votre position approximative est envoyée à open-meteo.com. Le service vocal du téléphone transcrit la voix et peut utiliser internet. Les flux que vous ajoutez sont chargés depuis leurs sites.</string>
     <string name="money_hidden">Les montants restent masqués jusqu\'au toucher</string>
     <string name="welcome_see_title">Tout ce qui arrive, au même endroit</string>
     <string name="welcome_see_body">Dawnly lit vos notifications sur ce téléphone et les trie. Elles n’en sortent jamais.</string>
@@ -211,7 +211,7 @@
     <string name="size_large">Grande</string>
     <string name="news">Actualités</string>
     <string name="news_choose">Choisir les applis d’actualité</string>
-    <string name="news_empty">Les titres s’affichent ici quand vos applis d’actualité les envoient.</string>
+    <string name="news_empty">Ajoutez un site d’actualité ou choisissez une appli.</string>
     <string name="icon_shape">Forme des icônes</string>
     <string name="shape_circle">Rond</string>
     <string name="shape_rounded">Arrondi</string>
@@ -222,4 +222,8 @@
     <string name="backed_up">Enregistré</string>
     <string name="restored">Réglages restaurés</string>
     <string name="file_failed">Ce fichier n’a pas pu être utilisé</string>
+    <string name="news_sources">Sources d’actualité</string>
+    <string name="feed_address">Adresse du site ou du flux</string>
+    <string name="feed_add">Ajouter</string>
+    <string name="feed_failed">Aucun flux à cette adresse</string>
 </resources>

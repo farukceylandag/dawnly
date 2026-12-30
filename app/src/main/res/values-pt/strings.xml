@@ -68,7 +68,7 @@
     <string name="search_apps">Buscar apps</string>
     <string name="commands">Comandos</string>
     <string name="privacy">Privacidade</string>
-    <string name="privacy_body">As notificações são lidas, ficam neste telefone e não são enviadas a lugar nenhum. Texto e imagens só saem quando você toca em enviar, para o app escolhido. Se ativar o tempo, sua localização aproximada é enviada ao open-meteo.com. A voz vira texto pelo serviço de fala do telefone, que pode usar a internet.</string>
+    <string name="privacy_body">As notificações são lidas, ficam neste telefone e não são enviadas a lugar nenhum. Texto e imagens só saem quando você toca em enviar, para o app escolhido. Se ativar o tempo, sua localização aproximada é enviada ao open-meteo.com. A voz vira texto pelo serviço de fala do telefone, que pode usar a internet. Os feeds que você adiciona são baixados dos próprios sites.</string>
     <string name="money_hidden">Os valores ficam ocultos até você tocar</string>
     <string name="welcome_see_title">Tudo o que chega, em um lugar</string>
     <string name="welcome_see_body">O Dawnly lê suas notificações neste telefone e as organiza. Elas nunca saem dele.</string>
@@ -211,7 +211,7 @@
     <string name="size_large">Grande</string>
     <string name="news">Notícias</string>
     <string name="news_choose">Escolher apps de notícias</string>
-    <string name="news_empty">As manchetes aparecem aqui quando seus apps de notícias as enviam.</string>
+    <string name="news_empty">Adicione um site de notícias ou escolha um app.</string>
     <string name="icon_shape">Formato dos ícones</string>
     <string name="shape_circle">Círculo</string>
     <string name="shape_rounded">Arredondado</string>
@@ -222,4 +222,8 @@
     <string name="backed_up">Salvo</string>
     <string name="restored">Ajustes restaurados</string>
     <string name="file_failed">Não foi possível usar esse arquivo</string>
+    <string name="news_sources">Fontes de notícias</string>
+    <string name="feed_address">Endereço do site ou do feed</string>
+    <string name="feed_add">Adicionar</string>
+    <string name="feed_failed">Nenhum feed nesse endereço</string>
 </resources>

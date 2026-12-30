@@ -68,7 +68,7 @@
     <string name="search_apps">Search apps</string>
     <string name="commands">Commands</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_body">Notifications are read and kept on this phone and are never sent anywhere. Text and images leave only when you tap send, to the app you picked. If you turn on the weather, your rough location is sent to open-meteo.com. Voice is turned into text by the phone’s speech service, which may use the internet.</string>
+    <string name="privacy_body">Notifications are read and kept on this phone and are never sent anywhere. Text and images leave only when you tap send, to the app you picked. If you turn on the weather, your rough location is sent to open-meteo.com. Voice is turned into text by the phone’s speech service, which may use the internet. News feeds you add are fetched from their own sites.</string>
     <string name="money_hidden">Amounts stay hidden until tapped</string>
     <string name="welcome_see_title">See what arrived, in one place</string>
     <string name="welcome_see_body">Dawnly reads your notifications on this phone and sorts them. They never leave it.</string>
@@ -209,7 +209,7 @@
     <string name="size_large">Large</string>
     <string name="news">News</string>
     <string name="news_choose">Choose news apps</string>
-    <string name="news_empty">Headlines appear here as your news apps send them.</string>
+    <string name="news_empty">Add a news site or choose a news app.</string>
     <string name="icon_shape">Icon shape</string>
     <string name="shape_circle">Circle</string>
     <string name="shape_rounded">Rounded</string>
@@ -220,4 +220,8 @@
     <string name="backed_up">Saved</string>
     <string name="restored">Settings restored</string>
     <string name="file_failed">That file could not be used</string>
+    <string name="news_sources">News sources</string>
+    <string name="feed_address">Feed or site address</string>
+    <string name="feed_add">Add</string>
+    <string name="feed_failed">No feed was found at that address</string>
 </resources>

@@ -66,7 +66,7 @@
     <string name="search_apps">アプリを検索</string>
     <string name="commands">コマンド</string>
     <string name="privacy">プライバシー</string>
-    <string name="privacy_body">通知はこの端末内で読み取り、保存し、どこにも送りません。文章と画像は送信を押したときだけ、選んだアプリに渡ります。天気をオンにすると、おおよその位置が open-meteo.com に送られます。音声は端末の音声認識サービスが文字にします。その際インターネットを使うことがあります。</string>
+    <string name="privacy_body">通知はこの端末内で読み取り、保存し、どこにも送りません。文章と画像は送信を押したときだけ、選んだアプリに渡ります。天気をオンにすると、おおよその位置が open-meteo.com に送られます。音声は端末の音声認識サービスが文字にします。その際インターネットを使うことがあります。 追加したフィードは各サイトから取得します。</string>
     <string name="money_hidden">金額はタップするまで隠れます</string>
     <string name="welcome_see_title">届いたものをまとめて</string>
     <string name="welcome_see_body">Dawnly はこの端末で通知を読み取り、整理します。通知が外に出ることはありません。</string>
@@ -205,7 +205,7 @@
     <string name="size_large">大</string>
     <string name="news">ニュース</string>
     <string name="news_choose">ニュースアプリを選ぶ</string>
-    <string name="news_empty">ニュースアプリから届いた見出しがここに並びます。</string>
+    <string name="news_empty">ニュースサイトを追加するか、アプリを選んでください。</string>
     <string name="icon_shape">アイコンの形</string>
     <string name="shape_circle">丸</string>
     <string name="shape_rounded">角丸</string>
@@ -216,4 +216,8 @@
     <string name="backed_up">保存しました</string>
     <string name="restored">設定を復元しました</string>
     <string name="file_failed">そのファイルは使えませんでした</string>
+    <string name="news_sources">ニュースの提供元</string>
+    <string name="feed_address">サイトまたはフィードのアドレス</string>
+    <string name="feed_add">追加</string>
+    <string name="feed_failed">そのアドレスにフィードはありません</string>
 </resources>

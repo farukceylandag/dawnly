@@ -71,7 +71,7 @@
     <string name="search_apps">ابحث في التطبيقات</string>
     <string name="commands">الأوامر</string>
     <string name="privacy">الخصوصية</string>
-    <string name="privacy_body">تُقرأ الإشعارات وتبقى على هذا الهاتف ولا تُرسل إلى أي مكان. لا يخرج النص والصور إلا عندما تضغط إرسال، إلى التطبيق الذي اخترته. إذا فعّلت الطقس يُرسل موقعك التقريبي إلى open-meteo.com. تحوّل خدمة الكلام في الهاتف الصوت إلى نص، وقد تستخدم الإنترنت.</string>
+    <string name="privacy_body">تُقرأ الإشعارات وتبقى على هذا الهاتف ولا تُرسل إلى أي مكان. لا يخرج النص والصور إلا عندما تضغط إرسال، إلى التطبيق الذي اخترته. إذا فعّلت الطقس يُرسل موقعك التقريبي إلى open-meteo.com. تحوّل خدمة الكلام في الهاتف الصوت إلى نص، وقد تستخدم الإنترنت. تُجلب خلاصات الأخبار التي تضيفها من مواقعها.</string>
     <string name="money_hidden">تبقى المبالغ مخفية حتى تضغط</string>
     <string name="welcome_see_title">كل ما يصل في مكان واحد</string>
     <string name="welcome_see_body">يقرأ Dawnly إشعاراتك على هذا الهاتف ويرتبها. لا تغادره أبدًا.</string>
@@ -220,7 +220,7 @@
     <string name="size_large">كبير</string>
     <string name="news">الأخبار</string>
     <string name="news_choose">اختر تطبيقات الأخبار</string>
-    <string name="news_empty">تظهر العناوين هنا كلما أرسلتها تطبيقات الأخبار.</string>
+    <string name="news_empty">أضف موقع أخبار أو اختر تطبيق أخبار.</string>
     <string name="icon_shape">شكل الأيقونة</string>
     <string name="shape_circle">دائرة</string>
     <string name="shape_rounded">مستدير</string>
@@ -231,4 +231,8 @@
     <string name="backed_up">تم الحفظ</string>
     <string name="restored">تمت استعادة الإعدادات</string>
     <string name="file_failed">تعذر استخدام هذا الملف</string>
+    <string name="news_sources">مصادر الأخبار</string>
+    <string name="feed_address">عنوان الموقع أو الخلاصة</string>
+    <string name="feed_add">إضافة</string>
+    <string name="feed_failed">لم يُعثر على خلاصة في هذا العنوان</string>
 </resources>

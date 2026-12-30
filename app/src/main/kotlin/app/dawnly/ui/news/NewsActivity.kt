@@ -1,37 +1,46 @@
 package app.dawnly.ui.news
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
+import android.net.Uri
 import android.os.Bundle
 import android.os.Process
+import android.text.format.DateUtils
+import android.view.View
 import android.view.WindowInsets
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.data.CardStore
+import app.dawnly.data.Feeds
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.CardViews
 import app.dawnly.ui.Style
+import app.dawnly.ui.open
 import app.dawnly.ui.redraw
 import app.dawnly.ui.setPullableContent
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.showWallpaperIfChosen
 
 /**
- * The page left of the home screen: what the owner's news apps have sent. An app shares nothing with
- * others but its notifications, so those headlines are the news there is.
+ * The page left of the home screen: stories from the feeds the owner added, and what chosen news apps
+ * have sent as notifications, the newest first.
  */
 class NewsActivity : Activity() {
     private val style by lazy { Style(this) }
     private val user by lazy { UserStore(this) }
     private val cards by lazy { CardViews(this, style, ::show) }
+    private val feeds by lazy { Feeds(this) }
 
     override fun onResume() {
         super.onResume()
         DawnlyListener.onChange = ::show
         show()
+        feeds.refresh(::show)
     }
 
     override fun onPause() {
@@ -44,24 +53,26 @@ class NewsActivity : Activity() {
         val top = style.row()
         val title = style.text(getString(R.string.news), Style.Text.DISPLAY, Style.Weight.STRONG)
         top.addView(title, style.filling())
-        val choose = style.iconButton(R.drawable.ic_settings, getString(R.string.news_choose))
-        choose.setOnClickListener { chooseApps() }
+        val choose = style.iconButton(R.drawable.ic_settings, getString(R.string.news_sources))
+        choose.setOnClickListener { chooseSources() }
         top.addView(choose, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
 
         val list = style.column()
         list.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(24))
         list.addView(top)
         val chosen = user.newsApps
-        val headlines = CardStore(this).load().filter { it.packageName in chosen }.sortedByDescending { it.time }
-        if (chosen.isEmpty()) {
-            val add = style.button(getString(R.string.news_choose), drawable = R.drawable.ic_add) { chooseApps() }
+        val sent = CardStore(this).load().filter { it.packageName in chosen }.map { it.time to cards.view(it) }
+        val news = (sent + feeds.stories().map { it.time to story(it) }).sortedByDescending { it.first }
+        if (chosen.isEmpty() && feeds.sources.isEmpty()) {
+            val add =
+                style.button(getString(R.string.news_sources), drawable = R.drawable.ic_add) { chooseSources() }
             list.addView(add, style.below(24))
         }
-        if (headlines.isEmpty()) {
+        if (news.isEmpty()) {
             val none = style.text(getString(R.string.news_empty), Style.Text.BODY, tint = style.muted)
             list.addView(none, style.below(16))
         }
-        headlines.forEach { list.addView(cards.view(it), style.below(8)) }
+        news.forEach { list.addView(it.second, style.below(8)) }
 
         val screen =
             ScrollView(this).apply {
@@ -77,6 +88,80 @@ class NewsActivity : Activity() {
         setPullableContent(screen)
         showWallpaperIfChosen()
     }
+
+    private fun story(story: Feeds.Story): View {
+        val card = style.column()
+        card.background = style.glass(CARD_RADIUS)
+        card.setPadding(style.dp(18), style.dp(14), style.dp(18), style.dp(14))
+        val ago = if (story.time == 0L) "" else "  ·  " + DateUtils.getRelativeTimeSpanString(story.time)
+        card.addView(style.text(story.source + ago, Style.Text.CAPTION, tint = style.muted, maxLines = 1))
+        card.addView(style.text(story.title, Style.Text.BODY, Style.Weight.STRONG, maxLines = 3), style.below(4))
+        card.isClickable = true
+        card.isFocusable = true
+        card.setOnClickListener {
+            val read = Intent(Intent.ACTION_VIEW, Uri.parse(story.link))
+            if (!open(read)) Toast.makeText(this, R.string.app_refused, Toast.LENGTH_LONG).show()
+        }
+        return card
+    }
+
+    /** Feeds added by address or from a short list, and news apps. */
+    private fun chooseSources(): Unit =
+        showSheet(style, getString(R.string.news_sources)) { body, close ->
+            feeds.sources.sorted().forEach { source ->
+                val name = source.substringAfter("://").removePrefix("www.").trimEnd('/')
+                val remove =
+                    style.chip(name, R.drawable.ic_close, false) {
+                        feeds.remove(source)
+                        close()
+                        show()
+                        chooseSources()
+                    }
+                remove.contentDescription = "${getString(R.string.delete)} $name"
+                body.addView(style.flow().apply { addView(remove) }, style.below(8))
+            }
+
+            fun add(address: String) {
+                close()
+                feeds.add(address) { found ->
+                    if (!found) Toast.makeText(this, R.string.feed_failed, Toast.LENGTH_LONG).show()
+                    if (!isDestroyed) show()
+                }
+            }
+            val field = style.field(getString(R.string.feed_address), maxLines = 1)
+            body.addView(field, style.below(12))
+            val save = getString(R.string.feed_add)
+            body.addView(style.button(save, drawable = R.drawable.ic_add) { add("${field.text}") }, style.below(8))
+            val flow = style.flow()
+            suggestions()
+                .filter { it.second !in feeds.sources }
+                .forEach { (name, address) ->
+                    flow.addView(style.chip(name, R.drawable.ic_add, false) { add(address) })
+                }
+            body.addView(flow, style.below(8))
+            val fromApps =
+                style.link(getString(R.string.news_choose)) {
+                    close()
+                    chooseApps()
+                }
+            body.addView(fromApps, style.below(12))
+        }
+
+    private fun suggestions() =
+        if (resources.configuration.locales[0].language == "tr") {
+            listOf(
+                "BBC Türkçe" to "https://feeds.bbci.co.uk/turkce/rss.xml",
+                "NTV" to "https://www.ntv.com.tr/gundem.rss",
+                "Anadolu Ajansı" to "https://www.aa.com.tr/tr/rss/default?cat=guncel",
+                "Webtekno" to "https://www.webtekno.com/rss.xml",
+            )
+        } else {
+            listOf(
+                "BBC News" to "https://feeds.bbci.co.uk/news/rss.xml",
+                "The Verge" to "https://www.theverge.com/rss/index.xml",
+                "Hacker News" to "https://hnrss.org/frontpage",
+            )
+        }
 
     /** Every app on the phone, those that call themselves news apps first. */
     private fun chooseApps() =
@@ -103,4 +188,8 @@ class NewsActivity : Activity() {
                 }
             body.addView(pane, style.below(12))
         }
+
+    private companion object {
+        const val CARD_RADIUS = 26
+    }
 }

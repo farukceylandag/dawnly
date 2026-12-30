@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Frosted glass in layers: the tone, two soft lights in it, a sheen and a lit rim. -->
+<!-- Clear glass in layers, so the wallpaper shows through: the tone, two soft lights in it, a sheen and a lit rim. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape>
             <gradient
                 android:angle="270"
-                android:centerColor="@color/sea_middle"
-                android:endColor="@color/sea_low"
-                android:startColor="@color/sea_top" />
+                android:centerColor="#8CE6F0F7"
+                android:endColor="#99C6E0F2"
+                android:startColor="#99A9D6F5" />
             <corners android:radius="@android:dimen/system_app_widget_background_radius" />
         </shape>
     </item>
@@ -18,7 +18,7 @@
                 android:centerY="0.08"
                 android:endColor="@android:color/transparent"
                 android:gradientRadius="130dp"
-                android:startColor="@color/sea_one"
+                android:startColor="#806FC3FF"
                 android:type="radial" />
             <corners android:radius="@android:dimen/system_app_widget_background_radius" />
         </shape>
@@ -30,7 +30,7 @@
                 android:centerY="1.0"
                 android:endColor="@android:color/transparent"
                 android:gradientRadius="150dp"
-                android:startColor="@color/sea_three"
+                android:startColor="#66A3DCEB"
                 android:type="radial" />
             <corners android:radius="@android:dimen/system_app_widget_background_radius" />
         </shape>

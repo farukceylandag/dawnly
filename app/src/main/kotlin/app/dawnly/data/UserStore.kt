@@ -263,6 +263,11 @@ class UserStore(
         get() = preferences.getStringSet("hiddenOnCards", null).orEmpty().toSet()
         set(value) = preferences.edit().putStringSet("hiddenOnCards", value).apply()
 
+    /** Addresses of the news feeds listed on the news page. */
+    var feeds: Set<String>
+        get() = preferences.getStringSet("feeds", null).orEmpty().toSet()
+        set(value) = preferences.edit().putStringSet("feeds", value).apply()
+
     /** Whose notifications are listed on the news page. */
     var newsApps: Set<String>
         get() = preferences.getStringSet("newsApps", null).orEmpty().toSet()

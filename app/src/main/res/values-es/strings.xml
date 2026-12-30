@@ -68,7 +68,7 @@
     <string name="search_apps">Buscar apps</string>
     <string name="commands">Comandos</string>
     <string name="privacy">Privacidad</string>
-    <string name="privacy_body">Las notificaciones se leen y se quedan en este teléfono y no se envían a ningún sitio. El texto y las imágenes solo salen al tocar enviar, a la app elegida. Si activas el tiempo, tu ubicación aproximada se envía a open-meteo.com. El servicio de voz del teléfono convierte la voz en texto y puede usar internet.</string>
+    <string name="privacy_body">Las notificaciones se leen y se quedan en este teléfono y no se envían a ningún sitio. El texto y las imágenes solo salen al tocar enviar, a la app elegida. Si activas el tiempo, tu ubicación aproximada se envía a open-meteo.com. El servicio de voz del teléfono convierte la voz en texto y puede usar internet. Los canales de noticias que añades se descargan de sus sitios.</string>
     <string name="money_hidden">Los importes se ocultan hasta que los tocas</string>
     <string name="welcome_see_title">Todo lo que llega, en un sitio</string>
     <string name="welcome_see_body">Dawnly lee tus notificaciones en este teléfono y las ordena. Nunca salen de él.</string>
@@ -211,7 +211,7 @@
     <string name="size_large">Grande</string>
     <string name="news">Noticias</string>
     <string name="news_choose">Elegir apps de noticias</string>
-    <string name="news_empty">Los titulares aparecen aquí cuando tus apps de noticias los envían.</string>
+    <string name="news_empty">Añade un sitio de noticias o elige una app.</string>
     <string name="icon_shape">Forma del icono</string>
     <string name="shape_circle">Círculo</string>
     <string name="shape_rounded">Redondeado</string>
@@ -222,4 +222,8 @@
     <string name="backed_up">Guardado</string>
     <string name="restored">Ajustes restaurados</string>
     <string name="file_failed">No se pudo usar ese archivo</string>
+    <string name="news_sources">Fuentes de noticias</string>
+    <string name="feed_address">Dirección del sitio o del canal</string>
+    <string name="feed_add">Añadir</string>
+    <string name="feed_failed">No se encontró ningún canal en esa dirección</string>
 </resources>

@@ -67,7 +67,7 @@
     <string name="search_apps">Uygulama ara</string>
     <string name="commands">Komutlar</string>
     <string name="privacy">Gizlilik</string>
-    <string name="privacy_body">Bildirimler bu telefonda okunur, burada kalır ve hiçbir yere gönderilmez. Metin ve görseller yalnız gönder’e dokunduğunda, seçtiğin uygulamaya gider. Hava durumunu açarsan yaklaşık konumun open-meteo.com’a gönderilir. Sesi yazıya telefonun konuşma hizmeti çevirir; o internet kullanabilir.</string>
+    <string name="privacy_body">Bildirimler bu telefonda okunur, burada kalır ve hiçbir yere gönderilmez. Metin ve görseller yalnız gönder’e dokunduğunda, seçtiğin uygulamaya gider. Hava durumunu açarsan yaklaşık konumun open-meteo.com’a gönderilir. Sesi yazıya telefonun konuşma hizmeti çevirir; o internet kullanabilir. Eklediğiniz haber akışları kendi sitelerinden alınır.</string>
     <string name="money_hidden">Tutarlar dokunana kadar gizli kalır</string>
     <string name="welcome_see_title">Gelen her şey tek yerde</string>
     <string name="welcome_see_body">Dawnly bildirimlerini bu telefonda okur ve sıralar. Telefondan hiç çıkmazlar.</string>
@@ -208,7 +208,7 @@
     <string name="size_large">Büyük</string>
     <string name="news">Haberler</string>
     <string name="news_choose">Haber uygulamalarını seç</string>
-    <string name="news_empty">Haber uygulamalarınız gönderdikçe başlıklar burada görünür.</string>
+    <string name="news_empty">Bir haber sitesi ekleyin ya da haber uygulaması seçin.</string>
     <string name="icon_shape">Simge şekli</string>
     <string name="shape_circle">Daire</string>
     <string name="shape_rounded">Yumuşak</string>
@@ -219,4 +219,8 @@
     <string name="backed_up">Kaydedildi</string>
     <string name="restored">Ayarlar geri yüklendi</string>
     <string name="file_failed">Bu dosya kullanılamadı</string>
+    <string name="news_sources">Haber kaynakları</string>
+    <string name="feed_address">Site veya RSS adresi</string>
+    <string name="feed_add">Ekle</string>
+    <string name="feed_failed">Bu adreste akış bulunamadı</string>
 </resources>
