@@ -250,6 +250,9 @@ class Style(
         setOnClickListener(onClick)
     }
 
+    /** Another app's glyph may be white, so it gets a dark round to stand on. */
+    fun onInk(picture: Drawable): Drawable = LayerDrawable(arrayOf(rounded(solid, PILL), picture))
+
     /** An app's icon with a mark in its corner: something there is waiting. */
     fun dotted(picture: Drawable): Drawable {
         val dot = rounded(accent, PILL).apply { setStroke(dp(2), solid) }

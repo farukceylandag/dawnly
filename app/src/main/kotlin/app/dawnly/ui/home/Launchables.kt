@@ -81,7 +81,7 @@ class Launchables(
         found.filter { it.isEnabled }.sortedBy { it.rank }.take(SHORTCUTS).forEach { shortcut ->
             val words = (shortcut.shortLabel ?: shortcut.longLabel ?: return@forEach).toString()
             val row =
-                style.link(words, picture = launcher.getShortcutIconDrawable(shortcut, 0)) {
+                style.link(words, picture = launcher.getShortcutIconDrawable(shortcut, 0)?.let(style::onInk)) {
                     close()
                     try {
                         launcher.startShortcut(shortcut, null, null)
