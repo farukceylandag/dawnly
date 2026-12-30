@@ -49,6 +49,7 @@ class DrawerActivity : Activity() {
     private lateinit var tabScroll: HorizontalScrollView
     private lateinit var installed: List<Pair<LauncherActivityInfo, String>>
     private var query = ""
+    private lateinit var search: EditText
     private val icons = HashMap<String, Drawable>()
 
     /** Null shows every app. */
@@ -85,13 +86,13 @@ class DrawerActivity : Activity() {
         tabScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
         tabScroll.addView(tabs)
 
-        val search = style.field(getString(R.string.search_apps), maxLines = 1)
+        search = style.field(getString(R.string.search_apps), maxLines = 1)
         val top = style.column()
         val title = style.text(getString(R.string.apps_title), Style.Text.DISPLAY, Style.Weight.STRONG)
         title.setPadding(style.dp(22), style.dp(18), style.dp(22), style.dp(4))
         top.addView(title)
         top.addView(tabScroll)
-        val screen = showScreen(style, top, searchBar(search))
+        val screen = showScreen(style, top, searchBar())
         assistants = style.row()
         assistants.background = style.glass(CARD_RADIUS)
         assistants.setPadding(style.dp(8), style.dp(12), style.dp(8), style.dp(10))
@@ -125,7 +126,7 @@ class DrawerActivity : Activity() {
     }
 
     /** At the thumb: type to find an app, or tap the mic to ask something instead. */
-    private fun searchBar(search: EditText) =
+    private fun searchBar() =
         style.panelRow().apply {
             search.background = null
             addView(search, style.filling())
@@ -220,6 +221,8 @@ class DrawerActivity : Activity() {
     }
 
     private fun show() {
+        // The last app of a tab may just have been moved, hidden or removed.
+        if (shelf != null && shelf !in occupied()) shelf = occupied().firstOrNull()
         showAssistants()
         showTabs()
         grid.removeAllViews()
@@ -246,7 +249,12 @@ class DrawerActivity : Activity() {
             val selected = each == shelf && query.isEmpty()
             val name = getString(each?.label ?: R.string.all_apps)
             val mark = each?.icon ?: R.drawable.ic_apps
-            val chip = style.chip(name, mark, selected) { open(each) }
+            val chip =
+                style.chip(name, mark, selected) {
+                    // A tab is another way to look, so what was typed goes.
+                    search.text.clear()
+                    open(each)
+                }
             tabs.addView(chip, style.after(if (tabs.childCount == 0) 0 else 8))
             if (selected) tabScroll.post { tabScroll.smoothScrollTo(chip.left - style.dp(48), 0) }
         }

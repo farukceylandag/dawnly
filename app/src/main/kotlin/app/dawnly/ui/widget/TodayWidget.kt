@@ -53,13 +53,19 @@ class TodayWidget : AppWidgetProvider() {
 
         private fun views(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_today)
-            val cards = CardStore(context).load().filter(UserStore(context)::shows)
+            val stored = CardStore(context).load()
+            val cards = stored.filter(UserStore(context)::shows)
             val allowed = DawnlyListener.isAllowed(context)
-            val count = if (cards.isEmpty()) "" else newCount(context, cards.size)
+            val count = if (!allowed || cards.isEmpty()) "" else newCount(context, cards.size)
             views.setTextViewText(R.id.count, count)
 
             // With nothing to list, one line in place of the three cards says why.
-            val why = if (!allowed) R.string.allow_notifications else R.string.no_cards
+            val why =
+                when {
+                    !allowed -> R.string.allow_notifications
+                    stored.isNotEmpty() -> R.string.all_hidden
+                    else -> R.string.no_cards
+                }
             val empty = !allowed || cards.isEmpty()
             views.setTextViewText(R.id.empty, context.getString(why))
             views.setViewVisibility(R.id.empty, if (empty) View.VISIBLE else View.GONE)
@@ -76,7 +82,8 @@ class TodayWidget : AppWidgetProvider() {
             listOf(R.id.header, R.id.empty, R.id.card1, R.id.card2, R.id.card3).forEach {
                 views.setOnClickPendingIntent(it, today)
             }
-            val panel = Intent(context, PanelActivity::class.java)
+            // A fresh sheet each time, so that Talk is not lost on one that is already open.
+            val panel = Intent(context, PanelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
             views.setOnClickPendingIntent(R.id.ask, open(context, 1, panel))
             val talk = Intent(panel).putExtra(PanelActivity.EXTRA_TALK, true)
             views.setOnClickPendingIntent(R.id.talk, open(context, 2, talk))

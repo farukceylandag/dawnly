@@ -63,15 +63,17 @@ class SettingsActivity : Activity() {
             }
         row(todayApps)
         row(homeRow())
-        row(
-            style.link(
-                getString(R.string.widget_add),
-                picture = style.tile(R.drawable.ic_summary, R.color.group_developer),
-            ) {
-                val widgets = getSystemService(AppWidgetManager::class.java)
-                widgets.requestPinAppWidget(ComponentName(this, TodayWidget::class.java), null, null)
-            },
-        )
+        val widgets = getSystemService(AppWidgetManager::class.java)
+        if (widgets.isRequestPinAppWidgetSupported) {
+            row(
+                style.link(
+                    getString(R.string.widget_add),
+                    picture = style.tile(R.drawable.ic_summary, R.color.group_developer),
+                ) {
+                    widgets.requestPinAppWidget(ComponentName(this, TodayWidget::class.java), null, null)
+                },
+            )
+        }
         val saved = user.commands.joinToString { it.name }
         row(
             style.link(getString(R.string.commands), saved, style.tile(R.drawable.ic_star, R.color.group_money)) {

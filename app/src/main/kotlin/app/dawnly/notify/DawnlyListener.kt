@@ -4,6 +4,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import app.dawnly.data.CardStore
@@ -13,6 +15,8 @@ import app.dawnly.ui.widget.TodayWidget
 class DawnlyListener : NotificationListenerService() {
     private val reader by lazy { NotificationReader(this) }
     private val store by lazy { CardStore(this) }
+    private val handler = Handler(Looper.getMainLooper())
+    private val redrawWidget = Runnable { TodayWidget.update(this) }
 
     override fun onListenerConnected() {
         isConnected = true
@@ -25,6 +29,8 @@ class DawnlyListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         isConnected = false
+        // Access may just have been taken away: the widget must not keep showing what it had.
+        TodayWidget.update(this)
     }
 
     override fun onNotificationPosted(notification: StatusBarNotification) {
@@ -40,7 +46,9 @@ class DawnlyListener : NotificationListenerService() {
     /** Whoever shows the cards hears about it: an open screen and the widget. */
     private fun changed() {
         onChange?.invoke()
-        TodayWidget.update(this)
+        // A progress bar posts many times a second; the widget is drawn once they settle.
+        handler.removeCallbacks(redrawWidget)
+        handler.postDelayed(redrawWidget, WIDGET_DELAY_MILLIS)
     }
 
     private fun keep(notification: StatusBarNotification): Boolean {
@@ -50,6 +58,8 @@ class DawnlyListener : NotificationListenerService() {
     }
 
     companion object {
+        private const val WIDGET_DELAY_MILLIS = 500L
+
         /** False while the system has not bound the service, for example without Autostart on HyperOS. */
         var isConnected = false
             private set
