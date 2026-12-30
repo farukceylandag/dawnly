@@ -515,7 +515,10 @@ class HomePages(
                 if (item.apps.first() in apps.all) row(R.string.app_info) { apps.details(item.apps.first()) }
             }
             if (item.widget == null) row(R.string.group_with) { pickPartner(item) }
-            if (item.widget != null) sizes(item, body, close)
+            item.widget?.let { id ->
+                if (widgets.canEdit(id)) row(R.string.edit) { widgets.edit(id) }
+                sizes(item, body, close)
+            }
             if (item.page > 0) row(R.string.page_before) { change { it.minus(item).place(item, item.page - 1) } }
             row(R.string.page_after) { change { it.minus(item).place(item, item.page + 1) } }
             row(R.string.remove_from_home) {

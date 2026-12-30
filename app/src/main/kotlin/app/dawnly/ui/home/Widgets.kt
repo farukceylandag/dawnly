@@ -137,6 +137,23 @@ class Widgets(
         }
     }
 
+    /** True if what a placed widget shows can be chosen again. */
+    fun canEdit(id: Int): Boolean {
+        val info = manager.getAppWidgetInfo(id) ?: return false
+        val again = info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
+        return info.configure != null && (again || info.provider.packageName == activity.packageName)
+    }
+
+    fun edit(id: Int) {
+        try {
+            host.startAppWidgetConfigureActivityForResult(activity, id, 0, EDIT, null)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(activity, R.string.app_refused, Toast.LENGTH_LONG).show()
+        } catch (_: SecurityException) {
+            Toast.makeText(activity, R.string.app_refused, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun configure() {
         val info = manager.getAppWidgetInfo(pending) ?: return give()
         val optional = info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL != 0
@@ -187,5 +204,6 @@ class Widgets(
         const val HOST = 1
         private const val CONSENT = 10
         private const val CONFIGURE = 11
+        private const val EDIT = 12
     }
 }
