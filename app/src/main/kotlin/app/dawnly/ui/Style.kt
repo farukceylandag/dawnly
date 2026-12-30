@@ -512,7 +512,6 @@ class Style(
     ) = ImageView(context).apply {
         setImageDrawable(icon(drawable, ink, 22))
         scaleType = ImageView.ScaleType.CENTER
-        background = glass(SQUARE_RADIUS)
         contentDescription = description
         setOnClickListener { onClick() }
     }
@@ -736,7 +735,6 @@ class Style(
         private const val PILL = 28
         private const val THIN = 300
         private const val FIGURE_SP = 32f
-        private const val SQUARE_RADIUS = 20
         private const val TILE_DP = 36
         private const val STACK_SHOWN = 3
         private val SCALES = floatArrayOf(0.85f, 1f, 1.15f)

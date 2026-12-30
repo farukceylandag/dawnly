@@ -34,6 +34,7 @@ import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Background
+import app.dawnly.ui.CardViews
 import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
 import app.dawnly.ui.chats.ChatsActivity
@@ -64,6 +65,7 @@ class HomeActivity : Activity() {
     private val launchables by lazy { Launchables(this) }
     private lateinit var screen: LinearLayout
     private lateinit var first: ScrollView
+    private val cardViews by lazy { CardViews(this, style, ::show) }
     private lateinit var pager: Pager
     private lateinit var dots: Dots
     private lateinit var sky: SkyView
@@ -232,6 +234,7 @@ class HomeActivity : Activity() {
         first =
             ScrollView(this).apply {
                 isFillViewport = true
+                isVerticalScrollBarEnabled = false
                 addView(screen)
             }
         dots = Dots(this, style.ink, style.icon(R.drawable.ic_home, style.ink, HOUSE_DP))
@@ -251,14 +254,16 @@ class HomeActivity : Activity() {
         pager.add(news.view)
         pager.add(first)
         dock = style.row()
-        dock.setPadding(style.dp(16), 0, style.dp(16), 0)
+        dock.background = style.glass(SHELF_RADIUS)
+        dock.setPadding(style.dp(8), style.dp(4), style.dp(8), style.dp(4))
         val root = style.column()
         root.addView(pager, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
         root.addView(dots, LinearLayout.LayoutParams(Style.MATCH, style.dp(DOTS_DP)))
-        root.addView(dock)
+        val below = style.below(0).apply { setMargins(style.dp(16), 0, style.dp(16), 0) }
+        root.addView(dock, below)
         root.setOnApplyWindowInsetsListener { _, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars())
-            root.setPadding(0, bars.top, 0, bars.bottom + style.dp(8))
+            root.setPadding(0, bars.top, 0, bars.bottom + style.dp(12))
             insets
         }
         sky = SkyView(this)
@@ -288,6 +293,7 @@ class HomeActivity : Activity() {
         DawnlyListener.onChange = null
         screen.removeCallbacks(redraw)
         news.hideAgain()
+        cardViews.hideAgain()
         super.onPause()
     }
 
@@ -335,13 +341,20 @@ class HomeActivity : Activity() {
         }
         val day = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMMM")
         screen.addView(dateLine(day))
-        if (HomePart.GREETING !in hidden) screen.addView(greeting(event, alarm), style.below(18))
+        screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
+        if (HomePart.GREETING !in hidden) {
+            screen.addView(greeting(event, alarm), style.below(18))
+            latest(user).forEach { screen.addView(cardViews.view(it), style.below(10)) }
+        }
         if (HomePart.CARDS !in hidden) screen.addView(tiles(event, alarm), style.below(14))
         if (HomePart.COPIED !in hidden && today.justCopied()) screen.addView(copied(), style.below(10))
         screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
         screen.addView(shelf(HomePart.APPS !in hidden), style.below(14))
         showDock()
     }
+
+    /** The newest notifications, under the line that counts them. */
+    private fun latest(user: UserStore) = store.load().filter(user::shows).take(LATEST)
 
     private fun dateLine(day: String) =
         style.flow().apply {
@@ -406,6 +419,7 @@ class HomeActivity : Activity() {
         }
     }
 
+    /** What is coming, and the battery where there is nothing to say: never an empty card. */
     private fun tiles(
         event: Today.Event?,
         alarm: Long?,
@@ -418,26 +432,27 @@ class HomeActivity : Activity() {
                     }
                 }
 
-                event == null -> {
-                    tile(R.string.next_event, "–", getString(R.string.nothing_else_today)) { openCalendar() }
+                event != null -> {
+                    tile(R.string.next_event, time(event.begin), event.title) { openCalendar() }
                 }
 
                 else -> {
-                    tile(R.string.next_event, time(event.begin), event.title) { openCalendar() }
+                    null
                 }
             }
-        val other =
-            if (alarm != null) {
-                val day = DateFormat.format("EEEE", alarm).toString()
-                tile(R.string.alarm_label, time(alarm), day) { open(Intent(AlarmClock.ACTION_SHOW_ALARMS)) }
-            } else {
-                val level = NumberFormat.getPercentInstance().format(today.battery() / 100.0)
-                tile(R.string.battery_label, level, "") { open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }
+        val wake =
+            alarm?.let {
+                val day = DateFormat.format("EEEE", it).toString()
+                tile(R.string.alarm_label, time(it), day) { open(Intent(AlarmClock.ACTION_SHOW_ALARMS)) }
             }
+        val cards = listOfNotNull(next, wake).toMutableList()
+        if (cards.size < 2) {
+            val level = NumberFormat.getPercentInstance().format(today.battery() / 100.0)
+            cards += tile(R.string.battery_label, level, "") { open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }
+        }
         return style.row().apply {
             isBaselineAligned = false
-            addView(next, style.filling(Style.MATCH))
-            addView(other, style.filling(Style.MATCH, gap = 10))
+            cards.forEachIndexed { at, card -> addView(card, style.filling(Style.MATCH, gap = if (at == 0) 0 else 10)) }
         }
     }
 
@@ -520,10 +535,10 @@ class HomeActivity : Activity() {
             everyday.forEach { (glyph, packageName) ->
                 val launch = packageName?.let(packageManager::getLaunchIntentForPackage) ?: return@forEach
                 val square = style.square(glyph, apps.name(packageName)) { open(launch) }
-                addView(square, style.filling(style.dp(52), gap = if (childCount == 0) 0 else 8))
+                addView(square, style.filling(style.dp(56)))
             }
             val search = style.square(R.drawable.ic_search, getString(R.string.all_apps)) { openDrawer() }
-            addView(search, style.filling(style.dp(52), gap = 8))
+            addView(search, style.filling(style.dp(56)))
         }
 
     private fun time(at: Long) = DateFormat.getTimeFormat(this).format(Date(at))
@@ -590,6 +605,7 @@ class HomeActivity : Activity() {
         const val SHELF_RADIUS = 36
         const val HOUSE_DP = 14
         const val DOTS_DP = 20
+        const val LATEST = 3
         const val ASSISTANTS = 5
         const val CALENDAR_REQUEST = 1
         const val WEATHER_REQUEST = 2
