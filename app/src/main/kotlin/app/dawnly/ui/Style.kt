@@ -105,12 +105,21 @@ class Style(
     /** A pane of glass. Older phones get a flat frosted fill. */
     fun glass(radius: Int): Drawable =
         if (onPicture) {
-            rounded(FROST, radius).apply { setStroke(dp(1), color(R.color.edge)) }
+            frost(radius, FROST_TOP, FROST_LOW, FROST)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Glass(context, dp(radius).toFloat(), Glass.Kind.PANE)
         } else {
             rounded(surface, radius).apply { setStroke(dp(1), color(R.color.edge)) }
         }
+
+    /** Glass over a picture: lit from above and rimmed, with no colour of its own. */
+    private fun frost(
+        radius: Int,
+        vararg lights: Int,
+    ) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, lights).apply {
+        cornerRadius = dp(radius).toFloat()
+        setStroke(dp(1), color(R.color.edge))
+    }
 
     /** The wallpaper's own colour, made pale enough for dark words; null when the phone does not say. */
     fun wallpaperAccent(): Int? =
@@ -134,7 +143,7 @@ class Style(
         // A screen laid over another needs a ground of its own, whatever was chosen.
         if (onPicture && radius == 0 && !opaque) return picture()
         if (onPicture && radius > 0) {
-            return rounded(SHEET_FROST, radius).apply { setStroke(dp(1), color(R.color.edge)) }
+            return frost(radius, Color.WHITE, SHEET_FROST, SHEET_FROST)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val kind = if (radius == 0) Glass.Kind.SKY else Glass.Kind.SHEET
@@ -388,6 +397,77 @@ class Style(
         setOnClickListener { onClick() }
     }
 
+    /** A few short choices in one track, every one as wide as the next. */
+    fun segments(
+        names: List<CharSequence>,
+        chosen: Int,
+        perRow: Int = names.size,
+        onChoose: (Int) -> Unit,
+    ) = column().apply {
+        background = rounded(TRACK, TRACK_RADIUS)
+        val around = dp(THUMB_GAP_DP)
+        setPadding(around, around, around, around)
+        names.indices.chunked(perRow).forEach { places ->
+            val line = row()
+            places.forEach { at -> line.addView(segment(names[at], at == chosen) { onChoose(at) }, filling(MATCH)) }
+            // A short last row keeps the width of the ones above.
+            repeat(perRow - places.size) { line.addView(View(context), filling()) }
+            addView(line)
+        }
+    }
+
+    private fun segment(
+        name: CharSequence,
+        picked: Boolean,
+        onClick: () -> Unit,
+    ) = text(name, Text.SMALL, if (picked) Weight.STRONG else Weight.MEDIUM, if (picked) onAccent else ink, 2).apply {
+        gravity = Gravity.CENTER
+        textAlignment = View.TEXT_ALIGNMENT_CENTER
+        minHeight = dp(48)
+        setPadding(dp(4), dp(4), dp(4), dp(4))
+        if (picked) background = rounded(accent, TRACK_RADIUS - THUMB_GAP_DP)
+        isSelected = picked
+        setOnClickListener { onClick() }
+        asButton()
+    }
+
+    /** A small picture of a ground to choose, with its name under it; the chosen one wears a ring. */
+    fun sample(
+        name: CharSequence,
+        colours: IntArray,
+        glyph: Int,
+        picked: Boolean,
+        onClick: () -> Unit,
+    ) = text(name, Text.CAPTION, if (picked) Weight.STRONG else Weight.REGULAR, maxLines = 2).apply {
+        val face = GradientDrawable(GradientDrawable.Orientation.TL_BR, colours)
+        face.cornerRadius = dp(SAMPLE_RADIUS).toFloat()
+        face.setStroke(dp(if (picked) 3 else 1), if (picked) ink else color(R.color.edge))
+        val layers = if (glyph == 0) arrayOf<Drawable>(face) else arrayOf(face, icon(glyph, ink, 22))
+        val picture = LayerDrawable(layers)
+        if (glyph != 0) {
+            picture.setLayerGravity(1, Gravity.CENTER)
+            picture.setLayerSize(1, dp(22), dp(22))
+        }
+        picture.setBounds(0, 0, dp(SAMPLE_WIDTH_DP), dp(SAMPLE_HEIGHT_DP))
+        setCompoundDrawables(null, picture, null, null)
+        compoundDrawablePadding = dp(6)
+        gravity = Gravity.CENTER_HORIZONTAL
+        textAlignment = View.TEXT_ALIGNMENT_CENTER
+        isSelected = picked
+        setOnClickListener { onClick() }
+        asButton()
+    }
+
+    /** One part of a [pane] that is not a row of its own: a small name, if any, over its control. */
+    fun block(
+        view: View,
+        name: CharSequence? = null,
+    ) = column().apply {
+        setPadding(dp(16), dp(10), dp(16), dp(10))
+        name?.let { addView(caption(it), LinearLayout.LayoutParams(WRAP, WRAP).apply { bottomMargin = dp(8) }) }
+        addView(view, LinearLayout.LayoutParams(MATCH, WRAP))
+    }
+
     /** A small heading over a part of a sheet. */
     fun caption(value: CharSequence) =
         text(value, Text.CAPTION, Weight.STRONG, muted).apply { setPaddingRelative(dp(6), 0, 0, 0) }
@@ -534,7 +614,11 @@ class Style(
         minHeight = dp(56)
         switchPadding = dp(12)
         // The system's track is see-through and all but vanishes on a pale pane: ours is solid.
-        thumbDrawable = InsetDrawable(switchShape(Color.WHITE, accent, SWITCH_DP, SWITCH_DP), dp(3))
+        thumbDrawable =
+            LayerDrawable(arrayOf(switchShape(Color.WHITE, accent, SWITCH_DP, SWITCH_DP))).apply {
+                val around = dp(THUMB_GAP_DP)
+                setLayerInset(0, around, around, around, around)
+            }
         trackDrawable = switchShape(muted, solid, SWITCH_DP * 2, SWITCH_DP)
         setPaddingRelative(dp(20), dp(8), dp(16), dp(8))
         background = glass(24)
@@ -648,6 +732,12 @@ class Style(
         private const val SWATCH_DP = 36
         private const val DOT_DP = 22
         private const val SWITCH_DP = 28
+        private const val THUMB_GAP_DP = 3
+        private const val TRACK = 0x14000000
+        private const val TRACK_RADIUS = 18
+        private const val SAMPLE_RADIUS = 18
+        private const val SAMPLE_WIDTH_DP = 62
+        private const val SAMPLE_HEIGHT_DP = 80
         private const val PANE_RADIUS = 28
         private const val HAIRLINE_ALPHA = 0x33FFFFFF
         private const val MOST_SHOWN = 99
@@ -657,6 +747,8 @@ class Style(
         private const val PERSON_DP = 40
         private const val LETTER = 0.45f
         private const val FROST = 0xB3FFFFFF.toInt()
+        private const val FROST_TOP = 0xE6FFFFFF.toInt()
+        private const val FROST_LOW = 0x99FFFFFF.toInt()
 
         /** A pop-up over a picture: white enough to read on, with the wallpaper's colour left to show. */
         private const val SHEET_FROST = 0xE6FFFFFF.toInt()

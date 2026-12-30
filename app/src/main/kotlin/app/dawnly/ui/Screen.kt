@@ -20,6 +20,8 @@ fun Activity.showScreen(
     val list = style.column()
     val scroll =
         ScrollView(this).apply {
+            // With a name of its own, a screen made again is where it was left.
+            id = android.R.id.list
             isFillViewport = true
             addView(list)
             // Rows melt away above a footer instead of being cut.

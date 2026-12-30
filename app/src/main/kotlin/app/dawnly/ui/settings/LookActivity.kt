@@ -6,9 +6,13 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
 import app.dawnly.R
+import app.dawnly.ai.AiApps
 import app.dawnly.core.Sky
 import app.dawnly.core.refit
 import app.dawnly.data.HomeGesture
@@ -48,17 +52,203 @@ class LookActivity : Activity() {
         val style = Style(this)
         list.removeAllViews()
         list.addView(style.text(getString(R.string.look), Style.Text.DISPLAY, Style.Weight.STRONG))
+        list.addView(preview(style), style.below(14))
+        grounds(style)
+        colours(style)
+        icons(style)
+        firstPage(style)
+        weather(style)
+        fonts(style)
+        savedLooks(style)
+    }
 
+    /** The clock and the AI apps as the home screen will draw them. */
+    private fun preview(style: Style): View {
+        val box = style.column()
+        box.background = style.glass(PREVIEW_RADIUS)
+        box.setPadding(style.dp(20), style.dp(14), style.dp(20), style.dp(18))
+        box.addView(style.clock(null, PREVIEW_SP, thin = true))
+        val apps = AiApps(this)
+        val look = IconStyle(this)
+        val row = style.row()
+        apps.shown(apps.targets(false), user.chosenApps).take(PREVIEW_APPS).forEach { name ->
+            val app = packageManager.getLaunchIntentForPackage(name)?.component ?: return@forEach
+            val icon = apps.icon(name) ?: return@forEach
+            val face = ImageView(this)
+            face.setImageDrawable(look.apply(app, icon))
+            val size = (style.dp(PREVIEW_ICON_DP) * SCALES[user.iconSize]).toInt()
+            row.addView(face, LinearLayout.LayoutParams(size, size).apply { marginEnd = style.dp(14) })
+        }
+        row.addView(View(this), style.filling())
+        val mic = style.iconButton(R.drawable.ic_mic, "", style.accent, style.onAccent)
+        mic.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        row.addView(mic, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
+        box.addView(row, style.below(10))
+        return box
+    }
+
+    /** One picker for what stands behind: the tones of glass, then clear glass, the wallpaper or a photo. */
+    private fun grounds(style: Style) {
+        section(R.string.background)
+        newPane()
+        val sunrise = user.background == Background.SUNRISE
+        val tones =
+            Tone.entries.map { tone ->
+                val colours = intArrayOf(getColor(tone.top), getColor(tone.middle), getColor(tone.bottom))
+                val picked = sunrise && user.tone == tone
+                style.sample(getString(tone.label), colours, 0, picked) {
+                    user.tone = tone
+                    stand(Background.SUNRISE)
+                }
+            }
+        val others =
+            listOf(
+                Triple(Background.GLASS, R.string.background_glass, 0),
+                Triple(Background.WALLPAPER, R.string.background_wallpaper, R.drawable.ic_home),
+                Triple(Background.PHOTO, R.string.background_photo, R.drawable.ic_camera),
+            ).map { (background, name, glyph) ->
+                style.sample(getString(name), CLEAR_SAMPLE, glyph, user.background == background) {
+                    // A photo is chosen by picking one, also when it is already the choice.
+                    if (background == Background.PHOTO) pickPhoto() else stand(background)
+                }
+            }
+        val grid = style.column()
+        (tones + others).chunked(SAMPLES).forEach { line ->
+            val row = style.row()
+            row.gravity = Gravity.TOP
+            line.forEach { row.addView(it, style.filling()) }
+            repeat(SAMPLES - line.size) { row.addView(View(this), style.filling()) }
+            grid.addView(row, style.below(if (grid.childCount == 0) 0 else 12))
+        }
+        pane.addView(style.block(grid))
+        // The phone's own wallpaper is already wherever the phone puts it.
+        if (user.background == Background.SUNRISE || user.background == Background.PHOTO) {
+            with(style) { pane.row(link(getString(R.string.lock_screen)) { confirmLockScreen() }) }
+        }
+    }
+
+    private fun colours(style: Style) {
+        section(R.string.accent)
+        newPane()
+        val swatches = style.row()
+        val offered =
+            Style.ACCENTS.mapIndexed { at, colour -> colour to getString(COLOURS[at]) } +
+                // One more swatch, in the colour of the phone's wallpaper, when it tells us one.
+                listOfNotNull(style.wallpaperAccent()?.let { it to getString(R.string.background_wallpaper) })
+        offered.forEachIndexed { at, (colour, name) ->
+            val swatch =
+                style.swatch(colour, user.accent == at, name) {
+                    user.accent = at
+                    show()
+                }
+            swatches.addView(swatch, style.filling(style.dp(SWATCH_DP)))
+        }
+        pane.addView(style.block(swatches))
+    }
+
+    private fun icons(style: Style) {
+        section(R.string.pages)
+        newPane()
+        val sizes = listOf(R.string.size_small, R.string.size_normal, R.string.size_large).map(::getString)
+        val shapes = IconStyle.Shape.entries.map { getString(it.label) }
+        part(
+            style,
+            R.string.icon_shape,
+            shapes,
+            user.iconShape.ordinal,
+        ) { user.iconShape = IconStyle.Shape.entries[it] }
+        part(style, R.string.icon_size, sizes, user.iconSize) { user.iconSize = it }
+        part(style, R.string.name_size, sizes, user.nameSize) { user.nameSize = it }
+        part(style, R.string.columns, COLUMNS.map(Int::toString), COLUMNS.indexOf(user.columns)) { at ->
+            user.columns = COLUMNS[at]
+            user.home = user.home?.refit()
+        }
+        val packs = IconStyle.packs(this)
+        if (packs.isNotEmpty()) {
+            val ids = listOf("") + packs.map { it.first }
+            val named = listOf(getString(R.string.automatic)) + packs.map { it.second }
+            pick(style, R.string.icon_pack, named, ids.indexOf(user.iconPack)) { user.iconPack = ids[it] }
+        }
+        toggle(R.string.app_names, user.appNames) { user.appNames = it }
+        toggle(R.string.one_colour, user.oneColour) {
+            user.oneColour = it
+            show()
+        }
+        toggle(R.string.icon_dots, user.dots) { user.dots = it }
+        toggle(R.string.lock_hidden, user.lockHidden) { on ->
+            if (on) {
+                user.lockHidden = true
+            } else {
+                // Taking the lock off takes the lock.
+                show()
+                unlockThen {
+                    user.lockHidden = false
+                    show()
+                }
+            }
+        }
+        with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
+    }
+
+    private fun firstPage(style: Style) {
+        section(R.string.first_page)
+        newPane()
+        HomePart.entries.forEach { part ->
+            toggle(part.label, part !in user.hiddenParts) { on ->
+                user.hiddenParts = if (on) user.hiddenParts - part else user.hiddenParts + part
+            }
+        }
+        section(R.string.gestures)
+        newPane()
+        val gestures = HomeGesture.entries.map { getString(it.label) }
+        pick(style, R.string.swipe_down, gestures, user.swipeDown.ordinal) { user.swipeDown = HomeGesture.entries[it] }
+        pick(style, R.string.double_tap, gestures, user.doubleTap.ordinal) { user.doubleTap = HomeGesture.entries[it] }
+    }
+
+    private fun weather(style: Style) {
+        section(R.string.weather)
+        newPane()
+        toggle(R.string.weather_sky, user.skyShown) {
+            user.skyShown = it
+            show()
+        }
+        // Any sky can be picked, to keep or just to see it.
+        val skies = listOf(null) + Sky.entries
+        val names = skies.map { getString(it?.label ?: R.string.automatic).replaceFirstChar(Char::titlecase) }
+        pick(style, R.string.weather, names, skies.indexOf(user.skyChoice)) { user.skyChoice = skies[it] }
+        val degrees = listOf("", "C", "F")
+        val units = listOf(getString(R.string.automatic), "°C", "°F")
+        val choose =
+            style.segments(units, degrees.indexOf(user.degrees)) { at ->
+                user.degrees = degrees[at]
+                // The kept reading is in the old unit.
+                getSharedPreferences("weather", MODE_PRIVATE).edit().clear().apply()
+                show()
+            }
+        pane.addView(style.block(choose))
+    }
+
+    private fun fonts(style: Style) {
+        section(R.string.font)
+        newPane()
+        val names = Style.Font.entries.map { getString(it.label) }
+        val choose =
+            style.segments(names, user.font.ordinal, 2) {
+                user.font = Style.Font.entries[it]
+                recreate()
+            }
+        pane.addView(style.block(choose))
+    }
+
+    private fun savedLooks(style: Style) {
         section(R.string.saved_looks)
         val kept = style.flow()
         user.looks.forEachIndexed { at, look ->
-            val name = getString(R.string.look_n, at + 1)
             val chip =
-                style.chip(name, 0) {
+                style.chip(getString(R.string.look_n, at + 1), 0) {
                     user.wear(look)
                     if (user.background != Background.PHOTO) photoFile(this).delete()
                     changed()
-                    recreate()
                 }
             chip.setOnLongClickListener {
                 confirm(R.string.delete, R.string.delete_look) {
@@ -76,150 +266,47 @@ class LookActivity : Activity() {
             }
         kept.addView(save)
         list.addView(kept, style.below(8))
-        section(R.string.gestures)
-        gesture(R.string.swipe_down, user.swipeDown) { user.swipeDown = it }
-        gesture(R.string.double_tap, user.doubleTap) { user.doubleTap = it }
+    }
 
-        section(R.string.accent)
-        val swatches = style.row()
-        Style.ACCENTS.indices.forEach { at ->
-            val label = getString(COLOURS[at])
-            val swatch =
-                style.swatch(Style.ACCENTS[at], at == user.accent, label) {
-                    user.accent = at
-                    show()
-                }
-            swatches.addView(swatch, style.filling(style.dp(SWATCH_DP)))
-        }
-        // One more swatch, in the colour of the phone's wallpaper, when it tells us one.
-        style.wallpaperAccent()?.let { colour ->
-            val from = Style.ACCENTS.size
-            val label = getString(R.string.background_wallpaper)
-            val swatch =
-                style.swatch(colour, user.accent == from, label) {
-                    user.accent = from
-                    show()
-                }
-            swatches.addView(swatch, style.filling(style.dp(SWATCH_DP)))
-        }
-        list.addView(swatches, style.below(8))
-
-        section(R.string.background)
-        // The tones of glass are dots of colour; what is not a colour has a name.
-        val sunrise = user.background == Background.SUNRISE
-        val tones = style.row()
-        Tone.entries.forEach { tone ->
-            val picked = sunrise && user.tone == tone
-            val swatch =
-                style.swatch(getColor(tone.one), picked, getString(tone.label)) {
-                    user.tone = tone
-                    stand(Background.SUNRISE)
-                }
-            tones.addView(swatch, style.filling(style.dp(SWATCH_DP)))
-        }
-        list.addView(tones, style.below(8))
-        val others =
-            listOf(
-                Background.GLASS to R.string.background_glass,
-                Background.WALLPAPER to R.string.background_wallpaper,
-                Background.PHOTO to R.string.background_photo,
-            )
-        choices(others.map { getString(it.second) }, others.indexOfFirst { it.first == user.background }) { at ->
-            // A photo is chosen by picking one, also when it is already the choice.
-            if (others[at].first == Background.PHOTO) pickPhoto() else stand(others[at].first)
-        }
-        // The phone's own wallpaper is already wherever the phone puts it.
-        if (user.background == Background.SUNRISE || user.background == Background.PHOTO) {
-            val lock = style.chip(getString(R.string.lock_screen), R.drawable.ic_check, false) { confirmLockScreen() }
-            list.addView(style.flow().apply { addView(lock) }, style.below(8))
-        }
-
-        section(R.string.weather)
-        newPane()
-        toggle(R.string.weather_sky, user.skyShown) { user.skyShown = it }
-        // Any sky can be picked, to keep or just to see it.
-        val skies = listOf(null) + Sky.entries
-        val skyNames =
-            skies.map { sky ->
-                getString(sky?.label ?: R.string.automatic).replaceFirstChar(Char::titlecase)
-            }
-        choices(skyNames, skies.indexOf(user.skyChoice)) { at ->
-            user.skyChoice = skies[at]
-            show()
-        }
-        val degrees = listOf("", "C", "F")
-        val units = listOf(getString(R.string.automatic), "°C", "°F")
-        choices(units, degrees.indexOf(user.degrees)) { at ->
-            user.degrees = degrees[at]
-            // The kept reading is in the old unit.
-            getSharedPreferences("weather", MODE_PRIVATE).edit().clear().apply()
-            show()
-        }
-
-        section(R.string.first_page)
-        newPane()
-        HomePart.entries.forEach { part ->
-            toggle(part.label, part !in user.hiddenParts) { on ->
-                user.hiddenParts = if (on) user.hiddenParts - part else user.hiddenParts + part
-            }
-        }
-
-        section(R.string.pages)
-        newPane()
-        toggle(R.string.app_names, user.appNames) { user.appNames = it }
-        toggle(R.string.one_colour, user.oneColour) { user.oneColour = it }
-        toggle(R.string.icon_dots, user.dots) { user.dots = it }
-        toggle(R.string.lock_hidden, user.lockHidden) { on ->
-            if (on) {
-                user.lockHidden = true
-            } else {
-                // Taking the lock off takes the lock.
-                show()
-                unlockThen {
-                    user.lockHidden = false
-                    show()
-                }
-            }
-        }
-        with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
-
-        val sizes = listOf(R.string.size_small, R.string.size_normal, R.string.size_large).map(::getString)
-        section(R.string.icon_shape)
-        choices(IconStyle.Shape.entries.map { getString(it.label) }, user.iconShape.ordinal) {
-            user.iconShape = IconStyle.Shape.entries[it]
-            show()
-        }
-        val packs = IconStyle.packs(this)
-        if (packs.isNotEmpty()) {
-            section(R.string.icon_pack)
-            val ids = listOf("") + packs.map { it.first }
-            val named = listOf(getString(R.string.automatic)) + packs.map { it.second }
-            choices(named, ids.indexOf(user.iconPack)) {
-                user.iconPack = ids[it]
+    /** A named row of equal choices inside the pane. */
+    private fun part(
+        style: Style,
+        title: Int,
+        names: List<String>,
+        chosen: Int,
+        onChoose: (Int) -> Unit,
+    ) {
+        val choose =
+            style.segments(names, chosen) {
+                onChoose(it)
                 show()
             }
-        }
-        section(R.string.font)
-        choices(Style.Font.entries.map { getString(it.label) }, user.font.ordinal) {
-            user.font = Style.Font.entries[it]
-            recreate()
-        }
-        section(R.string.icon_size)
-        choices(sizes, user.iconSize) {
-            user.iconSize = it
-            show()
-        }
-        section(R.string.name_size)
-        choices(sizes, user.nameSize) {
-            user.nameSize = it
-            show()
-        }
-        section(R.string.columns)
-        choices(COLUMNS.map(Int::toString), COLUMNS.indexOf(user.columns)) { at ->
-            user.columns = COLUMNS[at]
-            user.home = user.home?.refit()
-            show()
-        }
+        pane.addView(style.block(choose, getString(title)))
+    }
+
+    /** A row that says what is chosen and opens the other choices: for lists too long to lay out. */
+    private fun pick(
+        style: Style,
+        title: Int,
+        names: List<String>,
+        chosen: Int,
+        onChoose: (Int) -> Unit,
+    ) {
+        val row =
+            style.link(getString(title), names.getOrElse(chosen) { names[0] }) {
+                showSheet(style, getString(title)) { body, close ->
+                    names.forEachIndexed { at, name ->
+                        val choice =
+                            style.choice(name, null, at == chosen) {
+                                onChoose(at)
+                                close()
+                                show()
+                            }
+                        body.addView(choice, style.below(8))
+                    }
+                }
+            }
+        with(style) { pane.row(row) }
     }
 
     private fun stand(background: Background) {
@@ -233,29 +320,6 @@ class LookActivity : Activity() {
         StatWidgets.update(this)
         TodayWidget.update(this)
         recreate()
-    }
-
-    private fun gesture(
-        title: Int,
-        chosen: HomeGesture,
-        onPick: (HomeGesture) -> Unit,
-    ) {
-        val named = getString(chosen.label)
-        val row =
-            style.link(getString(title), named) {
-                showSheet(style, getString(title)) { body, close ->
-                    HomeGesture.entries.forEach { each ->
-                        val choice =
-                            style.choice(getString(each.label), null, each == chosen) {
-                                onPick(each)
-                                close()
-                                show()
-                            }
-                        body.addView(choice, style.below(8))
-                    }
-                }
-            }
-        list.addView(row, style.below(8))
     }
 
     private fun pickPhoto() {
@@ -325,17 +389,6 @@ class LookActivity : Activity() {
         pane.row(toggle(getString(title), checked = checked, onChange = onChange))
     }
 
-    private fun choices(
-        names: List<String>,
-        chosen: Int,
-        onChoose: (Int) -> Unit,
-    ) {
-        val style = Style(this)
-        val flow = style.flow()
-        names.forEachIndexed { at, name -> flow.addView(style.chip(name, 0, at == chosen) { onChoose(at) }) }
-        list.addView(flow, style.below(8))
-    }
-
     /** Lays the pages out afresh, which throws away what was arranged by hand: so it asks. */
     private fun confirmArrange() =
         confirm(R.string.arrange_again, R.string.arrange_warning) {
@@ -370,6 +423,13 @@ class LookActivity : Activity() {
     private companion object {
         val COLUMNS = listOf(4, 5)
         const val SWATCH_DP = 48
+        const val SAMPLES = 4
+        const val PREVIEW_RADIUS = 28
+        const val PREVIEW_SP = 40f
+        const val PREVIEW_APPS = 4
+        const val PREVIEW_ICON_DP = 40
+        val SCALES = floatArrayOf(0.85f, 1f, 1.15f)
+        val CLEAR_SAMPLE = intArrayOf(0xF2FFFFFF.toInt(), 0x80D9D2FF.toInt())
         const val PHOTO_REQUEST = 1
         val COLOURS =
             intArrayOf(
