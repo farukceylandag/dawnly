@@ -262,17 +262,18 @@ class HomeActivity : Activity() {
             val date = style.clock(day, Style.Text.BODY.size)
             date.minHeight = style.dp(48)
             date.gravity = Gravity.CENTER_VERTICAL
+            date.setPaddingRelative(0, 0, style.dp(16), 0)
             addView(date)
             val now = weather.last()
             val words =
                 when {
                     now != null -> {
                         val degrees = NumberFormat.getIntegerInstance().format(now.degrees)
-                        "  ·  $degrees°, ${getString(now.sky.label)}"
+                        "$degrees°, ${getString(now.sky.label)}"
                     }
 
                     !weather.allowed -> {
-                        "  ·  ${getString(R.string.show_weather)}"
+                        getString(R.string.show_weather)
                     }
 
                     else -> {
@@ -287,6 +288,7 @@ class HomeActivity : Activity() {
                     requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), WEATHER_REQUEST)
                 }
             }
+            sky.setPaddingRelative(0, 0, style.dp(2), 0)
             addView(sky)
         }
 
