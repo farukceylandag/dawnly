@@ -153,15 +153,3 @@ fun List<Item>.compact(): List<Item> {
     val used = map { it.page }.distinct().sorted()
     return map { it.copy(page = used.indexOf(it.page)) }
 }
-
-/**
- * The first home pages: a folder for each group of two or more apps, then the single ones.
- * Every group is a name with its apps, in the order they should be read.
- */
-fun arrangeHome(groups: List<Pair<String, List<String>>>): List<Item> {
-    val (folders, singles) = groups.filter { it.second.isNotEmpty() }.partition { it.second.size > 1 }
-    return (folders + singles)
-        .fold(emptyList<Item>()) { items, (name, apps) ->
-            items.place(Item(0, 0, 0, apps, if (apps.size > 1) name else ""))
-        }.toBottom()
-}

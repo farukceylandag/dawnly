@@ -360,31 +360,6 @@ class Style(
         cell.setCompoundDrawables(null, picture, null, null)
     }
 
-    /** A group as a box of glass holding its apps, with [count] things waiting there in its corner. */
-    fun group(
-        apps: List<Drawable>,
-        count: Int,
-    ): Drawable {
-        val mosaic =
-            Mosaic(
-                apps,
-                (dp(GROUP_HEAD_DP) * context.resources.configuration.fontScale).toInt(),
-                dp(GROUP_SIDE_DP),
-                dp(FOLDER_GAP_DP),
-                dp(APP_DP * 3 / 4),
-                dp(GROUP_ICON_DP),
-            )
-        val layers = listOfNotNull(glass(GROUP_RADIUS), mosaic, count.takeIf { it > 0 }?.let(::countBadge))
-        return LayerDrawable(layers.toTypedArray()).apply {
-            if (count > 0) {
-                setLayerSize(2, dp(DOT_DP), dp(DOT_DP))
-                setLayerGravity(2, Gravity.TOP or Gravity.END)
-                setLayerInsetTop(2, dp(GROUP_SIDE_DP))
-                setLayerInsetEnd(2, dp(GROUP_SIDE_DP))
-            }
-        }
-    }
-
     private fun countBadge(count: Int) =
         Badge(
             if (count >
@@ -846,10 +821,6 @@ class Style(
             )
         private const val FOLDER_RADIUS = 18
         private const val FOLDER_GAP_DP = 8
-        private const val GROUP_RADIUS = 28
-        private const val GROUP_HEAD_DP = 40
-        private const val GROUP_SIDE_DP = 12
-        private const val GROUP_ICON_DP = 68
         private const val LABEL_TILE_DP = 24
         private const val TILE_PADDING = 5
         private const val LAST_DELAYED = 8

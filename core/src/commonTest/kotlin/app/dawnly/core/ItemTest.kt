@@ -71,13 +71,6 @@ class ItemTest {
     }
 
     @Test
-    fun theFirstHomeHasFoldersFirstAndNoFolderOfOne() {
-        val home = arrangeHome(listOf("One" to listOf("a"), "Two" to listOf("b", "c"), "None" to emptyList()))
-        val last = Grid.ROWS - 1
-        assertEquals(listOf(Item(0, 0, last, listOf("b", "c"), "Two"), app("a", 1, y = last)), home)
-    }
-
-    @Test
     fun aWidgetMovesWhatIsInItsWay() {
         val widget = Item(0, 0, 3, widget = 1, width = 2, height = 2)
         val moved = (two + widget).drop(widget, 0, 0, 0)

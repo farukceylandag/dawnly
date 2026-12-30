@@ -135,6 +135,7 @@ class Pager(
         /** The news lie before the home page, and the owner's own pages after it. */
         const val NEWS = 0
         const val HOME = 1
-        const val OWN = 2
+        const val APPS = 2
+        const val OWN = 3
     }
 }

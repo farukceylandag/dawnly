@@ -6,19 +6,12 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.os.UserHandle
 import android.view.DragEvent
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.Space
 import android.widget.TextView
 import app.dawnly.R
-import app.dawnly.ai.AiApps
 import app.dawnly.core.Grid
 import app.dawnly.core.Item
-import app.dawnly.core.Shelf
-import app.dawnly.core.Shelves
-import app.dawnly.core.arrangeHome
 import app.dawnly.core.compact
 import app.dawnly.core.corner
 import app.dawnly.core.drop
@@ -31,7 +24,6 @@ import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
-import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showSheet
 
@@ -112,7 +104,8 @@ class HomePages(
             stale = false
             drawn = null
         }
-        val stored = user.home ?: arrange()
+        user.dropArranged()
+        val stored = user.home.orEmpty()
         val items =
             stored
                 .map { item ->
@@ -154,62 +147,15 @@ class HomePages(
                 showMenu()
                 true
             }
-            val here = items.filter { it.page == page }
-            val boxed = here.none { it.widget != null }
-            here.forEach { item -> view(item, boxed)?.let(grid::addView) }
+            items.filter { it.page == page }.forEach { item -> view(item)?.let(grid::addView) }
             pager.add(grid)
         }
     }
 
-    /** Sorted into folders by kind, without the apps that already sit on the first page. */
-    private fun arrange(): List<Item> {
-        val shelves = Shelves()
-        val ai = AiApps(activity)
-        val first = ai.shown(ai.targets(false), user.chosenApps).toSet() + activity.packageName
-        val hidden = user.hiddenFromDrawer
-        val byShelf =
-            apps.all.entries
-                .filterNot { it.value.componentName.packageName in first || it.key in hidden }
-                .groupBy(
-                    { shelves.of(it.value.componentName.packageName, it.value.applicationInfo.category) },
-                    { it.key },
-                )
-        return arrangeHome(Shelf.entries.map { activity.getString(it.label) to byShelf[it].orEmpty() })
-    }
-
     private fun grid() =
-        CellGrid(
-            activity,
-            appsHeading(),
-        ).apply {
+        CellGrid(activity, style.glass(PANE_RADIUS)).apply {
             setPadding(style.dp(20), style.dp(8), style.dp(20), style.dp(12))
             clipToPadding = false
-        }
-
-    /** The title of an apps screen and the way to find an app without looking for its group. */
-    private fun appsHeading() =
-        style.column().apply {
-            addView(style.text(activity.getString(R.string.apps_title), Style.Text.DISPLAY, Style.Weight.STRONG))
-            val search = style.panelRow()
-            val words = activity.getString(R.string.search_apps)
-            search.addView(style.text(words, Style.Text.BODY, tint = style.muted), style.filling())
-            search.setOnClickListener {
-                val find = Intent(activity, DrawerActivity::class.java)
-                activity.startActivity(find.putExtra(DrawerActivity.EXTRA_SEARCH, true))
-            }
-            val talk =
-                style.iconButton(
-                    R.drawable.ic_mic,
-                    activity.getString(R.string.widget_talk),
-                    style.accent,
-                    style.onAccent,
-                )
-            talk.setOnClickListener {
-                val ask = Intent(activity, PanelActivity::class.java)
-                activity.startActivity(ask.putExtra(PanelActivity.EXTRA_TALK, true))
-            }
-            search.addView(talk, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
-            addView(search, style.below(8))
         }
 
     private fun nameOf(item: Item) =
@@ -281,24 +227,17 @@ class HomePages(
         }
     }
 
-    private fun view(
-        item: Item,
-        boxed: Boolean,
-    ): View? {
+    private fun view(item: Item): View? {
         item.widget?.let { return widgetView(item, it) }
         val present = item.apps.filter(apps::has)
         if (present.isEmpty()) return null
         val single = item.apps.size == 1
         val cell =
             style.appCell(if (user.appNames) nameOf(item) else "", null) {
-                if (single) apps.open(present.first()) else showFolder(item, it.takeIf { boxed })
+                if (single) apps.open(present.first()) else showFolder(item)
             }
         cell.tag = item
-        if (boxed) {
-            cell.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            cell.setPadding(style.dp(12), style.dp(12), style.dp(12), 0)
-        }
-        paint(cell, item, boxed)
+        paint(cell, item)
         cell.setOnLongClickListener {
             lift(it, item)
             true
@@ -345,9 +284,7 @@ class HomePages(
             }
 
             DragEvent.ACTION_DROP -> {
-                val page = pager.current - Pager.OWN
-                val to = if (cell == CellGrid.NOWHERE && page != item.page) grid.free() else cell
-                if (to != null && to != CellGrid.NOWHERE) dropped(item, page, to.first, to.second)
+                if (cell != null) dropped(item, pager.current - Pager.OWN, cell.first, cell.second)
             }
 
             DragEvent.ACTION_DRAG_ENDED -> {
@@ -370,7 +307,7 @@ class HomePages(
         (0 until grid.childCount)
             .map(grid::getChildAt)
             .find {
-                val item = it.tag as? Item ?: return@find false
+                val item = it.tag as Item
                 item != dragged && item.covers(item.page, cell.first, cell.second)
             }
 
@@ -445,22 +382,17 @@ class HomePages(
     private fun paint(
         cell: TextView,
         item: Item,
-        boxed: Boolean,
     ) {
         val present = item.apps.filter(apps::has)
-        val count = if (user.dots) apps.waiting(present) else 0
-        cell.contentDescription = apps.spoken(nameOf(item), count > 0)
-        if (boxed) {
-            cell.background = style.group(present.mapNotNull(apps::freshIcon), count)
-            return
-        }
         val face =
             if (item.apps.size == 1) {
                 apps.freshIcon(present.first())
             } else {
                 style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
             }
+        val count = if (user.dots) apps.waiting(present) else 0
         style.picture(cell, if (count > 0) face?.let { style.dotted(it, count) } else face)
+        cell.contentDescription = apps.spoken(nameOf(item), count > 0)
     }
 
     private fun repaint(now: Map<String, Int>) {
@@ -469,41 +401,37 @@ class HomePages(
             val grid = pager.pageAt(page) as? ViewGroup ?: continue
             for (at in 0 until grid.childCount) {
                 val cell = grid.getChildAt(at) as? TextView ?: continue
-                val boxed = (0 until grid.childCount).none { (grid.getChildAt(it).tag as? Item)?.widget != null }
-                (cell.tag as? Item)?.let { paint(cell, it, boxed) }
+                (cell.tag as? Item)?.let { paint(cell, it) }
             }
         }
     }
 
-    private fun showFolder(
-        folder: Item,
-        from: View?,
-    ) = activity.showSheet(style, nameOf(folder), from = from) { body, close ->
-        val cells =
-            folder.apps.filter(apps::has).map { id ->
-                style
-                    .appCell(apps.name(id), apps.face(id, style, user.dots)) {
-                        close()
-                        apps.open(id)
-                    }.apply {
-                        contentDescription = apps.spoken(apps.name(id), user.dots && apps.waiting(id) > 0)
-                        setOnLongClickListener {
+    private fun showFolder(folder: Item) =
+        activity.showSheet(style, nameOf(folder)) { body, close ->
+            val cells =
+                folder.apps.filter(apps::has).map { id ->
+                    style
+                        .appCell(apps.name(id), apps.face(id, style, user.dots)) {
                             close()
-                            showMember(folder, id)
-                            true
+                            apps.open(id)
+                        }.apply {
+                            contentDescription = apps.spoken(apps.name(id), user.dots && apps.waiting(id) > 0)
+                            setOnLongClickListener {
+                                close()
+                                showMember(folder, id)
+                                true
+                            }
                         }
-                    }
+                }
+            val box = style.column()
+            cells.chunked(Grid.columns).forEach { line ->
+                val row = style.row()
+                line.forEach { row.addView(it, style.filling()) }
+                repeat(Grid.columns - line.size) { row.addView(View(activity), style.filling()) }
+                box.addView(row, style.below(12))
             }
-        val box = style.column()
-        cells.chunked(Grid.columns).forEach { line ->
-            val row = style.row()
-            line.forEach { row.addView(it, style.filling()) }
-            // A plain View takes all the height it is offered, which a group opened full screen has.
-            repeat(Grid.columns - line.size) { row.addView(Space(activity), style.filling()) }
-            box.addView(row, style.below(12))
+            body.addView(box, style.below(4))
         }
-        body.addView(box, style.below(4))
-    }
 
     private fun showMember(
         folder: Item,
@@ -596,6 +524,7 @@ class HomePages(
         }
 
     private companion object {
+        const val PANE_RADIUS = 28
         const val FACES = 4
         const val EDGE_DP = 32
         const val TURN_MILLIS = 500L

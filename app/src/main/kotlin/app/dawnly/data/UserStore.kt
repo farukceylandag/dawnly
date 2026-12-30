@@ -109,6 +109,21 @@ class UserStore(
         return true
     }
 
+    /**
+     * Pages of apps used to be laid out by themselves, and the list beside home does that now. Pages with a
+     * widget stay; what was there before is kept under another name.
+     */
+    fun dropArranged() {
+        if (preferences.getBoolean(LISTED, false)) return
+        val pages = home
+        if (pages != null) {
+            preferences.edit().putString(HOME_BEFORE, preferences.getString(HOME, null)).apply()
+            val widgetPages = pages.filter { it.widget != null }.mapTo(HashSet()) { it.page }
+            home = pages.filter { it.page in widgetPages }
+        }
+        preferences.edit().putBoolean(LISTED, true).apply()
+    }
+
     var swipeDown: HomeGesture
         get() = gesture("swipeDown")
         set(value) = preferences.edit().putString("swipeDown", value.name).apply()
@@ -462,7 +477,7 @@ class UserStore(
         const val MOST = 5
         const val MOST_PAGES = 100
         const val LAST_QUESTION = "lastQuestion"
-        val NOT_KEPT = setOf("lastQuestion", "lastQuestionAt", "pendingWidget")
+        val NOT_KEPT = setOf(HOME_BEFORE, "lastQuestion", "lastQuestionAt", "pendingWidget")
         const val LAST_QUESTION_AT = "lastQuestionAt"
         const val APPS = "apps"
         const val WELCOMED = "welcomed"
@@ -471,6 +486,8 @@ class UserStore(
         const val SHELF_OF = "shelfOf"
         const val FOLDERS = "folders"
         const val HOME = "home"
+        const val HOME_BEFORE = "homeBefore"
+        const val LISTED = "listPage"
         const val PENDING_WIDGET = "pendingWidget"
         const val ACCENT = "accent"
         const val BACKGROUND = "background"

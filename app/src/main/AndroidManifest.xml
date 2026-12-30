@@ -192,10 +192,6 @@
         </activity>
 
         <activity
-            android:name=".ui.home.DrawerActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".ui.welcome.WelcomeActivity"
             android:exported="false" />
 

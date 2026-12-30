@@ -84,6 +84,7 @@ class HomeActivity : Activity() {
     private lateinit var dock: LinearLayout
     private lateinit var pages: HomePages
     private lateinit var news: NewsPage
+    private lateinit var appList: AppsPage
     private lateinit var widgets: Widgets
     private var atEnd = true
     private var atStart = true
@@ -93,6 +94,7 @@ class HomeActivity : Activity() {
             show()
             pages.show()
             if (pager.current == Pager.NEWS) news.show()
+            appList.showDots()
         }
     private var seen = Pager.HOME
     private val swipes by lazy {
@@ -108,7 +110,7 @@ class HomeActivity : Activity() {
                     val upward =
                         atEnd && down != null && down.y - up.y > style.dp(SWIPE_DP) &&
                             -velocityY > kotlin.math.abs(velocityX)
-                    if (upward) openDrawer()
+                    if (upward) openApps()
                     val downward =
                         atStart && down != null && up.y - down.y > style.dp(SWIPE_DP) &&
                             velocityY > kotlin.math.abs(velocityX)
@@ -118,7 +120,8 @@ class HomeActivity : Activity() {
 
                 // Only on empty glass: two quick taps on a widget or a button are that thing's own.
                 override fun onDoubleTap(event: MotionEvent) =
-                    pager.current != Pager.NEWS && !taken(window.decorView, event.rawX, event.rawY) &&
+                    pager.current != Pager.NEWS && pager.current != Pager.APPS &&
+                        !taken(window.decorView, event.rawX, event.rawY) &&
                         act(UserStore(this@HomeActivity).doubleTap)
             },
         )
@@ -128,7 +131,7 @@ class HomeActivity : Activity() {
     private fun act(gesture: HomeGesture): Boolean {
         when (gesture) {
             HomeGesture.NONE -> return false
-            HomeGesture.APPS -> openDrawer()
+            HomeGesture.APPS -> openApps()
             HomeGesture.NEWS -> pager.post { pager.show(Pager.NEWS) }
             HomeGesture.TODAY -> startActivity(Intent(this, TodayActivity::class.java))
             HomeGesture.ASK -> ask(talk = false)
@@ -197,6 +200,7 @@ class HomeActivity : Activity() {
         show()
         // The other pages are out of sight: they are built once the first one is on the glass.
         pager.post {
+            appList.start()
             pages.show()
             news.show()
             news.refresh()
@@ -257,6 +261,8 @@ class HomeActivity : Activity() {
 
     private fun build() {
         screen = style.column()
+        // The page takes the focus first, so that no field brings the keyboard up by itself.
+        screen.isFocusableInTouchMode = true
         screen.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(4))
         head = style.column()
         feed = style.column()
@@ -278,6 +284,7 @@ class HomeActivity : Activity() {
             Pager(this) {
                 dots.show(pager.count, pager.current)
                 if (pager.current != seen) {
+                    if (seen == Pager.APPS) appList.clear()
                     seen = pager.current
                     if (seen == Pager.NEWS) {
                         news.show()
@@ -296,7 +303,9 @@ class HomeActivity : Activity() {
         news = NewsPage(this, style)
         pager.add(news.view)
         pager.add(screen)
-        pager.isHeld = ::onCard
+        appList = AppsPage(this, style, launchables) { pages.show() }
+        pager.add(appList.view)
+        pager.isHeld = { onCard(it) || (pager.current == Pager.APPS && appList.holds(it)) }
         pager.passEdge = Pager.NEWS
         dock = style.row()
         dock.background = style.glass(SHELF_RADIUS)
@@ -339,6 +348,7 @@ class HomeActivity : Activity() {
     override fun onPause() {
         DawnlyListener.onChange = null
         screen.removeCallbacks(redraw)
+        appList.stop()
         news.hideAgain()
         cardViews.hideAgain()
         super.onPause()
@@ -351,7 +361,7 @@ class HomeActivity : Activity() {
             // The news scroll up and down, and open nothing.
             atEnd =
                 when (page) {
-                    Pager.NEWS -> false
+                    Pager.NEWS, Pager.APPS -> false
                     Pager.HOME -> !inList(event) || !first.canScrollVertically(1)
                     else -> !pages.onWidget(event.x - pager.left, event.y - pager.top)
                 }
@@ -396,6 +406,7 @@ class HomeActivity : Activity() {
     /** As the phone's home there is nowhere further back than the first page; opened as an app there is. */
     private fun back() {
         val roles = getSystemService(RoleManager::class.java)
+        if (pager.current == Pager.APPS && appList.clear()) return
         val atHome = pager.current == Pager.HOME
         if (atHome && !roles.isRoleHeld(RoleManager.ROLE_HOME)) finish() else pager.show(Pager.HOME)
     }
@@ -562,7 +573,11 @@ class HomeActivity : Activity() {
                 val square = style.square(glyph, apps.name(packageName)) { open(launch) }
                 addView(square, style.filling(style.dp(56)))
             }
-            val search = style.square(R.drawable.ic_search, getString(R.string.all_apps)) { openDrawer() }
+            val search =
+                style.square(R.drawable.ic_search, getString(R.string.all_apps)) {
+                    openApps()
+                    appList.type()
+                }
             addView(search, style.filling(style.dp(56)))
         }
 
@@ -599,6 +614,7 @@ class HomeActivity : Activity() {
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
+        if (requestCode == AppsPage.CONTACTS_REQUEST) return appList.onContactsAnswer(grantResults)
         // Refused for good, the phone no longer asks: only its settings page can change that.
         val refused = grantResults.firstOrNull() == PackageManager.PERMISSION_DENIED
         if (refused && permissions.none(::shouldShowRequestPermissionRationale)) {
@@ -632,7 +648,7 @@ class HomeActivity : Activity() {
 
     private fun openToday() = startActivity(Intent(this, TodayActivity::class.java))
 
-    private fun openDrawer() = startActivity(Intent(this, DrawerActivity::class.java))
+    private fun openApps() = pager.post { pager.show(Pager.APPS) }
 
     private companion object {
         const val PAGE = "page"
