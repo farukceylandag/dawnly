@@ -1,0 +1,14 @@
+{
+  "attribution": { "commit": "", "pr": "" },
+  "permissions": {
+    "ask": ["Bash(git push:*)", "Bash(adb uninstall:*)"],
+    "deny": ["Read(./**/*.jks)", "Read(./**/*.keystore)"]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "python scripts/check.py --quick", "timeout": 300 }]
+      }
+    ]
+  }
+}

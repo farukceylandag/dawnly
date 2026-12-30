@@ -1,0 +1,64 @@
+package app.dawnly.notify
+
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.ComponentName
+import android.content.Context
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import app.dawnly.data.CardStore
+
+/** Receives notifications once the user grants access. Nothing leaves the phone. */
+class DawnlyListener : NotificationListenerService() {
+    private val reader by lazy { NotificationReader(this) }
+    private val store by lazy { CardStore(this) }
+
+    override fun onListenerConnected() {
+        isConnected = true
+        activeNotifications?.forEach(::keep)
+        onChange?.invoke()
+    }
+
+    override fun onListenerDisconnected() {
+        isConnected = false
+    }
+
+    override fun onNotificationPosted(notification: StatusBarNotification) {
+        keep(notification)
+        onChange?.invoke()
+    }
+
+    override fun onNotificationRemoved(notification: StatusBarNotification) {
+        store.onNotificationRemoved(notification.key)
+    }
+
+    private fun keep(notification: StatusBarNotification) {
+        val card = reader.read(notification) ?: return
+        notification.notification.contentIntent?.let { openIntents[card.key] = it }
+        store.put(card)
+    }
+
+    companion object {
+        /** False while the system has not bound the service, for example without Autostart on HyperOS. */
+        var isConnected = false
+            private set
+
+        /** Set by the screen that is showing cards. Listener callbacks arrive on the main thread. */
+        var onChange: (() -> Unit)? = null
+
+        /** A PendingIntent cannot be saved: after a restart a card just opens its app. */
+        val openIntents = HashMap<String, PendingIntent>()
+
+        fun isAllowed(context: Context): Boolean =
+            context
+                .getSystemService(NotificationManager::class.java)
+                .isNotificationListenerAccessGranted(component(context))
+
+        /** After an update the system may leave the listener unbound. */
+        fun reconnect(context: Context) {
+            if (!isConnected && isAllowed(context)) requestRebind(component(context))
+        }
+
+        private fun component(context: Context) = ComponentName(context, DawnlyListener::class.java)
+    }
+}

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Dawnly</string>
+    <string name="brand" translatable="false">dawnly</string>
+    <string name="action_reply">Reply</string>
+    <string name="action_translate">Translate</string>
+    <string name="action_summarize">Summarize</string>
+    <string name="action_check">Check</string>
+    <string name="action_decline">Say no</string>
+    <string name="action_error">What is this error?</string>
+    <string name="action_bill">Explain the bill</string>
+    <string name="second_opinion">Check this answer</string>
+    <string name="tile_talk">Dawnly: talk</string>
+    <string name="tile_ask">Dawnly: ask</string>
+    <string name="image_unreadable">Could not read the image</string>
+    <string name="ask_hint">Ask, or hold the mic</string>
+    <string name="note_hint">Add a note if you like</string>
+    <string name="basket_add">Add to basket</string>
+    <string name="hold_to_talk">Hold to talk</string>
+    <string name="command_delete_question">Delete the command “%s”?</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="command_add">Add command</string>
+    <string name="command_name_hint">Short name: Reply to client</string>
+    <string name="command_prompt_hint">What should happen</string>
+    <string name="command_new">New command</string>
+    <string name="save">Save</string>
+    <string name="choose_apps">Choose apps</string>
+    <string name="edit">Edit</string>
+    <string name="your_ai_apps">Which apps</string>
+    <string name="send">Send</string>
+    <string name="send_to">Send to %s</string>
+    <string name="nothing_to_send">Type or say something first</string>
+    <string name="also_copied">Also copied: paste it if the text is missing</string>
+    <string name="app_refused">That app did not accept it</string>
+    <string name="basket_is_empty">Basket is empty. Add with +</string>
+    <string name="basket">Basket</string>
+    <string name="empty">Empty</string>
+    <string name="close">Close</string>
+    <string name="no_speech">No speech recognition on this phone</string>
+    <string name="listening">Listening…</string>
+    <string name="voice_failed">Did not catch that, try again</string>
+    <string name="microphone_allowed">Allowed, hold again</string>
+    <string name="microphone_denied">Microphone not allowed</string>
+    <string name="today">Today</string>
+    <string name="group_live">Live</string>
+    <string name="group_messages">Messages</string>
+    <string name="group_mail">Mail</string>
+    <string name="group_calendar">Calendar</string>
+    <string name="group_money">Money</string>
+    <string name="group_shopping">Shopping</string>
+    <string name="group_developer">Developer</string>
+    <string name="group_social">Social</string>
+    <string name="group_other">Other</string>
+    <string name="ask_ai">Ask</string>
+    <string name="clear_all">Clear</string>
+    <string name="no_cards">No notifications yet</string>
+    <string name="access_off">Turn on notification access</string>
+    <string name="autostart_off">Turn on Autostart so cards arrive</string>
+    <string name="attached_image">Attached image</string>
+    <string name="added_to_basket">Added to the basket</string>
+    <plurals name="images">
+        <item quantity="one">%d image</item>
+        <item quantity="other">%d images</item>
+    </plurals>
+</resources>

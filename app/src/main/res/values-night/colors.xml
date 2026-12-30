@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#F8EFEB</color>
+    <color name="muted">#B3F8EFEB</color>
+    <color name="surface">#1FFFFFFF</color>
+    <color name="glow_start">#4A2016</color>
+    <color name="glow_middle">#1C1218</color>
+    <color name="glow_end">#341A34</color>
+</resources>

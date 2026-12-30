@@ -1,0 +1,8 @@
+# Privacy
+- The app has no internet permission.
+- Notification cards are kept on the phone for three days, 200 at most, and are not backed up.
+- Shared images are copied so the AI app can read them, and deleted after a day unless in the basket
+  (checked when the panel opens).
+- One-time codes are masked before saving. Money amounts are hidden on screen until tapped.
+- Text or images reach an AI app only when you tap send; that app's own terms then apply.
+- The microphone is used while you hold the button, through the phone's speech service.

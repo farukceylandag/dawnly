@@ -1,0 +1,68 @@
+package app.dawnly.data
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** A prompt the user saved, optionally tied to one AI app. */
+data class Command(
+    val name: String,
+    val prompt: String,
+    val app: String,
+)
+
+/** Something the user collected to send later. */
+data class BasketItem(
+    val text: String = "",
+    val image: String = "",
+)
+
+/** The user's own choices. */
+class UserStore(
+    context: Context,
+) {
+    private val preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE)
+
+    var lastQuestion: String
+        get() = preferences.getString(LAST_QUESTION, "").orEmpty()
+        set(value) = preferences.edit().putString(LAST_QUESTION, value).apply()
+
+    /** Null until the user picks, so that the known AI apps are shown. */
+    var chosenApps: Set<String>?
+        get() = preferences.getStringSet(APPS, null)
+        set(value) = preferences.edit().putStringSet(APPS, value).apply()
+
+    var commands: List<Command>
+        get() = read(COMMANDS) { Command(it.getString("name"), it.getString("prompt"), it.optString("app")) }
+        set(value) =
+            write(COMMANDS, value) {
+                JSONObject().put("name", it.name).put("prompt", it.prompt).put("app", it.app)
+            }
+
+    var basket: List<BasketItem>
+        get() = read(BASKET) { BasketItem(it.optString("text"), it.optString("image")) }
+        set(value) = write(BASKET, value) { JSONObject().put("text", it.text).put("image", it.image) }
+
+    private fun <T> read(
+        key: String,
+        parse: (JSONObject) -> T,
+    ): List<T> {
+        val array = JSONArray(preferences.getString(key, "[]"))
+        return List(array.length()) { parse(array.getJSONObject(it)) }
+    }
+
+    private fun <T> write(
+        key: String,
+        value: List<T>,
+        format: (T) -> JSONObject,
+    ) {
+        preferences.edit().putString(key, JSONArray(value.map(format)).toString()).apply()
+    }
+
+    private companion object {
+        const val LAST_QUESTION = "lastQuestion"
+        const val APPS = "apps"
+        const val COMMANDS = "commands"
+        const val BASKET = "basket"
+    }
+}

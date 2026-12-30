@@ -1,0 +1,79 @@
+package app.dawnly.data
+
+import android.content.Context
+import app.dawnly.core.Group
+import org.json.JSONException
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
+
+/** Cards stay on the phone: one per notification, three days, 200 at most. */
+class CardStore(
+    context: Context,
+) {
+    private val preferences = context.getSharedPreferences("cards", Context.MODE_PRIVATE)
+
+    fun put(card: Card) {
+        preferences.edit().putString(card.key, card.toJson()).apply()
+        load() // the limits hold even if Today is never opened
+    }
+
+    /** A live card ends with its notification, the others stay until they expire. */
+    fun onNotificationRemoved(key: String) {
+        val card = preferences.getString(key, null)?.let { fromJson(key, it) }
+        if (card?.group == Group.LIVE) preferences.edit().remove(key).apply()
+    }
+
+    /** Newest first. Expired, broken and surplus cards are deleted on the way. */
+    fun load(now: Long = System.currentTimeMillis()): List<Card> {
+        val entries = preferences.all.map { (key, value) -> key to fromJson(key, value as String) }
+        val fresh =
+            entries
+                .mapNotNull { it.second }
+                .filter { now - it.time <= KEEP_MILLIS }
+                .sortedByDescending { it.time }
+                .take(MAX_CARDS)
+        val kept = fresh.mapTo(HashSet()) { it.key }
+        val editor = preferences.edit()
+        entries.filterNot { it.first in kept }.forEach { editor.remove(it.first) }
+        editor.apply()
+        return fresh
+    }
+
+    fun clear() {
+        preferences.edit().clear().apply()
+    }
+
+    private fun Card.toJson() =
+        JSONObject()
+            .put("app", packageName)
+            .put("group", group.name)
+            .put("title", title)
+            .put("text", text)
+            .put("time", time)
+            .toString()
+
+    private fun fromJson(
+        key: String,
+        json: String,
+    ): Card? =
+        try {
+            val value = JSONObject(json)
+            Card(
+                key = key,
+                packageName = value.getString("app"),
+                group = Group.valueOf(value.getString("group")),
+                title = value.getString("title"),
+                text = value.getString("text"),
+                time = value.getLong("time"),
+            )
+        } catch (_: JSONException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+
+    private companion object {
+        val KEEP_MILLIS = TimeUnit.DAYS.toMillis(3)
+        const val MAX_CARDS = 200
+    }
+}
