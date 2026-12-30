@@ -47,8 +47,8 @@ class Launchables(
     /** A drawable of its own, for a picture that resizes it. */
     fun freshIcon(id: String): Drawable? = all[id]?.getBadgedIcon(0)
 
-    /** True if this app has a notification waiting. */
-    fun waiting(id: String) = id.substringBefore('/') in DawnlyListener.waiting
+    /** How many notifications of this app wait. */
+    fun waiting(id: String) = DawnlyListener.waiting[id.substringBefore('/')] ?: 0
 
     /** A fresh icon, dotted when something is waiting and dots are wanted. */
     fun face(
@@ -57,7 +57,8 @@ class Launchables(
         dots: Boolean,
     ): Drawable? {
         val picture = freshIcon(id) ?: return null
-        return if (dots && waiting(id)) style.dotted(picture) else picture
+        val count = if (dots) waiting(id) else 0
+        return if (count > 0) style.dotted(picture, count) else picture
     }
 
     /** What a screen reader says for a cell that may wear a dot. */

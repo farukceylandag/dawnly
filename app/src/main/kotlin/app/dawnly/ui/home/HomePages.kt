@@ -54,7 +54,7 @@ class HomePages(
     private var stale = true
     private var carrying = false
     private var drawn: Any? = null
-    private var marked: Set<String> = emptySet()
+    private var marked: Map<String, Int> = emptyMap()
     private var grabbed = 0 to 0
     private var lifted = 0f to 0f
     private val launcher = activity.getSystemService(LauncherApps::class.java)
@@ -125,7 +125,16 @@ class HomePages(
         if (items != user.home) user.home = items
         widgets.keepOnly(items.mapNotNull { it.widget }.toSet())
         // Only apps that are on a page matter here.
-        val onPages = items.flatMap { it.apps }.filterTo(HashSet()) { user.dots && apps.waiting(it) }
+        val onPages =
+            if (user.dots) {
+                items
+                    .flatMap { it.apps }
+                    .associateWith(
+                        apps::waiting,
+                    ).filterValues { it > 0 }
+            } else {
+                emptyMap()
+            }
         val wanted = items to user.appNames
         if (wanted == drawn) {
             // New dots change icons only: a rebuild would pull the cell from under a finger.
@@ -371,12 +380,12 @@ class HomePages(
             } else {
                 style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
             }
-        val dotted = user.dots && present.any(apps::waiting)
-        style.picture(cell, if (dotted) face?.let(style::dotted) else face)
-        cell.contentDescription = apps.spoken(nameOf(item), dotted)
+        val count = if (user.dots) present.sumOf(apps::waiting) else 0
+        style.picture(cell, if (count > 0) face?.let { style.dotted(it, count) } else face)
+        cell.contentDescription = apps.spoken(nameOf(item), count > 0)
     }
 
-    private fun repaint(now: Set<String>) {
+    private fun repaint(now: Map<String, Int>) {
         marked = now
         for (page in 1 until pager.count) {
             val grid = pager.pageAt(page) as? ViewGroup ?: continue
@@ -396,7 +405,7 @@ class HomePages(
                             close()
                             apps.open(id)
                         }.apply {
-                            contentDescription = apps.spoken(apps.name(id), user.dots && apps.waiting(id))
+                            contentDescription = apps.spoken(apps.name(id), user.dots && apps.waiting(id) > 0)
                             setOnLongClickListener {
                                 close()
                                 showMember(folder, id)

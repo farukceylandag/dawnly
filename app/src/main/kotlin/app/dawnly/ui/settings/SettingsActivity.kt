@@ -26,6 +26,7 @@ import app.dawnly.ui.widget.TodayWidget
 
 class SettingsActivity : Activity() {
     private val style by lazy { Style(this) }
+    private val shownOn by lazy { user.background }
     private val apps by lazy { AiApps(this) }
     private val user by lazy { UserStore(this) }
     private val dialogs by lazy { PanelDialogs(this, style, apps) }
@@ -35,11 +36,12 @@ class SettingsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         list = showScreen(style)
+        shownOn // read now, before anything can change it
     }
 
     override fun onResume() {
         super.onResume()
-        if (Style(this).accent != style.accent) return recreate()
+        if (Style(this).accent != style.accent || user.background != shownOn) return recreate()
         show()
     }
 

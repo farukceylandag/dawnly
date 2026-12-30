@@ -37,9 +37,9 @@ import kotlin.math.roundToInt
 /** The one place for colours, type, shapes and controls. Screens do not style views themselves. */
 class Style(
     private val context: Context,
-    /** True on a wallpaper or a photo, where panes are frosted instead of showing the sunrise. */
-    private val onPicture: Boolean = false,
 ) {
+    /** True on a wallpaper or a photo, where panes are frosted instead of bending the glass ground. */
+    private val onPicture = UserStore(context).background != Background.SUNRISE
     val ink = color(R.color.ink)
     val muted = color(R.color.muted)
     val surface = color(R.color.surface)
@@ -261,9 +261,12 @@ class Style(
     /** Another app's glyph may be white, so it gets a dark round to stand on. */
     fun onInk(picture: Drawable): Drawable = LayerDrawable(arrayOf(rounded(solid, PILL), picture))
 
-    /** An app's icon with a mark in its corner: something there is waiting. */
-    fun dotted(picture: Drawable): Drawable {
-        val dot = rounded(accent, PILL).apply { setStroke(dp(2), solid) }
+    /** An app's icon with the number of things waiting there in its corner. */
+    fun dotted(
+        picture: Drawable,
+        count: Int,
+    ): Drawable {
+        val dot = Badge(if (count > MOST_SHOWN) "$MOST_SHOWN+" else "$count", accent, solid, medium)
         return LayerDrawable(arrayOf(picture, dot)).apply {
             setLayerSize(1, dp(DOT_DP), dp(DOT_DP))
             setLayerGravity(1, Gravity.TOP or Gravity.END)
@@ -562,11 +565,12 @@ class Style(
         private const val TILE_DP = 36
         private const val APP_DP = 64
         private const val SWATCH_DP = 36
-        private const val DOT_DP = 16
+        private const val DOT_DP = 22
         private const val SWITCH_DP = 28
         private const val PANE_RADIUS = 28
         private const val HAIRLINE_ALPHA = 0x33FFFFFF
-        private const val FROST = 0xB3FFF8F3.toInt()
+        private const val MOST_SHOWN = 99
+        private const val FROST = 0xB3F6F8FF.toInt()
 
         /** Lime, amber, sky, rose, violet: all light enough for dark words on them. */
         val ACCENTS =

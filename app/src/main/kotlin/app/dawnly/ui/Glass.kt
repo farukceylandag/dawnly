@@ -130,7 +130,10 @@ class Glass(
 
                 float light = dot(n, normalize(float2(-0.35, -1.0)));
                 float line = smoothstep(-3.0, -0.5, d);
-                c += half(line * (0.12 + 0.55 * max(light, 0.0) + 0.25 * max(-light, 0.0)));
+                c += half(line * (0.25 + 0.65 * max(light, 0.0) + 0.35 * max(-light, 0.0)));
+                // A sheen across the top, and a thin shade inside the lower edge: thickness.
+                c += half(0.10 * (1.0 - smoothstep(0.0, 0.55, xy.y / size.y)));
+                c -= half(0.07 * rim * max(-light, 0.0) * (1.0 - line));
                 c += half(rim * rim * 0.09);
                 return half4(clamp(c, 0.0, 1.0) * mask, mask);
             }

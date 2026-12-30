@@ -27,7 +27,7 @@ import kotlin.math.sqrt
 enum class Background { SUNRISE, WALLPAPER, PHOTO }
 
 /** A pale wash that keeps dark words readable on any picture. */
-const val WASH = 0x99FFF3EC.toInt()
+const val WASH = 0x99EFF3FF.toInt()
 
 fun photoFile(context: Context) = File(context.filesDir, "background.jpg")
 
@@ -137,4 +137,4 @@ class PhotoDrawable private constructor() : Drawable() {
 
 private const val JPEG_QUALITY = 90
 private const val MOST_SCREENS = 2f
-private const val UNLOADED = 0xFFFFF3EC.toInt()
+private const val UNLOADED = 0xFFEFF3FF.toInt()

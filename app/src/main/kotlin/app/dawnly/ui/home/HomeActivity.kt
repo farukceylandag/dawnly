@@ -25,7 +25,6 @@ import android.widget.ScrollView
 import android.window.OnBackInvokedDispatcher
 import app.dawnly.R
 import app.dawnly.ai.AiApps
-import app.dawnly.core.Sky
 import app.dawnly.data.CardStore
 import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
@@ -33,6 +32,7 @@ import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Background
 import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
+import app.dawnly.ui.label
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.photoFile
@@ -48,7 +48,7 @@ import java.util.Date
  * pages of apps follow sideways. The phone's everyday apps stay at the thumb on every page.
  */
 class HomeActivity : Activity() {
-    private val style by lazy { Style(this, onPicture = UserStore(this).background != Background.SUNRISE) }
+    private val style by lazy { Style(this) }
     private val apps by lazy { AiApps(this) }
     private val store by lazy { CardStore(this) }
     private val today by lazy { Today(this) }
@@ -181,6 +181,8 @@ class HomeActivity : Activity() {
             insets
         }
         sky = SkyView(this)
+        // Over a wallpaper or a photo the weather is thinner, so that the picture still reads.
+        if (UserStore(this).background != Background.SUNRISE) sky.alpha = OVER_PICTURE
         val all = FrameLayout(this)
         all.background = style.backdrop()
         all.addView(sky)
@@ -226,7 +228,7 @@ class HomeActivity : Activity() {
     private fun show() {
         val user = UserStore(this)
         val hidden = user.hiddenParts
-        sky.sky = if (user.skyShown) weather.last()?.sky else null
+        sky.sky = if (user.skyShown) user.skyChoice ?: weather.last()?.sky else null
         screen.removeAllViews()
         val event = today.nextEvent()
         val alarm = today.alarm()
@@ -275,17 +277,6 @@ class HomeActivity : Activity() {
             }
             addView(sky, style.filling())
         }
-
-    private val Sky.label
-        get() =
-            when (this) {
-                Sky.CLEAR -> R.string.sky_clear
-                Sky.CLOUDY -> R.string.sky_cloudy
-                Sky.FOG -> R.string.sky_fog
-                Sky.RAIN -> R.string.sky_rain
-                Sky.SNOW -> R.string.sky_snow
-                Sky.STORM -> R.string.sky_storm
-            }
 
     /** Hello, and under it the one thing worth knowing now. */
     private fun greeting(
@@ -384,7 +375,10 @@ class HomeActivity : Activity() {
             val chosen = UserStore(this@HomeActivity).chosenApps
             apps.shown(apps.targets(false), chosen).take(if (withApps) ASSISTANTS else 0).forEach { packageName ->
                 val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return@forEach
-                val cell = style.appCell(apps.name(packageName), apps.icon(packageName)) { open(launch) }
+                val count = if (UserStore(this@HomeActivity).dots) DawnlyListener.waiting[packageName] ?: 0 else 0
+                val icon = apps.icon(packageName)
+                val picture = if (count > 0) icon?.let { style.dotted(it, count) } else icon
+                val cell = style.appCell(apps.name(packageName), picture) { open(launch) }
                 row.addView(cell, style.filling())
             }
             if (row.childCount > 0) addView(row)
@@ -497,6 +491,7 @@ class HomeActivity : Activity() {
         val AFTERNOON = 12..17
         val EVENING = 18..22
         const val CLOCK_SP = 88f
+        const val OVER_PICTURE = 0.5f
         const val SWIPE_DP = 96
     }
 }

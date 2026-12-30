@@ -9,11 +9,13 @@ import android.provider.MediaStore
 import android.widget.LinearLayout
 import android.widget.Toast
 import app.dawnly.R
+import app.dawnly.core.Sky
 import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Background
 import app.dawnly.ui.Style
 import app.dawnly.ui.keepPhoto
+import app.dawnly.ui.label
 import app.dawnly.ui.photoFile
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
@@ -62,13 +64,23 @@ class LookActivity : Activity() {
                 user.background = choice
                 choices++
                 photoFile(this).delete()
-                show()
+                recreate()
             }
         }
 
         section(R.string.weather)
         newPane()
         toggle(R.string.weather_sky, user.skyShown) { user.skyShown = it }
+        // Any sky can be picked, to keep or just to see it.
+        val skies = listOf(null) + Sky.entries
+        val skyNames =
+            skies.map { sky ->
+                getString(sky?.label ?: R.string.automatic).replaceFirstChar(Char::titlecase)
+            }
+        choices(skyNames, skies.indexOf(user.skyChoice)) { at ->
+            user.skyChoice = skies[at]
+            show()
+        }
         val degrees = listOf("", "C", "F")
         val units = listOf(getString(R.string.automatic), "°C", "°F")
         choices(units, degrees.indexOf(user.degrees)) { at ->
@@ -121,7 +133,7 @@ class LookActivity : Activity() {
             runOnUiThread {
                 if (kept && choices == before) {
                     user.background = Background.PHOTO
-                    show()
+                    recreate()
                 } else if (!kept) {
                     photoFailed()
                 }

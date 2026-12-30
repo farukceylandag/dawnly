@@ -1,5 +1,6 @@
 package app.dawnly.notify
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -36,7 +37,7 @@ class DawnlyListener : NotificationListenerService() {
     override fun onListenerDisconnected() {
         isConnected = false
         dottable.clear()
-        waiting = emptySet()
+        waiting = emptyMap()
         onChange?.invoke()
         // Access may just have been taken away: the widget must not keep showing what it had.
         TodayWidget.update(this)
@@ -56,7 +57,9 @@ class DawnlyListener : NotificationListenerService() {
 
     /** True if this changes which apps are waiting. Only this profile: its icons are the ones shown. */
     private fun note(notification: StatusBarNotification): Boolean {
-        if (notification.isClearable && notification.user == Process.myUserHandle()) {
+        // A group's summary stands for the others; counting it too would be one more than there is.
+        val summary = notification.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+        if (notification.isClearable && !summary && notification.user == Process.myUserHandle()) {
             dottable[notification.key] = notification.packageName
         } else {
             dottable.remove(notification.key)
@@ -66,7 +69,7 @@ class DawnlyListener : NotificationListenerService() {
 
     private fun recount(): Boolean {
         val before = waiting
-        waiting = dottable.values.toSet()
+        waiting = dottable.values.groupingBy { it }.eachCount()
         return waiting != before
     }
 
@@ -91,8 +94,8 @@ class DawnlyListener : NotificationListenerService() {
         var isConnected = false
             private set
 
-        /** Package names with a notification waiting. */
-        var waiting: Set<String> = emptySet()
+        /** How many notifications wait, by package name. */
+        var waiting: Map<String, Int> = emptyMap()
             private set
 
         /** Set by the screen that is showing cards. Listener callbacks arrive on the main thread. */

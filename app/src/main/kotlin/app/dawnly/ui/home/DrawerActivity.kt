@@ -33,7 +33,6 @@ import app.dawnly.core.rename
 import app.dawnly.core.ungroup
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
-import app.dawnly.ui.Background
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
 import app.dawnly.ui.label
@@ -50,7 +49,7 @@ import kotlin.math.abs
  * On a tab, an app dragged onto another makes a folder.
  */
 class DrawerActivity : Activity() {
-    private val style by lazy { Style(this, onPicture = UserStore(this).background != Background.SUNRISE) }
+    private val style by lazy { Style(this) }
     private val user by lazy { UserStore(this) }
     private val shelves = Shelves()
     private val launchables by lazy { Launchables(this) }
@@ -286,9 +285,9 @@ class DrawerActivity : Activity() {
         style.appCell(nameOf(folder), null) { showFolder(folder, members) }.apply {
             wearDots(this) {
                 val face = style.folderPicture(members.take(FACES).mapNotNull { launchables.freshIcon(id(it.first)) })
-                val dotted = user.dots && members.any { launchables.waiting(id(it.first)) }
-                style.picture(this, if (dotted) style.dotted(face) else face)
-                contentDescription = launchables.spoken(nameOf(folder), dotted)
+                val count = if (user.dots) members.sumOf { launchables.waiting(id(it.first)) } else 0
+                style.picture(this, if (count > 0) style.dotted(face, count) else face)
+                contentDescription = launchables.spoken(nameOf(folder), count > 0)
             }
             tag = folder.apps.first()
             setOnLongClickListener {
@@ -426,7 +425,7 @@ class DrawerActivity : Activity() {
             tag = id(app)
             wearDots(this) {
                 style.picture(this, launchables.face(id(app), style, user.dots))
-                contentDescription = launchables.spoken(name, user.dots && launchables.waiting(id(app)))
+                contentDescription = launchables.spoken(name, user.dots && launchables.waiting(id(app)) > 0)
             }
             setOnLongClickListener {
                 val grouping = shelf != null && query.isEmpty()

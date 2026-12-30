@@ -8,17 +8,19 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.View
+import app.dawnly.R
 import app.dawnly.core.Sky
 import java.util.Calendar
 import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * The weather outside, drawn lightly behind the home screen: sun or stars, cloud, fog, rain or snow.
- * It holds still when the phone saves power or animations are switched off, and never flashes.
+ * The weather behind the home screen. [CinematicSky] draws it; before Android 13 a plainer one stands in.
+ * It holds still when the phone saves power or animations are switched off.
  */
 @SuppressLint("ViewConstructor")
 class SkyView(
@@ -31,6 +33,7 @@ class SkyView(
             invalidate()
         }
 
+    private val cinematic = if (Build.VERSION.SDK_INT >= 33) CinematicSky() else null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val density = resources.displayMetrics.density
 
@@ -48,6 +51,19 @@ class SkyView(
                 !context.getSystemService(PowerManager::class.java).isPowerSaveMode &&
                 hasWindowFocus()
         val seconds = if (moving) (SystemClock.uptimeMillis() % HOUR_MILLIS) / 1000f else 0f
+        if (Build.VERSION.SDK_INT >= 33) {
+            cinematic?.draw(canvas, now, !isDaytime(), seconds, width, height)
+        } else {
+            plain(canvas, now, seconds)
+        }
+        if (moving) postInvalidateDelayed(FRAME_MILLIS)
+    }
+
+    private fun plain(
+        canvas: Canvas,
+        now: Sky,
+        seconds: Float,
+    ) {
         when (now) {
             Sky.CLEAR -> {
                 if (isDaytime()) sun(canvas, seconds) else stars(canvas, seconds)
@@ -74,7 +90,6 @@ class SkyView(
                 rain(canvas, seconds, DROPS)
             }
         }
-        if (moving) postInvalidateDelayed(FRAME_MILLIS)
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
@@ -198,3 +213,15 @@ class SkyView(
         val DAY = 6..18
     }
 }
+
+/** The sky in a word. */
+val Sky.label
+    get() =
+        when (this) {
+            Sky.CLEAR -> R.string.sky_clear
+            Sky.CLOUDY -> R.string.sky_cloudy
+            Sky.FOG -> R.string.sky_fog
+            Sky.RAIN -> R.string.sky_rain
+            Sky.SNOW -> R.string.sky_snow
+            Sky.STORM -> R.string.sky_storm
+        }

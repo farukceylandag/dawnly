@@ -43,6 +43,7 @@ fun Activity.showScreen(
         insets
     }
     setContentView(page)
+    showWallpaperIfChosen()
     return list
 }
 

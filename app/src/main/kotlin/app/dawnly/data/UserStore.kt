@@ -4,6 +4,7 @@ import android.content.Context
 import app.dawnly.core.Folder
 import app.dawnly.core.Item
 import app.dawnly.core.Shelf
+import app.dawnly.core.Sky
 import app.dawnly.ui.Background
 import org.json.JSONArray
 import org.json.JSONObject
@@ -164,6 +165,11 @@ class UserStore(
         get() = preferences.getBoolean(SKY, true)
         set(value) = preferences.edit().putBoolean(SKY, value).apply()
 
+    /** A sky picked by hand; null follows the weather outside. */
+    var skyChoice: Sky?
+        get() = Sky.entries.find { it.name == preferences.getString(SKY_CHOICE, null) }
+        set(value) = preferences.edit().putString(SKY_CHOICE, value?.name).apply()
+
     var dots: Boolean
         get() = preferences.getBoolean(DOTS, true)
         set(value) = preferences.edit().putBoolean(DOTS, value).apply()
@@ -232,6 +238,7 @@ class UserStore(
         const val DEGREES = "degrees"
         const val SKY = "sky"
         const val APP_NAMES = "appNames"
+        const val SKY_CHOICE = "skyChoice"
         const val DOTS = "dots"
         const val HIDDEN_PARTS = "hiddenParts"
         const val LAST_SHELF = "lastShelf"
