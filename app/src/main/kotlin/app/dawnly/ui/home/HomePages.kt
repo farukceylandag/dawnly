@@ -6,8 +6,10 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.os.UserHandle
 import android.view.DragEvent
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Space
 import android.widget.TextView
 import app.dawnly.R
 import app.dawnly.ai.AiApps
@@ -150,7 +152,9 @@ class HomePages(
                 showMenu()
                 true
             }
-            items.filter { it.page == page }.forEach { item -> view(item)?.let(grid::addView) }
+            val here = items.filter { it.page == page }
+            val boxed = here.none { it.widget != null }
+            here.forEach { item -> view(item, boxed)?.let(grid::addView) }
             pager.add(grid)
         }
     }
@@ -172,7 +176,10 @@ class HomePages(
     }
 
     private fun grid() =
-        CellGrid(activity, style.glass(PANE_RADIUS)).apply {
+        CellGrid(
+            activity,
+            style.text(activity.getString(R.string.apps_title), Style.Text.DISPLAY, Style.Weight.STRONG),
+        ).apply {
             setPadding(style.dp(20), style.dp(8), style.dp(20), style.dp(12))
             clipToPadding = false
         }
@@ -246,17 +253,24 @@ class HomePages(
         }
     }
 
-    private fun view(item: Item): View? {
+    private fun view(
+        item: Item,
+        boxed: Boolean,
+    ): View? {
         item.widget?.let { return widgetView(item, it) }
         val present = item.apps.filter(apps::has)
         if (present.isEmpty()) return null
         val single = item.apps.size == 1
         val cell =
             style.appCell(if (user.appNames) nameOf(item) else "", null) {
-                if (single) apps.open(present.first()) else showFolder(item)
+                if (single) apps.open(present.first()) else showFolder(item, it.takeIf { boxed })
             }
         cell.tag = item
-        paint(cell, item)
+        if (boxed) {
+            cell.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            cell.setPadding(style.dp(12), style.dp(12), style.dp(12), 0)
+        }
+        paint(cell, item, boxed)
         cell.setOnLongClickListener {
             lift(it, item)
             true
@@ -401,17 +415,22 @@ class HomePages(
     private fun paint(
         cell: TextView,
         item: Item,
+        boxed: Boolean,
     ) {
         val present = item.apps.filter(apps::has)
+        val count = if (user.dots) apps.waiting(present) else 0
+        cell.contentDescription = apps.spoken(nameOf(item), count > 0)
+        if (boxed) {
+            cell.background = style.group(present.mapNotNull(apps::freshIcon), count)
+            return
+        }
         val face =
             if (item.apps.size == 1) {
                 apps.freshIcon(present.first())
             } else {
                 style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
             }
-        val count = if (user.dots) apps.waiting(present) else 0
         style.picture(cell, if (count > 0) face?.let { style.dotted(it, count) } else face)
-        cell.contentDescription = apps.spoken(nameOf(item), count > 0)
     }
 
     private fun repaint(now: Map<String, Int>) {
@@ -420,37 +439,41 @@ class HomePages(
             val grid = pager.pageAt(page) as? ViewGroup ?: continue
             for (at in 0 until grid.childCount) {
                 val cell = grid.getChildAt(at) as? TextView ?: continue
-                (cell.tag as? Item)?.let { paint(cell, it) }
+                val boxed = (0 until grid.childCount).none { (grid.getChildAt(it).tag as? Item)?.widget != null }
+                (cell.tag as? Item)?.let { paint(cell, it, boxed) }
             }
         }
     }
 
-    private fun showFolder(folder: Item) =
-        activity.showSheet(style, nameOf(folder)) { body, close ->
-            val cells =
-                folder.apps.filter(apps::has).map { id ->
-                    style
-                        .appCell(apps.name(id), apps.face(id, style, user.dots)) {
+    private fun showFolder(
+        folder: Item,
+        from: View?,
+    ) = activity.showSheet(style, nameOf(folder), from = from) { body, close ->
+        val cells =
+            folder.apps.filter(apps::has).map { id ->
+                style
+                    .appCell(apps.name(id), apps.face(id, style, user.dots)) {
+                        close()
+                        apps.open(id)
+                    }.apply {
+                        contentDescription = apps.spoken(apps.name(id), user.dots && apps.waiting(id) > 0)
+                        setOnLongClickListener {
                             close()
-                            apps.open(id)
-                        }.apply {
-                            contentDescription = apps.spoken(apps.name(id), user.dots && apps.waiting(id) > 0)
-                            setOnLongClickListener {
-                                close()
-                                showMember(folder, id)
-                                true
-                            }
+                            showMember(folder, id)
+                            true
                         }
-                }
-            val box = style.column()
-            cells.chunked(Grid.columns).forEach { line ->
-                val row = style.row()
-                line.forEach { row.addView(it, style.filling()) }
-                repeat(Grid.columns - line.size) { row.addView(View(activity), style.filling()) }
-                box.addView(row, style.below(12))
+                    }
             }
-            body.addView(box, style.below(4))
+        val box = style.column()
+        cells.chunked(Grid.columns).forEach { line ->
+            val row = style.row()
+            line.forEach { row.addView(it, style.filling()) }
+            // A plain View takes all the height it is offered, which a group opened full screen has.
+            repeat(Grid.columns - line.size) { row.addView(Space(activity), style.filling()) }
+            box.addView(row, style.below(12))
         }
+        body.addView(box, style.below(4))
+    }
 
     private fun showMember(
         folder: Item,
@@ -543,7 +566,6 @@ class HomePages(
         }
 
     private companion object {
-        const val PANE_RADIUS = 28
         const val FACES = 4
         const val EDGE_DP = 32
         const val TURN_MILLIS = 500L
