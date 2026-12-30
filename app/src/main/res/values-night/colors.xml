@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ink">#FFFFFF</color>
-    <color name="muted">#CCFFFFFF</color>
-    <color name="surface">#2EFFFFFF</color>
-    <color name="glow_start">#1C1159</color>
-    <color name="glow_middle">#5B2496</color>
-    <color name="glow_end">#D9603F</color>
-    <color name="edge">#4DFFFFFF</color>
-    <color name="accent">#FFFFFF</color>
-    <color name="on_accent">#3B1570</color>
-    <color name="sky_low">#B03572</color>
-    <color name="blob_one">#D9FFB53D</color>
-    <color name="blob_two">#B32BC4F5</color>
-    <color name="blob_three">#CCFF2E7E</color>
-    <color name="glass_tint">#38140630</color>
-    <color name="sheet_tint">#B31E0C3D</color>
+    <color name="ink">#F8EFEB</color>
+    <color name="muted">#ADF8EFEB</color>
+    <color name="surface">#1FFFFFFF</color>
+    <color name="glow_start">#3A1712</color>
+    <color name="glow_middle">#170F14</color>
+    <color name="glow_end">#1E1A30</color>
+    <color name="edge">#2EFFFFFF</color>
+    <color name="accent">#DCFF4F</color>
+    <color name="on_accent">#1A1208</color>
+    <color name="sky_low">#140E13</color>
+    <color name="blob_one">#F29C3A1C</color>
+    <color name="blob_two">#E6551C4C</color>
+    <color name="blob_three">#E623213A</color>
+    <color name="glass_tint">#14FFFFFF</color>
+    <color name="sheet_tint">#D61D1116</color>
+    <color name="solid">#F8EFEB</color>
+    <color name="on_solid">#1C1114</color>
 </resources>

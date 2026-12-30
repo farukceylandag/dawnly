@@ -25,7 +25,6 @@ import app.dawnly.ui.icon
 import app.dawnly.ui.label
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
-import app.dawnly.ui.tint
 import java.text.Collator
 import kotlin.math.abs
 
@@ -205,9 +204,7 @@ class DrawerActivity : Activity() {
             val selected = each == shelf && query.isEmpty()
             val name = getString(each?.label ?: R.string.all_apps)
             val mark = each?.icon ?: R.drawable.ic_apps
-            val colour = style.color(each?.tint ?: R.color.accent)
-            val picture = if (selected) null else style.icon(mark, colour, 22)
-            val chip = style.chip(name, mark, selected, picture) { open(each) }
+            val chip = style.chip(name, mark, selected) { open(each) }
             tabs.addView(chip, style.after(if (tabs.childCount == 0) 0 else 8))
             if (selected) tabScroll.post { tabScroll.smoothScrollTo(chip.left - style.dp(48), 0) }
         }
@@ -263,9 +260,8 @@ class DrawerActivity : Activity() {
         val current = shelfFor(app)
         val choices = style.flow()
         Shelf.entries.forEach { each ->
-            val picture = if (each == current) null else style.icon(each.icon, style.color(each.tint), 22)
             val chip =
-                style.chip(getString(each.label), each.icon, each == current, picture) {
+                style.chip(getString(each.label), each.icon, each == current) {
                     user.shelfOf += id(app) to each.name
                     close()
                     show()

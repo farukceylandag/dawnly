@@ -164,7 +164,7 @@ class PanelActivity :
     private fun header() =
         style.row().apply {
             val name = style.text(getString(R.string.brand), Style.Text.TITLE, Style.Weight.MEDIUM)
-            name.setCompoundDrawablesRelative(style.icon(R.drawable.ic_logo, style.accent, 26), null, null, null)
+            name.setCompoundDrawablesRelative(style.icon(R.drawable.ic_logo, style.ink, 26), null, null, null)
             name.compoundDrawablePadding = style.dp(8)
             addView(name, style.filling())
             addView(style.chip(getString(R.string.today), R.drawable.ic_summary) { openToday() })
@@ -243,7 +243,7 @@ class PanelActivity :
         chips.removeAllViews()
         addSecondOpinion()
         val offered = if (attached.isEmpty()) QuickAction.FOR_TEXT else QuickAction.FOR_IMAGE
-        offered.forEach { addAction(getString(it.label), it.icon, it.prompt(language), tint = it.tint) }
+        offered.forEach { addAction(getString(it.label), it.icon, it.prompt(language)) }
         user.commands.forEach(::addCommand)
         chips.addView(style.chip(getString(R.string.command_add), R.drawable.ic_add) { newCommand() })
     }
@@ -261,11 +261,10 @@ class PanelActivity :
         icon: Int,
         request: String,
         app: String = "",
-        tint: Int = R.color.accent,
     ): TextView {
         val selected = name == actionName
         val chip =
-            style.chip(name, icon, selected, if (selected) null else style.icon(icon, style.color(tint), 22)) {
+            style.chip(name, icon, selected) {
                 if (selected) select("", "") else select(name, request, app)
             }
         chips.addView(chip)

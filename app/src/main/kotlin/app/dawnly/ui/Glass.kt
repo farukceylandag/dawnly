@@ -92,7 +92,8 @@ class Glass(
             layout(color) uniform half4 tint;
 
             half3 blob(half3 under, float2 p, float2 centre, float r, half4 colour, float soft) {
-                float a = 1.0 - smoothstep(-soft, soft, distance(p, centre * screen) - r * screen.x);
+                float spread = max(soft, r * screen.x * 0.75);
+                float a = 1.0 - smoothstep(-spread, spread, distance(p, centre * screen) - r * screen.x);
                 return mix(under, colour.rgb, half(a) * colour.a);
             }
 
@@ -102,9 +103,9 @@ class Glass(
                 half3 c = mix(top.rgb, mid.rgb, half(smoothstep(0.02, 0.4, t)));
                 c = mix(c, low.rgb, half(smoothstep(0.38, 0.7, t)));
                 c = mix(c, bottom.rgb, half(smoothstep(0.68, 0.98, t)));
-                c = blob(c, p, float2(1.0, 0.24), 0.30, two, soft);
-                c = blob(c, p, float2(0.0, 0.62), 0.36, one, soft);
-                return blob(c, p, float2(0.96, 0.86), 0.32, three, soft);
+                c = blob(c, p, float2(0.05, 0.03), 0.55, one, soft);
+                c = blob(c, p, float2(1.06, 0.10), 0.40, two, soft);
+                return blob(c, p, float2(0.45, 1.02), 0.58, three, soft);
             }
 
             /* Distance to the edge of the rounded rectangle, negative inside. */

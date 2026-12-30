@@ -183,7 +183,7 @@ class HomeActivity : Activity() {
         const val CARDS = 3
         const val SLAB_RADIUS = 30
         const val TRAY_RADIUS = 34
-        const val CLOCK_SP = 84f
+        const val CLOCK_SP = 88f
         const val SWIPE_DP = 96
     }
 }

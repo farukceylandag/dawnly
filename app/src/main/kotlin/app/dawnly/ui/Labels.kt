@@ -72,18 +72,6 @@ val Group.tint: Int
             Group.OTHER -> R.color.group_other
         }
 
-val QuickAction.tint: Int
-    get() =
-        when (this) {
-            QuickAction.REPLY -> R.color.group_messages
-            QuickAction.TRANSLATE, QuickAction.TRANSLATE_IMAGE -> R.color.group_mail
-            QuickAction.SUMMARIZE, QuickAction.DESCRIBE_IMAGE -> R.color.group_money
-            QuickAction.CHECK -> R.color.group_developer
-            QuickAction.DECLINE -> R.color.group_calendar
-            QuickAction.EXPLAIN_ERROR -> R.color.group_shopping
-            QuickAction.EXPLAIN_BILL -> R.color.group_social
-        }
-
 val Shelf.label: Int
     get() =
         when (this) {
@@ -108,17 +96,4 @@ val Shelf.icon: Int
             Shelf.MEDIA -> R.drawable.ic_media
             Shelf.GAMES -> R.drawable.ic_games
             Shelf.TOOLS -> R.drawable.ic_tools
-        }
-
-val Shelf.tint: Int
-    get() =
-        when (this) {
-            Shelf.SOCIAL -> R.color.group_social
-            Shelf.WORK -> R.color.group_mail
-            Shelf.MONEY -> R.color.group_money
-            Shelf.SHOPPING -> R.color.group_shopping
-            Shelf.TRAVEL -> R.color.group_messages
-            Shelf.MEDIA -> R.color.group_calendar
-            Shelf.GAMES -> R.color.group_developer
-            Shelf.TOOLS -> R.color.group_other
         }

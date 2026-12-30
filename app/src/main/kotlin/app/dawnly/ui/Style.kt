@@ -34,6 +34,8 @@ class Style(
     val surface = color(R.color.surface)
     val accent = color(R.color.accent)
     val onAccent = color(R.color.on_accent)
+    private val solid = color(R.color.solid)
+    private val onSolid = color(R.color.on_solid)
 
     private val regular = context.resources.getFont(R.font.geist_regular)
     private val medium = context.resources.getFont(R.font.geist_medium)
@@ -201,8 +203,8 @@ class Style(
         }
         textSize = size
         typeface = if (thin) Typeface.create(Typeface.SANS_SERIF, THIN, false) else medium
-        gravity = Gravity.CENTER_HORIZONTAL
-        textAlignment = View.TEXT_ALIGNMENT_GRAVITY
+        gravity = Gravity.START
+        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         setTextColor(ink)
     }
 
@@ -251,11 +253,11 @@ class Style(
         primary: Boolean = true,
         drawable: Int = 0,
         onClick: (View) -> Unit,
-    ) = text(value, Text.BODY, Weight.STRONG, if (primary) onAccent else ink).apply {
-        if (drawable != 0) text = withIcon(value, icon(drawable, if (primary) onAccent else ink, 18))
+    ) = text(value, Text.BODY, Weight.STRONG, if (primary) onSolid else ink).apply {
+        if (drawable != 0) text = withIcon(value, icon(drawable, if (primary) accent else ink, 18))
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_GRAVITY
-        if (primary) background = rounded(accent, BUTTON_RADIUS)
+        if (primary) background = rounded(solid, BUTTON_RADIUS)
         minHeight = dp(48)
         setOnClickListener(onClick)
     }
@@ -337,7 +339,7 @@ class Style(
         minHeight = dp(56)
         switchPadding = dp(12)
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        thumbTintList = ColorStateList(states, intArrayOf(accent, ink))
+        thumbTintList = ColorStateList(states, intArrayOf(solid, ink))
         trackTintList = ColorStateList(states, intArrayOf(accent, muted))
         setPaddingRelative(dp(16), dp(8), dp(12), dp(8))
         background = glass(24)
@@ -400,7 +402,7 @@ class Style(
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
         private const val BUTTON_RADIUS = 28
         private const val PILL = 28
-        private const val THIN = 200
+        private const val THIN = 300
         private const val TILE_DP = 36
         private const val APP_DP = 64
         private const val LABEL_TILE_DP = 24
