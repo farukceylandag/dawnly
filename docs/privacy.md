@@ -17,5 +17,6 @@
   plain text to the file you choose, which may be a cloud folder. It holds no notifications or chats.
 - The now playing widget shows the track, artist and cover that your player publishes, read through
   notification access. The next event widget shows your calendar's next entry. Neither is stored.
+- If you allow contacts, the app list's search shows matching names. They are read as you type and not kept.
 - The home screen sees that something was copied, not what, until you tap to ask about it.
 - The microphone is used from your tap until you stop it or stay quiet, through the phone's speech service.

@@ -240,4 +240,9 @@
     <string name="font_serif">Serif</string>
     <string name="font_mono">Monospace</string>
     <string name="font_geist" translatable="false">Geist</string>
+    <string name="hidden_apps">Hidden apps</string>
+    <string name="lock_hidden">Lock hidden apps</string>
+    <string name="private_space">Private space</string>
+    <string name="work_apps">Work apps</string>
+    <string name="search_contacts">Search contacts too</string>
 </resources>

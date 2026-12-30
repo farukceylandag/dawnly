@@ -7,7 +7,10 @@ import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Process
+import android.os.UserHandle
+import android.os.UserManager
 import android.view.ViewGroup
 import android.widget.Toast
 import app.dawnly.R
@@ -22,6 +25,7 @@ class Launchables(
     private val launcher = activity.getSystemService(LauncherApps::class.java)
     private val icons = HashMap<String, Drawable>()
     private var look = IconStyle(activity)
+    private val users = activity.getSystemService(UserManager::class.java)
 
     /** In the order of their names. */
     var all: Map<String, LauncherActivityInfo> = emptyMap()
@@ -35,17 +39,43 @@ class Launchables(
 
     /** Apps come and go while we are away, so this is asked again each time a screen returns. */
     fun load() {
-        // ponytail: this profile only, and icons load on the main thread; move both off if a phone needs it
+        // ponytail: icons load on the main thread; move them off if a phone needs it
         val order = Collator.getInstance(activity.resources.configuration.locales[0])
         all =
-            launcher
-                .getActivityList(null, Process.myUserHandle())
+            launcher.profiles
+                .flatMap { launcher.getActivityList(null, it) }
                 .map { it to it.label.toString() }
                 .sortedWith { a, b -> order.compare(a.second, b.second) }
-                .associate { it.first.componentName.flattenToString() to it.first }
+                .associate { idOf(it.first) to it.first }
         icons.clear()
         look = IconStyle(activity)
         pinned = loadPinned()
+    }
+
+    /** The name an app is kept under: apps of a work or private profile say which. */
+    fun idOf(app: LauncherActivityInfo): String {
+        val name = app.componentName.flattenToString()
+        return if (app.user == Process.myUserHandle()) name else "$name#${users.getSerialNumberForUser(app.user)}"
+    }
+
+    /** The other profiles on the phone, and whether each is switched off or locked. */
+    fun otherProfiles(): List<Pair<UserHandle, Boolean>> =
+        launcher.profiles.filter { it != Process.myUserHandle() }.map { it to users.isQuietModeEnabled(it) }
+
+    fun isPrivate(profile: UserHandle): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM &&
+            launcher.getLauncherUserInfo(profile)?.userType == UserManager.USER_TYPE_PROFILE_PRIVATE
+
+    /** Only the home app may do this; the phone asks for its lock itself when it wants it. */
+    fun setQuiet(
+        profile: UserHandle,
+        quiet: Boolean,
+    ) {
+        try {
+            users.requestQuietModeEnabled(quiet, profile)
+        } catch (_: SecurityException) {
+            refused()
+        }
     }
 
     private fun loadPinned(): Map<String, ShortcutInfo> {
@@ -61,7 +91,14 @@ class Launchables(
 
     /** The same app under the name it has now: an update or an icon change renames what is opened. */
     fun current(id: String): String =
-        if (id in all) id else all.keys.find { it.substringBefore('/') == id.substringBefore('/') } ?: id
+        if (id in all) {
+            id
+        } else {
+            all.keys.find {
+                it.substringBefore('/') == id.substringBefore('/') &&
+                    it.substringAfter('#', "") == id.substringAfter('#', "")
+            } ?: id
+        }
 
     fun icon(id: String): Drawable? = all[id]?.let { icons.getOrPut(id) { styled(it) } }
 
@@ -162,6 +199,7 @@ class Launchables(
     /** False once the app is gone from the phone, not while it is only being updated or switched off. */
     fun installed(id: String): Boolean =
         id in all ||
+            lockedAway(id) ||
             try {
                 activity.packageManager.getPackageInfo(
                     packageOf(id),
@@ -171,6 +209,13 @@ class Launchables(
             } catch (_: PackageManager.NameNotFoundException) {
                 false
             }
+
+    /** A locked profile lists nothing, and what stood on a page from it must stay there. */
+    private fun lockedAway(id: String): Boolean {
+        val serial = id.substringAfter('#', "").toLongOrNull() ?: return false
+        val profile = users.getUserForSerialNumber(serial) ?: return false
+        return all.values.none { it.user == profile }
+    }
 
     fun open(id: String) {
         val shortcut =

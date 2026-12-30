@@ -238,4 +238,9 @@
     <string name="font_phone">Vom Handy</string>
     <string name="font_serif">Serif</string>
     <string name="font_mono">Dicktengleich</string>
+    <string name="hidden_apps">Ausgeblendete Apps</string>
+    <string name="lock_hidden">Ausgeblendete Apps sperren</string>
+    <string name="private_space">Privater Bereich</string>
+    <string name="work_apps">Arbeits-Apps</string>
+    <string name="search_contacts">Auch Kontakte durchsuchen</string>
 </resources>

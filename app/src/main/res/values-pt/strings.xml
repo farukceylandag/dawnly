@@ -241,4 +241,9 @@
     <string name="font_phone">A do celular</string>
     <string name="font_serif">Com serifa</string>
     <string name="font_mono">Monoespaçada</string>
+    <string name="hidden_apps">Apps ocultos</string>
+    <string name="lock_hidden">Bloquear apps ocultos</string>
+    <string name="private_space">Espaço privado</string>
+    <string name="work_apps">Apps de trabalho</string>
+    <string name="search_contacts">Buscar também contatos</string>
 </resources>

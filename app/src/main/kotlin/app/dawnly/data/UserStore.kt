@@ -111,6 +111,11 @@ class UserStore(
         get() = Style.Font.entries.find { it.name == preferences.getString("font", null) } ?: Style.Font.GEIST
         set(value) = preferences.edit().putString("font", value.name).apply()
 
+    /** Hidden apps then stay out of search and open only after the phone's lock. */
+    var lockHidden: Boolean
+        get() = preferences.getBoolean("lockHidden", false)
+        set(value) = preferences.edit().putBoolean("lockHidden", value).apply()
+
     /** Icons drawn in one colour, where an app ships such a mark. */
     var oneColour: Boolean
         get() = preferences.getBoolean("oneColour", false)
@@ -482,6 +487,7 @@ class UserStore(
                 "font" to "s",
                 "looks" to "s",
                 "oneColour" to "b",
+                "lockHidden" to "b",
                 SKY to "b",
                 DOTS to "b",
                 APP_NAMES to "b",

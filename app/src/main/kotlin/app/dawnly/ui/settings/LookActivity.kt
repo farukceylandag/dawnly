@@ -165,6 +165,7 @@ class LookActivity : Activity() {
         newPane()
         toggle(R.string.app_names, user.appNames) { user.appNames = it }
         toggle(R.string.icon_dots, user.dots) { user.dots = it }
+        toggle(R.string.lock_hidden, user.lockHidden) { user.lockHidden = it }
         with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
 
         val sizes = listOf(R.string.size_small, R.string.size_normal, R.string.size_large).map(::getString)

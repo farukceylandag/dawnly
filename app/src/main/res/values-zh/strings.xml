@@ -235,4 +235,9 @@
     <string name="font_phone">手机字体</string>
     <string name="font_serif">衬线</string>
     <string name="font_mono">等宽</string>
+    <string name="hidden_apps">隐藏的应用</string>
+    <string name="lock_hidden">锁定隐藏的应用</string>
+    <string name="private_space">私密空间</string>
+    <string name="work_apps">工作应用</string>
+    <string name="search_contacts">同时搜索联系人</string>
 </resources>

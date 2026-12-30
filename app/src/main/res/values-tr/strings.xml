@@ -238,4 +238,9 @@
     <string name="font_phone">Telefonunki</string>
     <string name="font_serif">Tırnaklı</string>
     <string name="font_mono">Eş aralıklı</string>
+    <string name="hidden_apps">Gizli uygulamalar</string>
+    <string name="lock_hidden">Gizli uygulamaları kilitle</string>
+    <string name="private_space">Özel alan</string>
+    <string name="work_apps">İş uygulamaları</string>
+    <string name="search_contacts">Kişilerde de ara</string>
 </resources>

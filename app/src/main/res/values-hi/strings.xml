@@ -238,4 +238,9 @@
     <string name="font_phone">फ़ोन का अपना</string>
     <string name="font_serif">सेरिफ़</string>
     <string name="font_mono">मोनोस्पेस</string>
+    <string name="hidden_apps">छिपे ऐप</string>
+    <string name="lock_hidden">छिपे ऐप लॉक करें</string>
+    <string name="private_space">निजी स्पेस</string>
+    <string name="work_apps">काम के ऐप</string>
+    <string name="search_contacts">संपर्क भी खोजें</string>
 </resources>

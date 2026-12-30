@@ -250,4 +250,9 @@
     <string name="font_phone">خط الهاتف</string>
     <string name="font_serif">بذيول</string>
     <string name="font_mono">ثابت العرض</string>
+    <string name="hidden_apps">التطبيقات المخفية</string>
+    <string name="lock_hidden">قفل التطبيقات المخفية</string>
+    <string name="private_space">المساحة الخاصة</string>
+    <string name="work_apps">تطبيقات العمل</string>
+    <string name="search_contacts">البحث في جهات الاتصال أيضًا</string>
 </resources>

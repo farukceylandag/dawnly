@@ -244,4 +244,9 @@
     <string name="font_phone">Как в телефоне</string>
     <string name="font_serif">С засечками</string>
     <string name="font_mono">Моноширинный</string>
+    <string name="hidden_apps">Скрытые приложения</string>
+    <string name="lock_hidden">Блокировать скрытые приложения</string>
+    <string name="private_space">Личное пространство</string>
+    <string name="work_apps">Рабочие приложения</string>
+    <string name="search_contacts">Искать и в контактах</string>
 </resources>

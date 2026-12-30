@@ -241,4 +241,9 @@
     <string name="font_phone">Quello del telefono</string>
     <string name="font_serif">Con grazie</string>
     <string name="font_mono">Monospazio</string>
+    <string name="hidden_apps">App nascoste</string>
+    <string name="lock_hidden">Blocca le app nascoste</string>
+    <string name="private_space">Spazio privato</string>
+    <string name="work_apps">App di lavoro</string>
+    <string name="search_contacts">Cerca anche i contatti</string>
 </resources>

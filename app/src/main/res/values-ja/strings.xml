@@ -235,4 +235,9 @@
     <string name="font_phone">端末のフォント</string>
     <string name="font_serif">明朝</string>
     <string name="font_mono">等幅</string>
+    <string name="hidden_apps">非表示のアプリ</string>
+    <string name="lock_hidden">非表示のアプリをロック</string>
+    <string name="private_space">プライベートスペース</string>
+    <string name="work_apps">仕事用アプリ</string>
+    <string name="search_contacts">連絡先も検索</string>
 </resources>

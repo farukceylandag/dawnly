@@ -241,4 +241,9 @@
     <string name="font_phone">Celle du téléphone</string>
     <string name="font_serif">Avec empattements</string>
     <string name="font_mono">Chasse fixe</string>
+    <string name="hidden_apps">Applis masquées</string>
+    <string name="lock_hidden">Verrouiller les applis masquées</string>
+    <string name="private_space">Espace privé</string>
+    <string name="work_apps">Applis professionnelles</string>
+    <string name="search_contacts">Chercher aussi les contacts</string>
 </resources>

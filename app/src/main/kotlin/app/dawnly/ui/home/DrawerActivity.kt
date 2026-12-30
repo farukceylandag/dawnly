@@ -1,11 +1,16 @@
 package app.dawnly.ui.home
 
+import android.Manifest
 import android.app.Activity
+import android.app.KeyguardManager
 import android.content.ClipData
 import android.content.Intent
 import android.content.pm.LauncherActivityInfo
 import android.graphics.Rect
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.DragEvent
@@ -16,6 +21,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import app.dawnly.R
@@ -62,6 +68,10 @@ class DrawerActivity : Activity() {
     private var query = ""
     private var hovered: View? = null
     private lateinit var search: EditText
+    private lateinit var letters: LetterStrip
+    private lateinit var others: LinearLayout
+    private var columns = MIN_COLUMNS
+    private var firstOf = emptyList<Int>()
 
     /** Null shows every app. */
     private var shelf: Shelf? = null
@@ -77,7 +87,8 @@ class DrawerActivity : Activity() {
                     velocityY: Float,
                 ): Boolean {
                     if (down == null || query.isNotEmpty() || abs(velocityX) < 2 * abs(velocityY)) return false
-                    if (abs(up.x - down.x) < style.dp(SWIPE_DP) ||
+                    val strip = IntArray(2).also(letters::getLocationOnScreen)[1]
+                    if (abs(up.x - down.x) < style.dp(SWIPE_DP) || down.rawY >= strip ||
                         down.y < (tabScroll.parent as View).bottom
                     ) {
                         return false
@@ -104,7 +115,11 @@ class DrawerActivity : Activity() {
         title.setPadding(style.dp(22), style.dp(18), style.dp(22), style.dp(4))
         top.addView(title)
         top.addView(tabScroll)
-        val screen = showScreen(style, top, searchBar())
+        letters = LetterStrip(this, style, ::goTo)
+        val foot = style.column()
+        foot.addView(letters)
+        foot.addView(searchBar())
+        val screen = showScreen(style, top, foot)
         assistants = style.row()
         assistants.background = style.glass(CARD_RADIUS)
         assistants.setPadding(style.dp(8), style.dp(12), style.dp(8), style.dp(10))
@@ -114,6 +129,8 @@ class DrawerActivity : Activity() {
         grid.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(12))
         grid.setOnDragListener(::onDrag)
         screen.addView(grid, style.below(10))
+        others = style.column()
+        screen.addView(others)
         search.addTextChangedListener(
             object : TextWatcher {
                 override fun beforeTextChanged(
@@ -200,7 +217,7 @@ class DrawerActivity : Activity() {
         return super.dispatchTouchEvent(event)
     }
 
-    private fun id(app: LauncherActivityInfo) = app.componentName.flattenToString()
+    private fun id(app: LauncherActivityInfo) = launchables.idOf(app)
 
     private fun shelfFor(app: LauncherActivityInfo): Shelf {
         val moved = user.shelfOf[id(app)]
@@ -236,16 +253,102 @@ class DrawerActivity : Activity() {
         dots.clear()
         val found =
             if (query.isNotEmpty()) {
-                installed.filter { it.second.contains(query, ignoreCase = true) }
+                val kept = if (user.lockHidden) shown() else installed
+                kept.filter { it.second.contains(query, ignoreCase = true) }
             } else {
                 shown().filter { shelf == null || shelfFor(it.first) == shelf }
             }
         grid.visibility = if (found.isEmpty()) View.GONE else View.VISIBLE
         val cells = cells(found)
         // As many as fit side by side, so that the icons sit close at any width.
-        val columns = (resources.configuration.screenWidthDp / CELL_DP).coerceIn(MIN_COLUMNS, MAX_COLUMNS)
+        columns = (resources.configuration.screenWidthDp / CELL_DP).coerceIn(MIN_COLUMNS, MAX_COLUMNS)
         lines(grid, cells, columns)
+        showLetters(if (shelf == null && query.isEmpty()) found.map { it.second } else emptyList())
+        showOthers()
     }
+
+    private fun showLetters(names: List<String>) {
+        val firsts = names.map { it.trim().take(1).uppercase(resources.configuration.locales[0]) }
+        val distinct = firsts.distinct()
+        firstOf = distinct.map(firsts::indexOf)
+        letters.show(distinct)
+    }
+
+    private fun goTo(letter: Int) {
+        val line = grid.getChildAt((firstOf.getOrNull(letter) ?: return) / columns) ?: return
+        (grid.parent.parent as ScrollView).smoothScrollTo(0, grid.top + line.top)
+    }
+
+    /** Under the apps: people while searching, hidden apps and the other profiles otherwise. */
+    private fun showOthers() {
+        others.removeAllViews()
+        if (query.length >= 2) return showPeople()
+        if (query.isNotEmpty()) return
+        if (user.lockHidden && installed.any { id(it.first) in user.hiddenFromDrawer }) {
+            val hidden = style.link(getString(R.string.hidden_apps)) { unlock(::showHidden) }
+            others.addView(hidden, style.below(10))
+        }
+        launchables.otherProfiles().forEach { (profile, quiet) ->
+            val name = if (launchables.isPrivate(profile)) R.string.private_space else R.string.work_apps
+            val state = getString(if (quiet) R.string.off else R.string.on)
+            val row = style.link(getString(name), state) { launchables.setQuiet(profile, !quiet) }
+            others.addView(row, style.below(10))
+        }
+    }
+
+    private fun showPeople() {
+        if (!ContactSearch.allowed(this)) {
+            val ask =
+                style.link(getString(R.string.search_contacts)) {
+                    requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), CONTACTS_REQUEST)
+                }
+            others.addView(ask, style.below(10))
+            return
+        }
+        ContactSearch.matching(this, query, PEOPLE).forEach { person ->
+            val row = style.link(person.name) { open(Intent(Intent.ACTION_VIEW, person.link)) }
+            others.addView(row, style.below(8))
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode == CONTACTS_REQUEST) show()
+    }
+
+    /** The phone's own lock, face or finger. A phone with none set has nothing to ask for. */
+    private fun unlock(then: () -> Unit) {
+        if (!getSystemService(KeyguardManager::class.java).isDeviceSecure) return then()
+        BiometricPrompt
+            .Builder(this)
+            .setTitle(getString(R.string.hidden_apps))
+            .setAllowedAuthenticators(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+            ).build()
+            .authenticate(
+                CancellationSignal(),
+                mainExecutor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = then()
+                },
+            )
+    }
+
+    private fun showHidden() =
+        showSheet(style, getString(R.string.hidden_apps)) { body, close ->
+            installed.filter { id(it.first) in user.hiddenFromDrawer }.forEach { (app, name) ->
+                val row =
+                    style.link(name, picture = launchables.freshIcon(id(app))) {
+                        close()
+                        showActions(app, name)
+                    }
+                body.addView(row, style.below(8))
+            }
+        }
 
     /** A tab shows its folders first. All apps and search stay flat, so everything is found there. */
     private fun cells(found: List<Pair<LauncherActivityInfo, String>>): List<View> {
@@ -531,6 +634,8 @@ class DrawerActivity : Activity() {
 
     private companion object {
         const val CELL_DP = 80
+        const val PEOPLE = 5
+        const val CONTACTS_REQUEST = 3
         const val MIN_COLUMNS = 4
         const val MAX_COLUMNS = 6
         const val SWIPE_DP = 64
