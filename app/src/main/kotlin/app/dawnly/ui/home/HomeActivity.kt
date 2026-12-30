@@ -509,7 +509,7 @@ class HomeActivity : Activity() {
         val AFTERNOON = 12..17
         val EVENING = 18..22
         const val CLOCK_SP = 88f
-        const val OVER_PICTURE = 0.5f
+        const val OVER_PICTURE = 0.25f
         const val SWIPE_DP = 96
     }
 }
