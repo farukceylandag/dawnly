@@ -224,4 +224,5 @@
     <string name="feed_add">Ekle</string>
     <string name="feed_failed">Bu adreste akış bulunamadı</string>
     <string name="background_glass">Cam</string>
+    <string name="new_chat">Yeni sohbet</string>
 </resources>

@@ -77,6 +77,7 @@ class PanelActivity :
         DawnlyListener.reconnect(this)
         images.prune(user.basket.map { it.image }.toSet())
         if (savedInstanceState == null) receive(intent) else restore(savedInstanceState)
+        if (savedInstanceState == null) target = intent.getStringExtra(EXTRA_APP).orEmpty()
         build()
         if (savedInstanceState != null) return
         if (intent.getBooleanExtra(EXTRA_TALK, false)) input.post(::listen)
@@ -564,6 +565,7 @@ class PanelActivity :
     private fun toast(message: Int) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     companion object {
+        const val EXTRA_APP = "app"
         const val EXTRA_TALK = "talk"
         const val EXTRA_TODAY = "today"
         private const val STATE_TEXT = "text"

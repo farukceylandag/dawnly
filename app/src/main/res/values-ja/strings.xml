@@ -221,4 +221,5 @@
     <string name="feed_add">追加</string>
     <string name="feed_failed">そのアドレスにフィードはありません</string>
     <string name="background_glass">ガラス</string>
+    <string name="new_chat">新しいチャット</string>
 </resources>

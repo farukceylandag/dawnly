@@ -230,4 +230,5 @@
     <string name="feed_add">Добавить</string>
     <string name="feed_failed">По этому адресу ленты нет</string>
     <string name="background_glass">Стекло</string>
+    <string name="new_chat">Новый чат</string>
 </resources>

@@ -9,6 +9,7 @@ import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
@@ -21,6 +22,7 @@ import app.dawnly.ui.CardViews
 import app.dawnly.ui.Style
 import app.dawnly.ui.home.Pager
 import app.dawnly.ui.open
+import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.redraw
 import app.dawnly.ui.setPullableContent
 import app.dawnly.ui.showSheet
@@ -61,16 +63,20 @@ class ChatsActivity : Activity() {
         choose.setOnClickListener { chooseWhatShows() }
         top.addView(choose, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
 
-        val names = style.flow()
+        // One row however many apps there are: the one on screen has its name, the others only their mark.
+        val names = style.row()
         lateinit var pager: Pager
 
         fun mark() {
             names.removeAllViews()
             assistants.forEachIndexed { at, app ->
-                val chip = style.chip(apps.name(app), 0, at == pager.current) { pager.show(at) }
+                val picked = at == pager.current
+                val name = if (picked) apps.name(app) else ""
+                val chip = style.chip(name, 0, picked) { pager.show(at) }
                 chip.setCompoundDrawablesRelative(logo(app, CHIP_LOGO), null, null, null)
-                chip.compoundDrawablePadding = style.dp(8)
-                names.addView(chip)
+                chip.compoundDrawablePadding = if (picked) style.dp(8) else 0
+                chip.contentDescription = apps.name(app)
+                names.addView(chip, style.after(if (at == 0) 0 else 6))
             }
         }
         var marked = -1
@@ -91,7 +97,9 @@ class ChatsActivity : Activity() {
         val head = style.column()
         head.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(8))
         head.addView(top)
-        head.addView(names, style.below(8))
+        val row = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        row.addView(names)
+        head.addView(row, style.below(8))
         screen.addView(head)
         screen.addView(pager, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
         screen.setOnApplyWindowInsetsListener { view, insets ->
@@ -138,6 +146,12 @@ class ChatsActivity : Activity() {
                 }
             }
         val cards = (sent + replies).sortedByDescending { it.first }
+        // Sending to an app from the panel starts a conversation of its own there.
+        val fresh =
+            style.button(getString(R.string.new_chat), drawable = R.drawable.ic_add) {
+                startActivity(Intent(this, PanelActivity::class.java).putExtra(PanelActivity.EXTRA_APP, app))
+            }
+        list.addView(fresh, style.below(4))
         if (cards.isEmpty()) {
             val none = style.text(getString(R.string.chats_empty), Style.Text.BODY, tint = style.muted)
             list.addView(none, style.below(24))

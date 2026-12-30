@@ -224,4 +224,5 @@
     <string name="feed_add">जोड़ें</string>
     <string name="feed_failed">उस पते पर कोई फ़ीड नहीं मिली</string>
     <string name="background_glass">काँच</string>
+    <string name="new_chat">नई चैट</string>
 </resources>

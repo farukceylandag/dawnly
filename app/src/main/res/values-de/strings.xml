@@ -224,4 +224,5 @@
     <string name="feed_add">Hinzufügen</string>
     <string name="feed_failed">Unter dieser Adresse gibt es keinen Feed</string>
     <string name="background_glass">Glas</string>
+    <string name="new_chat">Neuer Chat</string>
 </resources>

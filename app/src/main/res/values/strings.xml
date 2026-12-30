@@ -225,4 +225,5 @@
     <string name="feed_add">Add</string>
     <string name="feed_failed">No feed was found at that address</string>
     <string name="background_glass">Glass</string>
+    <string name="new_chat">New chat</string>
 </resources>
