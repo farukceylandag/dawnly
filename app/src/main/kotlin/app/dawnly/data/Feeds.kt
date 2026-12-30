@@ -39,7 +39,7 @@ class Feeds(
     /** The site's own icon, once it has been fetched. */
     fun logo(source: String): Bitmap? = BitmapFactory.decodeFile(logoFile(source).path)
 
-    private fun logoFile(source: String) = File(context.filesDir, "icon-${source.hashCode()}.png")
+    private fun logoFile(source: String) = File(context.filesDir, "mark-${source.hashCode()}.png")
 
     /** Icons for feeds not added yet, so that the list to choose from can show them. */
     fun fetchLogos(
@@ -64,7 +64,7 @@ class Feeds(
     ) {
         if (logoFile(source).exists()) return
         val base = runCatching { URL(page) }.getOrNull() ?: return
-        val named = fetch(page)?.let { iconsNamedBy(it) }.orEmpty()
+        val named = OWN[source]?.let(::listOf) ?: fetch(page)?.let { iconsNamedBy(it) }.orEmpty()
         val picture =
             (named + LOGOS).firstNotNullOfOrNull { path ->
                 runCatching { URL(base, path).toString() }
@@ -336,6 +336,13 @@ class Feeds(
         val ENTRIES = setOf("item", "entry")
         const val AT = "seen "
         const val SMALLEST = 32
+
+        // BBC News names a pattern of squares as its icon; its real one is only listed on other BBC pages.
+        val OWN =
+            mapOf(
+                "https://feeds.bbci.co.uk/news/rss.xml" to
+                    "https://static.files.bbci.co.uk/ws/simorgh-assets/public/news/images/icons/icon-192x192.png",
+            )
         const val WIDEST = 256
         const val TOUCH = 180
         const val TRIES = 4
