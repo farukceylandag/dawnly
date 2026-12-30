@@ -198,4 +198,6 @@
     <string name="music">Música</string>
     <string name="nothing_playing">Nada tocando</string>
     <string name="play_pause">Tocar ou pausar</string>
+    <string name="width">Largura</string>
+    <string name="height">Altura</string>
 </resources>

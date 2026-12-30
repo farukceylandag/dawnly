@@ -78,14 +78,28 @@ fun List<Item>.drop(
     val rest = this - item
     val moved = item.copy(page = page, x = x, y = y)
     if (moved.fits(rest)) return rest + moved
-    if (item.widget != null) {
-        if (!moved.fits(emptyList())) return this
-        val inTheWay = rest.filter(moved::overlaps)
-        return inTheWay.fold(rest - inTheWay.toSet() + moved) { items, other -> items.place(other, page) }
-    }
+    if (item.widget != null) return if (moved.fits(emptyList())) rest.makeRoomFor(moved) else this
     val target = rest.at(page, x, y) ?: return this
     if (target.widget != null) return this
     return rest.map { if (it == target) it.copy(apps = (it.apps + item.apps).distinct()) else it }
+}
+
+/** [widget] made this wide and high, moved in from an edge it would cross; what is in the way moves aside. */
+fun List<Item>.resize(
+    widget: Item,
+    width: Int,
+    height: Int,
+): List<Item> {
+    val wide = width.coerceIn(1, PAGE_COLUMNS)
+    val high = height.coerceIn(1, PAGE_ROWS)
+    val x = minOf(widget.x, PAGE_COLUMNS - wide)
+    val y = minOf(widget.y, PAGE_ROWS - high)
+    return (this - widget).makeRoomFor(widget.copy(x = x, y = y, width = wide, height = high))
+}
+
+private fun List<Item>.makeRoomFor(item: Item): List<Item> {
+    val inTheWay = filter(item::overlaps)
+    return inTheWay.fold(this - inTheWay.toSet() + item) { items, other -> items.place(other, item.page) }
 }
 
 /** [app] taken out of [folder] alone. One app left needs no folder name; none left, no folder. */

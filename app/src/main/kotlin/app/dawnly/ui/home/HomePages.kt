@@ -13,6 +13,7 @@ import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.core.Item
 import app.dawnly.core.PAGE_COLUMNS
+import app.dawnly.core.PAGE_ROWS
 import app.dawnly.core.Shelf
 import app.dawnly.core.Shelves
 import app.dawnly.core.arrangeHome
@@ -21,6 +22,7 @@ import app.dawnly.core.corner
 import app.dawnly.core.drop
 import app.dawnly.core.grabbedAt
 import app.dawnly.core.place
+import app.dawnly.core.resize
 import app.dawnly.core.spread
 import app.dawnly.core.takeFrom
 import app.dawnly.data.UserStore
@@ -357,6 +359,35 @@ class HomePages(
         hovered = cell
     }
 
+    /** A widget's width and height in cells, one tap each. */
+    private fun sizes(
+        item: Item,
+        body: ViewGroup,
+        close: () -> Unit,
+    ) {
+        fun choose(
+            words: Int,
+            most: Int,
+            now: Int,
+            pick: (Int) -> Unit,
+        ) {
+            body.addView(style.text(activity.getString(words), Style.Text.CAPTION, tint = style.muted), style.below(8))
+            val flow = style.flow()
+            (1..most).forEach { size ->
+                val chip =
+                    style.chip("$size", 0, size == now) {
+                        close()
+                        pick(size)
+                    }
+                chip.contentDescription = "${activity.getString(words)} $size"
+                flow.addView(chip)
+            }
+            body.addView(flow, style.below(4))
+        }
+        choose(R.string.width, PAGE_COLUMNS, item.width) { width -> change { it.resize(item, width, item.height) } }
+        choose(R.string.height, PAGE_ROWS, item.height) { height -> change { it.resize(item, item.width, height) } }
+    }
+
     private fun change(edit: (List<Item>) -> List<Item>) {
         user.home = edit(user.home.orEmpty())
         show()
@@ -478,6 +509,7 @@ class HomePages(
                 if (item.apps.first() in apps.all) row(R.string.app_info) { apps.details(item.apps.first()) }
             }
             if (item.widget == null) row(R.string.group_with) { pickPartner(item) }
+            if (item.widget != null) sizes(item, body, close)
             if (item.page > 0) row(R.string.page_before) { change { it.minus(item).place(item, item.page - 1) } }
             row(R.string.page_after) { change { it.minus(item).place(item, item.page + 1) } }
             row(R.string.remove_from_home) {

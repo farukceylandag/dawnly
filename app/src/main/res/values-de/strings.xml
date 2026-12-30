@@ -195,4 +195,6 @@
     <string name="music">Musik</string>
     <string name="nothing_playing">Nichts läuft</string>
     <string name="play_pause">Abspielen oder anhalten</string>
+    <string name="width">Breite</string>
+    <string name="height">Höhe</string>
 </resources>

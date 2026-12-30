@@ -198,4 +198,6 @@
     <string name="music">Musica</string>
     <string name="nothing_playing">Niente in riproduzione</string>
     <string name="play_pause">Riproduci o metti in pausa</string>
+    <string name="width">Larghezza</string>
+    <string name="height">Altezza</string>
 </resources>

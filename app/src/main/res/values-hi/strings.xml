@@ -195,4 +195,6 @@
     <string name="music">संगीत</string>
     <string name="nothing_playing">कुछ नहीं चल रहा</string>
     <string name="play_pause">चलाएँ या रोकें</string>
+    <string name="width">चौड़ाई</string>
+    <string name="height">ऊँचाई</string>
 </resources>

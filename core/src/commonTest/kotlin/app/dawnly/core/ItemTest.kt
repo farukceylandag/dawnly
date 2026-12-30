@@ -89,4 +89,12 @@ class ItemTest {
     fun pagesSitAgainstTheBottom() {
         assertEquals(List(2) { PAGE_ROWS - 1 }, two.toBottom().map { it.y })
     }
+
+    @Test
+    fun aWidgetMadeLargerStaysOnThePageAndPushesApps() {
+        val widget = Item(0, 2, 0, widget = 1, width = 2, height = 1)
+        val grown = (two + widget).resize(widget, 4, 2)
+        assertEquals(widget.copy(x = 0, width = 4, height = 2), grown.first { it.widget == 1 })
+        assertEquals(listOf(2, 2), grown.filter { it.widget == null }.map { it.y })
+    }
 }

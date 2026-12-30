@@ -192,4 +192,6 @@
     <string name="music">音乐</string>
     <string name="nothing_playing">当前没有播放</string>
     <string name="play_pause">播放或暂停</string>
+    <string name="width">宽度</string>
+    <string name="height">高度</string>
 </resources>

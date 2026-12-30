@@ -196,4 +196,6 @@
     <string name="music">Music</string>
     <string name="nothing_playing">Nothing playing</string>
     <string name="play_pause">Play or pause</string>
+    <string name="width">Width</string>
+    <string name="height">Height</string>
 </resources>

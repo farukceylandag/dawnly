@@ -207,4 +207,6 @@
     <string name="music">الموسيقى</string>
     <string name="nothing_playing">لا شيء قيد التشغيل</string>
     <string name="play_pause">تشغيل أو إيقاف</string>
+    <string name="width">العرض</string>
+    <string name="height">الارتفاع</string>
 </resources>

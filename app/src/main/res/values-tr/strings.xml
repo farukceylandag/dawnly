@@ -195,4 +195,6 @@
     <string name="music">Müzik</string>
     <string name="nothing_playing">Bir şey çalmıyor</string>
     <string name="play_pause">Oynat veya durdur</string>
+    <string name="width">Genişlik</string>
+    <string name="height">Yükseklik</string>
 </resources>

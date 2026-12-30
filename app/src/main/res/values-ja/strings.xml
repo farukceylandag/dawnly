@@ -192,4 +192,6 @@
     <string name="music">音楽</string>
     <string name="nothing_playing">再生していません</string>
     <string name="play_pause">再生または一時停止</string>
+    <string name="width">幅</string>
+    <string name="height">高さ</string>
 </resources>
