@@ -18,8 +18,8 @@
 - **Ask.** Select text, share an image or hold the mic. Pick an action, pick the app, send.
 - **Today.** Notifications sorted into live, messages, mail, calendar, money, shopping, developer and social.
   One-time codes are masked, amounts stay hidden until tapped.
-- **Home screen.** Pages, folders, an app list with groups, other apps' widgets and shortcuts, dots for new
-  notifications, weather behind the glass, your wallpaper or photo behind everything.
+- **Home screen.** Pages, folders, an app list with groups, other apps' widgets and shortcuts, a count of new
+  notifications on each icon, moving weather behind the glass, your wallpaper or photo on every screen.
 - **Widgets and tiles.** Ask bar, clock, Today, and Quick Settings tiles.
 - **Saved commands** and a basket for collecting several things before asking.
 

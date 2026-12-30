@@ -3,7 +3,8 @@
 ## 0.2.0, not released yet
 - Share panel for text, images and voice, with saved commands, a basket and a second opinion.
 - Today: notifications in groups, with codes masked and amounts hidden.
-- Home screen with pages, folders, app list, widgets, shortcuts and notification dots.
+- Home screen with pages, folders, app list, widgets, shortcuts and notification counts.
+- Weather drawn behind the glass: sun, stars, cloud, fog, rain, snow and storm, live or chosen by hand.
 - Ask, clock and Today widgets, and Quick Settings tiles.
-- One light look with a choice of accent and background.
+- One light glass look with a choice of accent; a wallpaper or photo shows on every screen.
 - 12 languages.
