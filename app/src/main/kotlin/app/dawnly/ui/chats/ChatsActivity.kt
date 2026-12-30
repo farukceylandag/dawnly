@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
 import android.text.format.DateUtils
+import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.widget.LinearLayout
@@ -61,7 +62,10 @@ class ChatsActivity : Activity() {
         fun mark() {
             names.removeAllViews()
             assistants.forEachIndexed { at, app ->
-                names.addView(style.chip(apps.name(app), 0, at == pager.current) { pager.show(at) })
+                val chip = style.chip(apps.name(app), 0, at == pager.current) { pager.show(at) }
+                chip.setCompoundDrawablesRelative(logo(app, CHIP_LOGO), null, null, null)
+                chip.compoundDrawablePadding = style.dp(8)
+                names.addView(chip)
             }
         }
         var marked = -1
@@ -107,14 +111,20 @@ class ChatsActivity : Activity() {
             kept.map { entry ->
                 val heading = if (entry.url.isEmpty()) R.string.you_sent else R.string.saved_link
                 entry.time to
-                    card(getString(heading), entry.text, entry.time, { open(app, entry.url) }) { confirmRemove(entry) }
+                    card(
+                        app,
+                        getString(heading),
+                        entry.text,
+                        entry.time,
+                        { open(app, entry.url) },
+                    ) { confirmRemove(entry) }
             }
         val replies =
             if (Part.REPLIES.name in hidden) {
                 emptyList()
             } else {
                 CardStore(this).load().filter { it.packageName == app }.map {
-                    it.time to card(it.title, it.text, it.time, { open(app, "") })
+                    it.time to card(app, it.title, it.text, it.time, { open(app, "") })
                 }
             }
         val cards = (sent + replies).sortedByDescending { it.first }
@@ -129,14 +139,22 @@ class ChatsActivity : Activity() {
         }
     }
 
+    private fun logo(
+        app: String,
+        size: Int,
+    ) = apps.icon(app)?.apply { setBounds(0, 0, style.dp(size), style.dp(size)) }
+
     private fun card(
+        app: String,
         heading: String,
         words: String,
         time: Long,
         onOpen: () -> Unit,
         onHold: (() -> Unit)? = null,
     ): View {
-        val card = style.pane()
+        // Not a pane: that one draws rules between its rows.
+        val card = style.column()
+        card.background = style.glass(CARD_RADIUS)
         card.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(12))
         val hidden = user.hiddenOnCards
         val ago =
@@ -145,7 +163,11 @@ class ChatsActivity : Activity() {
             } else {
                 "  ·  " + DateUtils.getRelativeTimeSpanString(time)
             }
-        card.addView(style.caption(heading + ago))
+        val top = style.caption(heading + ago)
+        top.setCompoundDrawablesRelative(logo(app, CARD_LOGO), null, null, null)
+        top.compoundDrawablePadding = style.dp(8)
+        top.gravity = Gravity.CENTER_VERTICAL
+        card.addView(top)
         val body = style.text(words, Style.Text.BODY)
         if (Part.WHOLE.name in hidden) {
             body.maxLines = SHORT
@@ -229,5 +251,8 @@ class ChatsActivity : Activity() {
     private companion object {
         const val PAGE = "page"
         const val SHORT = 3
+        const val CHIP_LOGO = 20
+        const val CARD_LOGO = 24
+        const val CARD_RADIUS = 24
     }
 }
