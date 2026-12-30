@@ -168,4 +168,8 @@
     <string name="colour_sky">Himmelblau</string>
     <string name="colour_rose">Rosa</string>
     <string name="colour_violet">Violett</string>
+    <string name="background">Hintergrund</string>
+    <string name="background_sunrise">Sonnenaufgang</string>
+    <string name="background_wallpaper">Hintergrundbild</string>
+    <string name="background_photo">Dein Foto</string>
 </resources>

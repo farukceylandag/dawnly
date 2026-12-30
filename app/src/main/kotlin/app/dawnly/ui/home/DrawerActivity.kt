@@ -32,6 +32,7 @@ import app.dawnly.core.place
 import app.dawnly.core.rename
 import app.dawnly.core.ungroup
 import app.dawnly.data.UserStore
+import app.dawnly.ui.Background
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
 import app.dawnly.ui.label
@@ -39,6 +40,7 @@ import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
+import app.dawnly.ui.showWallpaperIfChosen
 import kotlin.math.abs
 
 /**
@@ -47,7 +49,7 @@ import kotlin.math.abs
  * On a tab, an app dragged onto another makes a folder.
  */
 class DrawerActivity : Activity() {
-    private val style by lazy { Style(this) }
+    private val style by lazy { Style(this, onPicture = UserStore(this).background != Background.SUNRISE) }
     private val user by lazy { UserStore(this) }
     private val shelves = Shelves()
     private val launchables by lazy { Launchables(this) }
@@ -90,6 +92,7 @@ class DrawerActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        showWallpaperIfChosen()
         tabs = style.row()
         tabs.setPadding(style.dp(16), style.dp(8), style.dp(16), style.dp(4))
         tabScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }

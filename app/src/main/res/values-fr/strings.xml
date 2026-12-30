@@ -171,4 +171,8 @@
     <string name="colour_sky">Bleu ciel</string>
     <string name="colour_rose">Rose</string>
     <string name="colour_violet">Violet</string>
+    <string name="background">Arrière-plan</string>
+    <string name="background_sunrise">Lever du soleil</string>
+    <string name="background_wallpaper">Fond du téléphone</string>
+    <string name="background_photo">Votre photo</string>
 </resources>

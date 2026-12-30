@@ -174,4 +174,8 @@
     <string name="colour_sky">Голубой</string>
     <string name="colour_rose">Розовый</string>
     <string name="colour_violet">Фиолетовый</string>
+    <string name="background">Фон</string>
+    <string name="background_sunrise">Рассвет</string>
+    <string name="background_wallpaper">Обои телефона</string>
+    <string name="background_photo">Ваше фото</string>
 </resources>

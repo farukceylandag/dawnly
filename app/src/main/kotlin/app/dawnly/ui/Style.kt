@@ -1,14 +1,17 @@
 package app.dawnly.ui
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.text.InputType
 import android.text.SpannableStringBuilder
@@ -34,6 +37,8 @@ import kotlin.math.roundToInt
 /** The one place for colours, type, shapes and controls. Screens do not style views themselves. */
 class Style(
     private val context: Context,
+    /** True on a wallpaper or a photo, where panes are frosted instead of showing the sunrise. */
+    private val onPicture: Boolean = false,
 ) {
     val ink = color(R.color.ink)
     val muted = color(R.color.muted)
@@ -72,14 +77,22 @@ class Style(
 
     /** A pane of glass. Older phones get a flat frosted fill. */
     fun glass(radius: Int): Drawable =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (onPicture) {
+            rounded(FROST, radius).apply { setStroke(dp(1), color(R.color.edge)) }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Glass(context, dp(radius).toFloat(), Glass.Kind.PANE)
         } else {
             rounded(surface, radius).apply { setStroke(dp(1), color(R.color.edge)) }
         }
 
+    private fun picture(): Drawable {
+        val photo = UserStore(context).background == Background.PHOTO
+        return (if (photo) PhotoDrawable.kept(context) else null) ?: ColorDrawable(WASH)
+    }
+
     /** The sunrise behind a screen, or with a [radius] the thicker glass of a sheet. */
     fun backdrop(radius: Int = 0): Drawable {
+        if (onPicture && radius == 0) return picture()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val kind = if (radius == 0) Glass.Kind.SKY else Glass.Kind.SHEET
             return Glass(context, dp(radius).toFloat(), kind)
@@ -417,12 +430,23 @@ class Style(
         textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         minHeight = dp(56)
         switchPadding = dp(12)
-        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        thumbTintList = ColorStateList(states, intArrayOf(accent, onSolid))
-        trackTintList = ColorStateList(states, intArrayOf(solid, muted))
+        // The system's track is see-through and all but vanishes on a pale pane: ours is solid.
+        thumbDrawable = InsetDrawable(switchShape(Color.WHITE, accent, SWITCH_DP, SWITCH_DP), dp(3))
+        trackDrawable = switchShape(muted, solid, SWITCH_DP * 2, SWITCH_DP)
         setPaddingRelative(dp(20), dp(8), dp(16), dp(8))
         background = glass(24)
         setOnCheckedChangeListener { _, value -> onChange(value) }
+    }
+
+    private fun switchShape(
+        off: Int,
+        on: Int,
+        width: Int,
+        height: Int,
+    ) = StateListDrawable().apply {
+        listOf(intArrayOf(android.R.attr.state_checked) to on, intArrayOf() to off).forEach { (state, fill) ->
+            addState(state, rounded(fill, PILL).apply { setSize(dp(width), dp(height)) })
+        }
     }
 
     /** A setting that opens something. */
@@ -502,6 +526,8 @@ class Style(
         private const val TILE_DP = 36
         private const val APP_DP = 64
         private const val SWATCH_DP = 36
+        private const val SWITCH_DP = 28
+        private const val FROST = 0xB3FFF8F3.toInt()
 
         /** Lime, amber, sky, rose, violet: all light enough for dark words on them. */
         val ACCENTS =

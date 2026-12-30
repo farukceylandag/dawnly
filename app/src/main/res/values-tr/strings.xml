@@ -168,4 +168,8 @@
     <string name="colour_sky">Gök mavisi</string>
     <string name="colour_rose">Gül</string>
     <string name="colour_violet">Menekşe</string>
+    <string name="background">Arka plan</string>
+    <string name="background_sunrise">Gün doğumu</string>
+    <string name="background_wallpaper">Telefon duvar kağıdı</string>
+    <string name="background_photo">Fotoğrafın</string>
 </resources>

@@ -180,4 +180,8 @@
     <string name="colour_sky">أزرق سماوي</string>
     <string name="colour_rose">وردي</string>
     <string name="colour_violet">بنفسجي</string>
+    <string name="background">الخلفية</string>
+    <string name="background_sunrise">الشروق</string>
+    <string name="background_wallpaper">خلفية الهاتف</string>
+    <string name="background_photo">صورتك</string>
 </resources>

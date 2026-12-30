@@ -30,11 +30,14 @@ import app.dawnly.data.CardStore
 import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
+import app.dawnly.ui.Background
 import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
+import app.dawnly.ui.photoFile
 import app.dawnly.ui.redraw
+import app.dawnly.ui.showWallpaperIfChosen
 import app.dawnly.ui.today.TodayActivity
 import java.text.NumberFormat
 import java.util.Calendar
@@ -45,7 +48,7 @@ import java.util.Date
  * pages of apps follow sideways. The phone's everyday apps stay at the thumb on every page.
  */
 class HomeActivity : Activity() {
-    private val style by lazy { Style(this) }
+    private val style by lazy { Style(this, onPicture = UserStore(this).background != Background.SUNRISE) }
     private val apps by lazy { AiApps(this) }
     private val store by lazy { CardStore(this) }
     private val today by lazy { Today(this) }
@@ -60,6 +63,7 @@ class HomeActivity : Activity() {
     private lateinit var pages: HomePages
     private lateinit var widgets: Widgets
     private var atEnd = true
+    private var made = ""
     private val redraw = Runnable(::show)
     private val swipes by lazy {
         GestureDetector(
@@ -83,6 +87,8 @@ class HomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        showWallpaperIfChosen()
+        made = look()
         build()
         // Back leads to the first page, and no further.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -114,13 +120,16 @@ class HomeActivity : Activity() {
     override fun onResume() {
         super.onResume()
         // The accent is read when a screen is made.
-        if (Style(this).accent != style.accent) return recreate()
+        if (look() != made) return recreate()
         DawnlyListener.onChange = ::showSoon
         show()
         // The other pages are out of sight: they are built once the first one is on the glass.
         pager.post { pages.show() }
         weather.refresh(::show)
     }
+
+    /** Everything a screen reads once, when it is made. */
+    private fun look() = "${Style(this).accent} ${UserStore(this).background} ${photoFile(this).lastModified()}"
 
     /** Notifications arrive in bursts, and some every second: one redraw covers them. */
     private fun showSoon() {

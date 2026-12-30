@@ -1,14 +1,21 @@
 package app.dawnly.ui.settings
 
 import android.app.Activity
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.widget.LinearLayout
+import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
+import app.dawnly.ui.Background
 import app.dawnly.ui.Style
+import app.dawnly.ui.keepPhoto
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
+import kotlin.concurrent.thread
 
 /** How it all looks, and what the home screen holds. */
 class LookActivity : Activity() {
@@ -41,11 +48,24 @@ class LookActivity : Activity() {
         }
         list.addView(swatches, style.below(8))
 
+        section(R.string.background)
+        val names = listOf(R.string.background_sunrise, R.string.background_wallpaper, R.string.background_photo)
+        choices(names.map(::getString), user.background.ordinal) { at ->
+            val choice = Background.entries[at]
+            // A photo is chosen by picking one, also when it is already the choice.
+            if (choice == Background.PHOTO) {
+                pickPhoto()
+            } else {
+                user.background = choice
+                show()
+            }
+        }
+
         section(R.string.weather)
         toggle(R.string.weather_sky, user.skyShown) { user.skyShown = it }
         val degrees = listOf("", "C", "F")
-        val names = listOf(getString(R.string.automatic), "°C", "°F")
-        choices(names, degrees.indexOf(user.degrees)) { at ->
+        val units = listOf(getString(R.string.automatic), "°C", "°F")
+        choices(units, degrees.indexOf(user.degrees)) { at ->
             user.degrees = degrees[at]
             // The kept reading is in the old unit.
             getSharedPreferences("weather", MODE_PRIVATE).edit().clear().apply()
@@ -62,6 +82,37 @@ class LookActivity : Activity() {
         section(R.string.pages)
         toggle(R.string.app_names, user.appNames) { user.appNames = it }
         list.addView(style.link(getString(R.string.arrange_again)) { confirmArrange() }, style.below(8))
+    }
+
+    private fun pickPhoto() {
+        val pick =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*")
+            } else {
+                Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
+            }
+        startActivityForResult(pick, PHOTO_REQUEST)
+    }
+
+    @Deprecated("The platform has no other way to hear them without a library")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        val picked = data?.data ?: return
+        if (requestCode != PHOTO_REQUEST || resultCode != RESULT_OK) return
+        thread {
+            val kept = keepPhoto(applicationContext, picked)
+            runOnUiThread {
+                if (kept) {
+                    user.background = Background.PHOTO
+                    show()
+                } else {
+                    Toast.makeText(this, R.string.app_refused, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     private val HomePart.label
@@ -111,6 +162,7 @@ class LookActivity : Activity() {
 
     private companion object {
         const val SWATCH_DP = 48
+        const val PHOTO_REQUEST = 1
         val COLOURS =
             intArrayOf(
                 R.string.colour_lime,
