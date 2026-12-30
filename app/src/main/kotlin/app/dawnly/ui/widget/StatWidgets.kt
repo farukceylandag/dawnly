@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.provider.CalendarContract
 import android.text.format.DateFormat
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import app.dawnly.R
@@ -37,6 +38,8 @@ abstract class StatWidget : AppWidgetProvider() {
         val button: Pair<Int, PendingIntent>? = null,
         val level: Int? = null,
         val art: Bitmap? = null,
+        /** How large the value is written: a figure big, words smaller. */
+        val size: Float = FIGURE_SP,
     )
 
     protected abstract fun face(context: Context): Face
@@ -49,19 +52,33 @@ abstract class StatWidget : AppWidgetProvider() {
         val face = face(context)
         val views = RemoteViews(context.packageName, R.layout.widget_stat)
         views.setInt(R.id.stat, "setBackgroundResource", UserStore(context).tone.widget)
-        views.setTextViewText(R.id.name, face.name)
         views.removeAllViews(R.id.icon)
         face.glyph.forEach { picture ->
             val frame = RemoteViews(context.packageName, R.layout.widget_frame)
             frame.setImageViewResource(R.id.frame, picture)
             views.addView(R.id.icon, frame)
         }
-        views.setViewVisibility(R.id.icon, if (face.art == null) View.VISIBLE else View.GONE)
-        views.setViewVisibility(R.id.art, if (face.art == null) View.GONE else View.VISIBLE)
+        // A cover fills the widget, dimmed so that white words read on any picture.
+        val covered = face.art != null
+        views.setViewVisibility(R.id.icon, if (covered) View.GONE else View.VISIBLE)
+        views.setViewVisibility(R.id.art, if (covered) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.scrim, if (covered) View.VISIBLE else View.GONE)
         views.setImageViewBitmap(R.id.art, face.art)
-        views.setViewVisibility(R.id.level, if (face.level == null) View.GONE else View.VISIBLE)
-        face.level?.let { views.setProgressBar(R.id.level, FULL, it, false) }
+        listOf(R.id.name to R.color.muted, R.id.value to R.color.ink, R.id.line to R.color.muted)
+            .forEach { (id, usual) ->
+                views.setTextColor(id, context.getColor(if (covered) R.color.on_solid else usual))
+            }
+        val ring = if (face.level == null) View.GONE else View.VISIBLE
+        views.setViewVisibility(R.id.ring, ring)
+        views.setViewVisibility(R.id.ringValue, ring)
+        face.level?.let {
+            views.setProgressBar(R.id.ring, FULL, it, false)
+            views.setTextViewText(R.id.ringValue, face.value)
+        }
+        views.setTextViewText(R.id.name, face.name)
         views.setTextViewText(R.id.value, face.value)
+        views.setViewVisibility(R.id.value, if (face.level == null) View.VISIBLE else View.GONE)
+        views.setTextViewTextSize(R.id.value, TypedValue.COMPLEX_UNIT_SP, face.size)
         views.setTextViewText(R.id.line, face.line)
         views.setViewVisibility(R.id.line, if (face.line.isEmpty()) View.GONE else View.VISIBLE)
         face.tap?.let { views.setOnClickPendingIntent(R.id.stat, it) }
@@ -86,8 +103,10 @@ abstract class StatWidget : AppWidgetProvider() {
 
     protected fun home(context: Context) = open(context, Intent(context, HomeActivity::class.java))
 
-    private companion object {
-        const val FULL = 100
+    protected companion object {
+        const val FIGURE_SP = 48f
+        const val WORDS_SP = 20f
+        private const val FULL = 100
     }
 }
 
@@ -102,18 +121,25 @@ class NextWidget : StatWidget() {
                 glyph,
                 context.getString(R.string.allow_calendar),
                 tap = home(context),
+                size = WORDS_SP,
             )
         }
         val event = today.nextEvent()
-        val value = event?.title ?: context.getString(R.string.nothing_else_today)
-        val time = event?.let { DateFormat.getTimeFormat(context).format(Date(it.begin)) }.orEmpty()
+        val time = event?.let { DateFormat.getTimeFormat(context).format(Date(it.begin)) }
         val day =
             CalendarContract.CONTENT_URI
                 .buildUpon()
                 .appendPath("time")
                 .appendPath((event?.begin ?: System.currentTimeMillis()).toString())
                 .build()
-        return Face(name, glyph, value, time, open(context, Intent(Intent.ACTION_VIEW, day)))
+        // With nothing left the day of the month stands large instead.
+        return Face(
+            name,
+            glyph,
+            time ?: DateFormat.format("d", System.currentTimeMillis()),
+            event?.title ?: context.getString(R.string.nothing_else_today),
+            open(context, Intent(Intent.ACTION_VIEW, day)),
+        )
     }
 }
 
@@ -159,7 +185,9 @@ class MusicWidget : StatWidget() {
     override fun face(context: Context): Face {
         val name = context.getString(R.string.music)
         val still = listOf(R.drawable.ic_bars_a)
-        val track = NowPlaying(context).track() ?: return Face(name, still, context.getString(R.string.nothing_playing))
+        val track =
+            NowPlaying(context).track()
+                ?: return Face(name, still, context.getString(R.string.nothing_playing), size = WORDS_SP)
         val press =
             PendingIntent.getBroadcast(
                 context,
@@ -170,7 +198,16 @@ class MusicWidget : StatWidget() {
         val picture = if (track.playing) R.drawable.ic_pause else R.drawable.ic_play
         val bars =
             if (track.playing) listOf(R.drawable.ic_bars_a, R.drawable.ic_bars_b, R.drawable.ic_bars_c) else still
-        return Face(name, bars, track.title, track.artist, track.player, picture to press, art = track.art)
+        return Face(
+            name,
+            bars,
+            track.title,
+            track.artist,
+            track.player,
+            picture to press,
+            art = track.art,
+            size = WORDS_SP,
+        )
     }
 
     override fun onReceive(

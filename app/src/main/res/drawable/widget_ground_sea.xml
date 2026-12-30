@@ -1,6 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient android:angle="270" android:startColor="@color/sea_top" android:centerColor="@color/sea_middle" android:endColor="@color/sea_low" />
-    <corners android:radius="28dp" />
-    <stroke android:width="1dp" android:color="@color/edge" />
-</shape>
+<!-- Frosted glass in layers: the tone, two soft lights in it, a sheen and a lit rim. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:centerColor="@color/sea_middle"
+                android:endColor="@color/sea_low"
+                android:startColor="@color/sea_top" />
+            <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:centerX="0.92"
+                android:centerY="0.08"
+                android:endColor="@android:color/transparent"
+                android:gradientRadius="130dp"
+                android:startColor="@color/sea_one"
+                android:type="radial" />
+            <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:centerX="0.05"
+                android:centerY="1.0"
+                android:endColor="@android:color/transparent"
+                android:gradientRadius="150dp"
+                android:startColor="@color/sea_three"
+                android:type="radial" />
+            <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:centerColor="#33FFFFFF"
+                android:endColor="#66FFFFFF"
+                android:startColor="#80FFFFFF" />
+            <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#D9FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

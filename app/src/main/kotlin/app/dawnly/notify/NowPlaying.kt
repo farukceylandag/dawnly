@@ -101,6 +101,6 @@ class NowPlaying(
     }
 
     private companion object {
-        const val ART_PX = 128
+        const val ART_PX = 384
     }
 }
