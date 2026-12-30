@@ -27,7 +27,7 @@ import kotlin.math.sqrt
 enum class Background { SUNRISE, WALLPAPER, PHOTO, GLASS }
 
 /** A pale wash that keeps dark words readable on any picture. */
-const val WASH = 0x99FFF3EC.toInt()
+const val WASH = 0x99FFFFFF.toInt()
 
 /** Barely white: with the wallpaper blurred behind it, this reads as a sheet of clear glass. */
 const val CLEAR = 0xA6FFFFFF.toInt()

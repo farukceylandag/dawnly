@@ -6,10 +6,12 @@ import android.graphics.Insets
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import app.dawnly.R
+import app.dawnly.data.UserStore
 
 /** The card at the bottom of the screen that the panel and every pop-up are drawn on. */
 fun Style.sheetBody(): LinearLayout =
@@ -61,6 +63,11 @@ fun Activity.showSheet(
     dialog.setTitle(title)
     dialog.setContentView(style.sheetHolder(body, dialog::dismiss))
     dialog.window?.setLayout(Style.MATCH, Style.MATCH)
+    // Over a picture the sheet has no tone of its own: the blur behind it is what makes it glass.
+    dialog.window?.takeIf { UserStore(this).background != Background.SUNRISE }?.let { window ->
+        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        window.attributes = window.attributes.apply { blurBehindRadius = style.dp(SHEET_BLUR_DP) }
+    }
     dialog.show()
     window.decorView.addOnAttachStateChangeListener(
         object : View.OnAttachStateChangeListener {
@@ -72,3 +79,4 @@ fun Activity.showSheet(
 }
 
 private const val SHEET_RADIUS = 36
+private const val SHEET_BLUR_DP = 24

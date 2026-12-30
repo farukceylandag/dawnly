@@ -336,6 +336,10 @@ class UserStore(
         get() = Background.entries.find { it.name == preferences.getString(BACKGROUND, null) } ?: Background.SUNRISE
         set(value) = preferences.edit().putString(BACKGROUND, value.name).apply()
 
+    /** What a widget stands on: the tone only where the tone is also behind the screens. */
+    val widgetGround: Int
+        get() = if (background == Background.SUNRISE) tone.widget else R.drawable.widget_ground_clear
+
     var tone: Tone
         get() = Tone.entries.find { it.name == preferences.getString(TONE, null) } ?: Tone.SUNRISE
         set(value) = preferences.edit().putString(TONE, value.name).apply()

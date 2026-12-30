@@ -53,7 +53,7 @@ class TodayWidget : AppWidgetProvider() {
 
         private fun views(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_today)
-            views.setInt(R.id.today, "setBackgroundResource", UserStore(context).tone.widget)
+            views.setInt(R.id.today, "setBackgroundResource", UserStore(context).widgetGround)
             val stored = CardStore(context).load()
             val cards = stored.filter(UserStore(context)::shows)
             val allowed = DawnlyListener.isAllowed(context)

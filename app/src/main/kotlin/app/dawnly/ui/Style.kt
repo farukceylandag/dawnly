@@ -129,6 +129,9 @@ class Style(
     ): Drawable {
         // A screen laid over another needs a ground of its own, whatever was chosen.
         if (onPicture && radius == 0 && !opaque) return picture()
+        if (onPicture && radius > 0) {
+            return rounded(SHEET_FROST, radius).apply { setStroke(dp(1), color(R.color.edge)) }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val kind = if (radius == 0) Glass.Kind.SKY else Glass.Kind.SHEET
             return Glass(context, dp(radius).toFloat(), kind)
@@ -616,7 +619,10 @@ class Style(
         private const val REGULAR_WEIGHT = 400
         private const val MEDIUM_WEIGHT = 500
         private const val STRONG_WEIGHT = 600
-        private const val FROST = 0xB3FFF8F3.toInt()
+        private const val FROST = 0xB3FFFFFF.toInt()
+
+        /** A pop-up over a picture: white enough to read on, with the wallpaper's colour left to show. */
+        private const val SHEET_FROST = 0xE6FFFFFF.toInt()
 
         /** Lime, amber, sky, rose, violet: all light enough for dark words on them. */
         val ACCENTS =

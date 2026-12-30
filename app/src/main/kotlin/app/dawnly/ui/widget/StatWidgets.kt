@@ -51,7 +51,7 @@ abstract class StatWidget : AppWidgetProvider() {
     ) {
         val face = face(context)
         val views = RemoteViews(context.packageName, R.layout.widget_stat)
-        views.setInt(R.id.stat, "setBackgroundResource", UserStore(context).tone.widget)
+        views.setInt(R.id.stat, "setBackgroundResource", UserStore(context).widgetGround)
         views.removeAllViews(R.id.icon)
         face.glyph.forEach { picture ->
             val frame = RemoteViews(context.packageName, R.layout.widget_frame)

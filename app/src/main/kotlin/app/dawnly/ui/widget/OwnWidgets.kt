@@ -68,7 +68,7 @@ class PhotoWidget : OwnWidget() {
         id: Int,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_photo)
-        views.setInt(R.id.photo_ground, "setBackgroundResource", UserStore(context).tone.widget)
+        views.setInt(R.id.photo_ground, "setBackgroundResource", UserStore(context).widgetGround)
         val picture = BitmapFactory.decodeFile(WidgetStore(context).photo(id).path)
         views.setImageViewBitmap(R.id.photo, picture)
         views.setViewVisibility(R.id.photo_hint, if (picture == null) View.VISIBLE else View.GONE)
@@ -83,7 +83,7 @@ class CountdownWidget : OwnWidget() {
         id: Int,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_countdown)
-        views.setInt(R.id.countdown, "setBackgroundResource", UserStore(context).tone.widget)
+        views.setInt(R.id.countdown, "setBackgroundResource", UserStore(context).widgetGround)
         val kept = WidgetStore(context).countdown(id)
         if (kept != null) {
             val (title, date) = kept
@@ -105,7 +105,7 @@ class TodoWidget : OwnWidget() {
         id: Int,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_todo)
-        views.setInt(R.id.todo, "setBackgroundResource", UserStore(context).tone.widget)
+        views.setInt(R.id.todo, "setBackgroundResource", UserStore(context).widgetGround)
         views.removeAllViews(R.id.items)
         val items = WidgetStore(context).todo(id)
         items.take(ROWS).forEachIndexed { at, words ->
