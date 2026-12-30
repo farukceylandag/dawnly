@@ -138,4 +138,10 @@
     <string name="folder">फ़ोल्डर</string>
     <string name="ungroup">अलग करें</string>
     <string name="take_out">फ़ोल्डर से निकालें</string>
+    <string name="add_to_home">होम पर जोड़ें</string>
+    <string name="added_to_home">जोड़ दिया</string>
+    <string name="remove_from_home">होम से हटाएँ</string>
+    <string name="page_before">पिछले पेज पर ले जाएँ</string>
+    <string name="page_after">अगले पेज पर ले जाएँ</string>
+    <string name="shelf_food">खाना</string>
 </resources>

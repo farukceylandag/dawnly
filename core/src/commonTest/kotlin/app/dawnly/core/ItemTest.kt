@@ -1,0 +1,66 @@
+package app.dawnly.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ItemTest {
+    private fun app(
+        name: String,
+        x: Int,
+        y: Int = 0,
+        page: Int = 0,
+    ) = Item(page, x, y, listOf(name))
+
+    private val two = listOf(app("a", 0), app("b", 1))
+
+    @Test
+    fun placingTakesTheFirstFreeCellAndOpensAPageWhenFull() {
+        assertEquals(app("c", 2), two.place(app("c", 0)).last())
+        val full = (0 until PAGE_ROWS * PAGE_COLUMNS).fold(emptyList<Item>()) { all, i -> all.place(app("$i", 0)) }
+        assertEquals(app("z", 0, page = 1), full.place(app("z", 0)).last())
+    }
+
+    @Test
+    fun aWideItemSkipsCellsItDoesNotFit() {
+        val widget = Item(0, 0, 0, widget = 7, width = 4, height = 2)
+        assertEquals(1, two.place(widget).last().y)
+        assertEquals(widget.copy(width = 4), emptyList<Item>().place(widget.copy(width = 9)).single())
+    }
+
+    @Test
+    fun droppingOnAFreeCellMovesAndOnAnAppMakesAFolder() {
+        assertEquals(setOf(app("a", 3, 2), app("b", 1)), two.drop(two[0], 0, 3, 2).toSet())
+        assertEquals(listOf(Item(0, 1, 0, listOf("b", "a"))), two.drop(two[0], 0, 1, 0))
+        assertEquals(two.toSet(), two.drop(two[0], 0, 0, 0).toSet())
+    }
+
+    @Test
+    fun widgetsNeverJoinAndNeverLeaveTheGrid() {
+        val widget = Item(0, 0, 1, widget = 7, width = 4, height = 2)
+        val all = two + widget
+        assertEquals(all, all.drop(two[0], 0, 2, 1))
+        assertEquals(all, all.drop(widget, 0, 1, 1))
+    }
+
+    @Test
+    fun removingAndTakingApartLoseNothingElse() {
+        val folder = Item(0, 0, 0, listOf("a", "b", "c"), "Mine")
+        assertEquals(listOf("a", "c"), listOf(folder).without("b").single().apps)
+        assertEquals(emptyList(), listOf(app("a", 0)).without("a"))
+        assertEquals(listOf(app("a", 0), app("b", 1), app("c", 2)), listOf(folder).spread(folder))
+    }
+
+    @Test
+    fun emptyPagesCloseUp() {
+        assertEquals(
+            listOf(app("a", 0, page = 0), app("b", 0, page = 1)),
+            listOf(app("a", 0, page = 1), app("b", 0, page = 3)).compact(),
+        )
+    }
+
+    @Test
+    fun theFirstHomeHasFoldersFirstAndNoFolderOfOne() {
+        val home = arrangeHome(listOf("One" to listOf("a"), "Two" to listOf("b", "c"), "None" to emptyList()))
+        assertEquals(listOf(Item(0, 0, 0, listOf("b", "c"), "Two"), app("a", 1)), home)
+    }
+}

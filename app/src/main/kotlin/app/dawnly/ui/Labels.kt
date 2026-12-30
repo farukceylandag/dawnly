@@ -79,6 +79,7 @@ val Shelf.label: Int
             Shelf.WORK -> R.string.shelf_work
             Shelf.MONEY -> R.string.group_money
             Shelf.SHOPPING -> R.string.group_shopping
+            Shelf.FOOD -> R.string.shelf_food
             Shelf.TRAVEL -> R.string.shelf_travel
             Shelf.MEDIA -> R.string.shelf_media
             Shelf.GAMES -> R.string.shelf_games
@@ -92,6 +93,7 @@ val Shelf.icon: Int
             Shelf.WORK -> R.drawable.ic_mail
             Shelf.MONEY -> R.drawable.ic_money
             Shelf.SHOPPING -> R.drawable.ic_basket
+            Shelf.FOOD -> R.drawable.ic_food
             Shelf.TRAVEL -> R.drawable.ic_travel
             Shelf.MEDIA -> R.drawable.ic_media
             Shelf.GAMES -> R.drawable.ic_games

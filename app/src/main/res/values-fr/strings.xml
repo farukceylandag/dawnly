@@ -141,4 +141,10 @@
     <string name="folder">Dossier</string>
     <string name="ungroup">Dissocier</string>
     <string name="take_out">Sortir du dossier</string>
+    <string name="add_to_home">Ajouter à l’accueil</string>
+    <string name="added_to_home">Ajoutée</string>
+    <string name="remove_from_home">Retirer de l’accueil</string>
+    <string name="page_before">Vers la page précédente</string>
+    <string name="page_after">Vers la page suivante</string>
+    <string name="shelf_food">Repas</string>
 </resources>

@@ -1,0 +1,310 @@
+package app.dawnly.ui.home
+
+import android.app.Activity
+import android.content.ClipData
+import android.view.DragEvent
+import android.view.Gravity
+import android.view.View
+import app.dawnly.R
+import app.dawnly.ai.AiApps
+import app.dawnly.core.Item
+import app.dawnly.core.PAGE_COLUMNS
+import app.dawnly.core.Shelf
+import app.dawnly.core.Shelves
+import app.dawnly.core.arrangeHome
+import app.dawnly.core.compact
+import app.dawnly.core.drop
+import app.dawnly.core.place
+import app.dawnly.core.spread
+import app.dawnly.core.without
+import app.dawnly.data.UserStore
+import app.dawnly.ui.Style
+import app.dawnly.ui.label
+import app.dawnly.ui.showSheet
+
+/**
+ * The user's own pages, after the first one: apps and folders on a grid. Held and dragged they move
+ * and group, across pages too; held and let go they offer the same things without dragging.
+ */
+class HomePages(
+    private val activity: Activity,
+    private val style: Style,
+    private val pager: Pager,
+    private val apps: Launchables,
+) {
+    private val user = UserStore(activity)
+    private var hovered: View? = null
+    private var turning = 0
+    private val turn =
+        Runnable {
+            pager.show(pager.current + turning)
+            turning = 0
+        }
+
+    init {
+        pager.setOnDragListener { _, event -> onDrag(event) }
+    }
+
+    /** Draws the pages again from what is stored; the first time it lays them out. */
+    fun show() {
+        apps.load()
+        val stored = user.home ?: arrange()
+        val items =
+            stored
+                .map { item -> item.copy(apps = item.apps.filter(apps::installed)) }
+                .filter { it.apps.isNotEmpty() || it.widget != null }
+                .compact()
+        if (items != user.home) user.home = items
+        pager.cut(1)
+        repeat((items.maxOfOrNull { it.page } ?: -1) + 1) { page ->
+            val grid = grid()
+            items.filter { it.page == page }.forEach { item -> view(item)?.let(grid::addView) }
+            pager.add(grid)
+        }
+    }
+
+    /** Sorted into folders by kind, without the apps that already sit on the first page. */
+    private fun arrange(): List<Item> {
+        val shelves = Shelves()
+        val ai = AiApps(activity)
+        val first = ai.shown(ai.targets(false), user.chosenApps).toSet() + activity.packageName
+        val byShelf =
+            apps.all.entries
+                .filterNot { it.value.componentName.packageName in first }
+                .groupBy(
+                    { shelves.of(it.value.componentName.packageName, it.value.applicationInfo.category) },
+                    { it.key },
+                )
+        return arrangeHome(Shelf.entries.map { activity.getString(it.label) to byShelf[it].orEmpty() })
+    }
+
+    private fun grid() =
+        CellGrid(activity).apply {
+            setPadding(style.dp(8), style.dp(8), style.dp(8), 0)
+            clipToPadding = false
+        }
+
+    private fun nameOf(item: Item) =
+        if (item.apps.size == 1 && item.name.isEmpty()) {
+            apps.name(item.apps.first())
+        } else {
+            item.name.ifEmpty { activity.getString(R.string.folder) }
+        }
+
+    private fun view(item: Item): View? {
+        val present = item.apps.filter { it in apps.all }
+        if (present.isEmpty()) return null
+        val single = item.apps.size == 1
+        val picture =
+            if (single) {
+                apps.icon(present.first())
+            } else {
+                style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
+            }
+        val cell =
+            style.appCell(nameOf(item), picture) {
+                if (single) apps.open(present.first()) else showFolder(item)
+            }
+        cell.gravity = Gravity.CENTER
+        cell.tag = item
+        cell.setOnLongClickListener {
+            lift(it, item)
+            true
+        }
+        return cell
+    }
+
+    private fun lift(
+        cell: View,
+        item: Item,
+    ) {
+        // A spare page at the end, so that there is somewhere to carry it to.
+        val spare = grid()
+        pager.add(spare)
+        val nothing = ClipData.newPlainText("", "")
+        if (!cell.startDragAndDrop(nothing, View.DragShadowBuilder(cell), item, 0)) {
+            pager.cut(pager.count - 1)
+            showActions(item)
+        }
+    }
+
+    private fun onDrag(event: DragEvent): Boolean {
+        val item = event.localState as? Item ?: return false
+        val grid = pager.pageAt(pager.current) as? CellGrid
+        val cell = grid?.cellAt(event.x, event.y)
+        when (event.action) {
+            DragEvent.ACTION_DRAG_LOCATION -> {
+                hover(grid?.let { under(it, cell!!, item) })
+                val edge = style.dp(EDGE_DP)
+                val rtl = pager.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val side =
+                    when {
+                        event.x < edge -> if (rtl) 1 else -1
+                        event.x > pager.width - edge -> if (rtl) -1 else 1
+                        else -> 0
+                    }
+                turnTowards(side)
+            }
+
+            DragEvent.ACTION_DROP -> {
+                if (cell != null) dropped(item, pager.current - 1, cell.first, cell.second)
+            }
+
+            DragEvent.ACTION_DRAG_ENDED -> {
+                turnTowards(0)
+                hover(null)
+                // The pages are rebuilt after the drag has been dealt with, not under it.
+                pager.post(::show)
+            }
+        }
+        return true
+    }
+
+    private fun under(
+        grid: CellGrid,
+        cell: Pair<Int, Int>,
+        dragged: Item,
+    ): View? =
+        (0 until grid.childCount)
+            .map(grid::getChildAt)
+            .find {
+                val item = it.tag as Item
+                item != dragged && item.covers(item.page, cell.first, cell.second)
+            }
+
+    private fun turnTowards(side: Int) {
+        if (side == turning) return
+        pager.removeCallbacks(turn)
+        turning = side
+        // Page 0 is the clock page: nothing is carried onto it.
+        if (side != 0 && pager.current + side >= 1) pager.postDelayed(turn, TURN_MILLIS)
+    }
+
+    private fun dropped(
+        item: Item,
+        page: Int,
+        x: Int,
+        y: Int,
+    ) {
+        val items = user.home.orEmpty()
+        if (page == item.page && item.covers(page, x, y)) {
+            pager.post { showActions(item) }
+        } else {
+            user.home = items.drop(item, page, x, y)
+        }
+    }
+
+    private fun hover(cell: View?) {
+        if (cell === hovered) return
+        listOf(hovered to 1f, cell to HOVER_SCALE).forEach { (view, scale) ->
+            view
+                ?.animate()
+                ?.scaleX(scale)
+                ?.scaleY(scale)
+                ?.start()
+        }
+        hovered = cell
+    }
+
+    private fun change(edit: (List<Item>) -> List<Item>) {
+        user.home = edit(user.home.orEmpty())
+        show()
+    }
+
+    private fun showFolder(folder: Item) =
+        activity.showSheet(style, nameOf(folder)) { body, close ->
+            val cells =
+                folder.apps.filter { it in apps.all }.map { id ->
+                    style
+                        .appCell(apps.name(id), apps.icon(id)) {
+                            close()
+                            apps.open(id)
+                        }.apply {
+                            setOnLongClickListener {
+                                close()
+                                showMember(folder, id)
+                                true
+                            }
+                        }
+                }
+            val box = style.column()
+            cells.chunked(PAGE_COLUMNS).forEach { line ->
+                val row = style.row()
+                line.forEach { row.addView(it, style.filling()) }
+                repeat(PAGE_COLUMNS - line.size) { row.addView(View(activity), style.filling()) }
+                box.addView(row, style.below(12))
+            }
+            body.addView(box, style.below(4))
+        }
+
+    private fun showMember(
+        folder: Item,
+        id: String,
+    ) = activity.showSheet(style, apps.name(id)) { body, close ->
+        fun row(
+            words: Int,
+            action: () -> Unit,
+        ) = body.addView(
+            style.link(activity.getString(words)) {
+                close()
+                action()
+            },
+            style.below(8),
+        )
+        row(R.string.app_info) { apps.details(id) }
+        row(R.string.take_out) {
+            change { items ->
+                items
+                    .map { if (it == folder) it.copy(apps = it.apps - id) else it }
+                    .place(Item(0, 0, 0, listOf(id)), folder.page)
+            }
+        }
+        row(R.string.remove_from_home) { change { it.without(id) } }
+    }
+
+    /** Everything dragging does, for those who do not drag. */
+    private fun showActions(item: Item) =
+        activity.showSheet(style, nameOf(item)) { body, close ->
+            fun row(
+                words: Int,
+                action: () -> Unit,
+            ) = body.addView(
+                style.link(activity.getString(words)) {
+                    close()
+                    action()
+                },
+                style.below(8),
+            )
+            if (item.apps.size > 1) {
+                val name = style.field(activity.getString(R.string.folder), maxLines = 1)
+                name.setText(item.name)
+                body.addView(name, style.below(12))
+                row(R.string.save) {
+                    change { items ->
+                        items.map {
+                            if (it ==
+                                item
+                            ) {
+                                it.copy(name = name.text.toString().trim())
+                            } else {
+                                it
+                            }
+                        }
+                    }
+                }
+                row(R.string.ungroup) { change { it.spread(item) } }
+            } else {
+                row(R.string.app_info) { apps.details(item.apps.first()) }
+            }
+            if (item.page > 0) row(R.string.page_before) { change { it.minus(item).place(item, item.page - 1) } }
+            row(R.string.page_after) { change { it.minus(item).place(item, item.page + 1) } }
+            row(R.string.remove_from_home) { change { it - item } }
+        }
+
+    private companion object {
+        const val FACES = 4
+        const val EDGE_DP = 32
+        const val TURN_MILLIS = 500L
+        const val HOVER_SCALE = 1.15f
+    }
+}

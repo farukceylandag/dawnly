@@ -135,4 +135,10 @@
     <string name="folder">フォルダ</string>
     <string name="ungroup">グループを解除</string>
     <string name="take_out">フォルダから出す</string>
+    <string name="add_to_home">ホームに追加</string>
+    <string name="added_to_home">追加しました</string>
+    <string name="remove_from_home">ホームから削除</string>
+    <string name="page_before">前のページへ移動</string>
+    <string name="page_after">次のページへ移動</string>
+    <string name="shelf_food">グルメ</string>
 </resources>

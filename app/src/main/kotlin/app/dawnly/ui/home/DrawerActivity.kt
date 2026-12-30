@@ -1,15 +1,11 @@
 package app.dawnly.ui.home
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
 import android.content.pm.LauncherActivityInfo
-import android.content.pm.LauncherApps
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.os.Process
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.DragEvent
@@ -25,12 +21,14 @@ import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.core.Folder
+import app.dawnly.core.Item
 import app.dawnly.core.Shelf
 import app.dawnly.core.Shelves
 import app.dawnly.core.arrange
 import app.dawnly.core.holding
 import app.dawnly.core.join
 import app.dawnly.core.leave
+import app.dawnly.core.place
 import app.dawnly.core.rename
 import app.dawnly.core.ungroup
 import app.dawnly.data.UserStore
@@ -41,7 +39,6 @@ import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
-import java.text.Collator
 import kotlin.math.abs
 
 /**
@@ -53,7 +50,7 @@ class DrawerActivity : Activity() {
     private val style by lazy { Style(this) }
     private val user by lazy { UserStore(this) }
     private val shelves = Shelves()
-    private val launcher by lazy { getSystemService(LauncherApps::class.java) }
+    private val launchables by lazy { Launchables(this) }
     private val apps by lazy { AiApps(this) }
     private lateinit var assistants: LinearLayout
     private lateinit var grid: LinearLayout
@@ -63,7 +60,6 @@ class DrawerActivity : Activity() {
     private var query = ""
     private var hovered: View? = null
     private lateinit var search: EditText
-    private val icons = HashMap<String, Drawable>()
 
     /** Null shows every app. */
     private var shelf: Shelf? = null
@@ -172,33 +168,11 @@ class DrawerActivity : Activity() {
     }
 
     private fun load() {
-        // ponytail: this profile only, and icons load on the main thread; move both off if a phone needs it
-        val order = Collator.getInstance(resources.configuration.locales[0])
-        installed =
-            launcher
-                .getActivityList(null, Process.myUserHandle())
-                .map { it to it.label.toString() }
-                .sortedWith { a, b -> order.compare(a.second, b.second) }
-        icons.clear()
+        launchables.load()
+        installed = launchables.all.values.map { it to it.label.toString() }
         shelf = Shelf.entries.find { it.name == user.lastShelf } ?: occupied().firstOrNull()
         if (user.lastShelf == ALL) shelf = null
         show()
-    }
-
-    /** An app can be removed or updating between the list and the tap. */
-    private fun launch(start: () -> Unit) {
-        try {
-            start()
-        } catch (_: ActivityNotFoundException) {
-            refused()
-        } catch (_: SecurityException) {
-            refused()
-        }
-    }
-
-    private fun refused() {
-        Toast.makeText(this, R.string.app_refused, Toast.LENGTH_LONG).show()
-        load()
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -279,7 +253,7 @@ class DrawerActivity : Activity() {
         folder: Folder,
         members: List<Pair<LauncherActivityInfo, String>>,
     ): TextView {
-        val face = style.folderPicture(members.take(FACES).map { it.first.getBadgedIcon(0) })
+        val face = style.folderPicture(members.take(FACES).mapNotNull { launchables.freshIcon(id(it.first)) })
         return style.appCell(nameOf(folder), face) { showFolder(folder, members) }.apply {
             tag = folder.apps.first()
             setOnLongClickListener {
@@ -298,7 +272,7 @@ class DrawerActivity : Activity() {
                 cell(app, name).apply {
                     setOnClickListener {
                         close()
-                        launch { launcher.startMainActivity(app.componentName, app.user, null, null) }
+                        launchables.open(id(app))
                     }
                     setOnLongClickListener {
                         close()
@@ -413,10 +387,8 @@ class DrawerActivity : Activity() {
     private fun cell(
         app: LauncherActivityInfo,
         name: String,
-    ): TextView {
-        val icon = icons.getOrPut(id(app)) { app.getBadgedIcon(0) }
-        val open = { launch { launcher.startMainActivity(app.componentName, app.user, null, null) } }
-        return style.appCell(name, icon) { open() }.apply {
+    ): TextView =
+        style.appCell(name, launchables.icon(id(app))) { launchables.open(id(app)) }.apply {
             tag = id(app)
             setOnLongClickListener {
                 val grouping = shelf != null && query.isEmpty()
@@ -427,7 +399,6 @@ class DrawerActivity : Activity() {
                 true
             }
         }
-    }
 
     private fun showActions(
         app: LauncherActivityInfo,
@@ -438,9 +409,16 @@ class DrawerActivity : Activity() {
             val info =
                 style.link(getString(R.string.app_info)) {
                     close()
-                    launch { launcher.startAppDetailsActivity(app.componentName, app.user, null, null) }
+                    launchables.details(id)
                 }
             body.addView(info, style.below(12))
+            val add =
+                style.link(getString(R.string.add_to_home)) {
+                    close()
+                    user.home = user.home.orEmpty().place(Item(0, 0, 0, listOf(id)))
+                    Toast.makeText(this, R.string.added_to_home, Toast.LENGTH_SHORT).show()
+                }
+            body.addView(add, style.below(8))
             val move =
                 style.link(getString(R.string.move_to_tab), getString(shelfFor(app).label)) {
                     close()

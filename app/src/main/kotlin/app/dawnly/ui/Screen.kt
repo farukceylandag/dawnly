@@ -41,7 +41,8 @@ fun Activity.showScreen(
     return list
 }
 
-private fun View.redraw() {
+/** Draws a view and everything in it again. */
+fun View.redraw() {
     invalidate()
     if (this is ViewGroup) for (index in 0 until childCount) getChildAt(index).redraw()
 }

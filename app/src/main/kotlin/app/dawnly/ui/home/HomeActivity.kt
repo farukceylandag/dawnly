@@ -17,7 +17,9 @@ import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.window.OnBackInvokedDispatcher
 import app.dawnly.R
 import app.dawnly.ai.AiApps
@@ -28,20 +30,29 @@ import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
-import app.dawnly.ui.showScreen
+import app.dawnly.ui.redraw
 import app.dawnly.ui.today.TodayActivity
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Date
 
-/** The home screen: the time, what is next, and at the thumb one place to ask. */
+/**
+ * The home screen. Its first page holds the time, what is next and one place to ask; the user's own
+ * pages of apps follow sideways. The phone's everyday apps stay at the thumb on every page.
+ */
 class HomeActivity : Activity() {
     private val style by lazy { Style(this) }
     private val apps by lazy { AiApps(this) }
     private val store by lazy { CardStore(this) }
     private val today by lazy { Today(this) }
     private val weather by lazy { Weather(this) }
+    private val launchables by lazy { Launchables(this) }
     private lateinit var screen: LinearLayout
+    private lateinit var first: ScrollView
+    private lateinit var pager: Pager
+    private lateinit var dots: Dots
+    private lateinit var dock: LinearLayout
+    private lateinit var pages: HomePages
     private var atEnd = true
     private val swipes by lazy {
         GestureDetector(
@@ -65,10 +76,12 @@ class HomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        screen = showScreen(style)
-        // Back has nowhere to go from the home screen.
+        build()
+        // Back leads to the first page, and no further.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {}
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+            ) { pager.show(0) }
         }
         DawnlyListener.reconnect(this)
     }
@@ -77,7 +90,47 @@ class HomeActivity : Activity() {
         super.onResume()
         DawnlyListener.onChange = ::show
         show()
+        pages.show()
         weather.refresh(::show)
+    }
+
+    /** The Home button, pressed here, goes back to the first page. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        pager.show(0)
+    }
+
+    private fun build() {
+        screen = style.column()
+        screen.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(4))
+        first =
+            ScrollView(this).apply {
+                isFillViewport = true
+                addView(screen)
+            }
+        dots = Dots(this, style.ink)
+        pager =
+            Pager(this) {
+                dots.show(pager.count, pager.current)
+                // Glass shows what is behind it, so what is in sight is drawn again when it moves.
+                first.redraw()
+            }
+        first.setOnScrollChangeListener { _, _, _, _, _ -> screen.redraw() }
+        pager.add(first)
+        dock = style.row()
+        dock.setPadding(style.dp(16), 0, style.dp(16), 0)
+        val root = style.column()
+        root.background = style.backdrop()
+        root.addView(pager, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
+        root.addView(dots, LinearLayout.LayoutParams(Style.MATCH, style.dp(DOTS_DP)))
+        root.addView(dock)
+        root.setOnApplyWindowInsetsListener { _, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars())
+            root.setPadding(0, bars.top, 0, bars.bottom + style.dp(8))
+            insets
+        }
+        setContentView(root)
+        pages = HomePages(this, style, pager, launchables)
     }
 
     override fun onPause() {
@@ -87,17 +140,19 @@ class HomeActivity : Activity() {
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         // With large text the screen scrolls; a swipe up opens the list only from its end.
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) atEnd = !(screen.parent as View).canScrollVertically(1)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            atEnd = pager.current != 0 || !first.canScrollVertically(1)
+        }
         // What was a swipe must not also click what it started on.
         if (swipes.onTouchEvent(event)) event.action = MotionEvent.ACTION_CANCEL
         return super.dispatchTouchEvent(event)
     }
 
-    /** Below Android 13. From the home screen Back has nowhere to go. */
+    /** Below Android 13. */
     @Deprecated("Replaced by the back callback above")
     @Suppress("MissingSuperCall")
     @SuppressLint("GestureBackNavigation")
-    override fun onBackPressed() = Unit
+    override fun onBackPressed() = pager.show(0)
 
     private fun show() {
         screen.removeAllViews()
@@ -111,6 +166,7 @@ class HomeActivity : Activity() {
         if (today.justCopied()) screen.addView(copied(), style.below(10))
         screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
         screen.addView(shelf(), style.below(14))
+        showDock()
     }
 
     private fun dateLine(day: String) =
@@ -263,7 +319,6 @@ class HomeActivity : Activity() {
             }
             addView(row)
             addView(askBar(), style.below(10))
-            addView(essentials(), style.below(10))
         }
 
     private fun askBar() =
@@ -282,8 +337,9 @@ class HomeActivity : Activity() {
             setOnClickListener { ask(talk = false) }
         }
 
-    private fun essentials() =
-        style.row().apply {
+    private fun showDock() =
+        dock.run {
+            removeAllViews()
             val web = handler(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")))
             val everyday =
                 listOf(
@@ -357,6 +413,7 @@ class HomeActivity : Activity() {
     private companion object {
         const val TILE_RADIUS = 28
         const val SHELF_RADIUS = 36
+        const val DOTS_DP = 20
         const val ASSISTANTS = 5
         const val CALENDAR_REQUEST = 1
         const val WEATHER_REQUEST = 2

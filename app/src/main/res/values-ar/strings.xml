@@ -150,4 +150,10 @@
     <string name="folder">مجلد</string>
     <string name="ungroup">فك التجميع</string>
     <string name="take_out">إخراج من المجلد</string>
+    <string name="add_to_home">إضافة إلى الشاشة الرئيسية</string>
+    <string name="added_to_home">أُضيف</string>
+    <string name="remove_from_home">إزالة من الشاشة الرئيسية</string>
+    <string name="page_before">نقل إلى الصفحة السابقة</string>
+    <string name="page_after">نقل إلى الصفحة التالية</string>
+    <string name="shelf_food">طعام</string>
 </resources>

@@ -138,4 +138,10 @@
     <string name="folder">Ordner</string>
     <string name="ungroup">Auflösen</string>
     <string name="take_out">Aus dem Ordner nehmen</string>
+    <string name="add_to_home">Zum Startbildschirm</string>
+    <string name="added_to_home">Hinzugefügt</string>
+    <string name="remove_from_home">Vom Startbildschirm entfernen</string>
+    <string name="page_before">Eine Seite zurück</string>
+    <string name="page_after">Eine Seite weiter</string>
+    <string name="shelf_food">Essen</string>
 </resources>

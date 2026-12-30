@@ -135,4 +135,10 @@
     <string name="folder">文件夹</string>
     <string name="ungroup">解散</string>
     <string name="take_out">移出文件夹</string>
+    <string name="add_to_home">添加到主屏幕</string>
+    <string name="added_to_home">已添加</string>
+    <string name="remove_from_home">从主屏幕移除</string>
+    <string name="page_before">移到上一页</string>
+    <string name="page_after">移到下一页</string>
+    <string name="shelf_food">美食</string>
 </resources>

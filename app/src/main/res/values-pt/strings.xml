@@ -141,4 +141,10 @@
     <string name="folder">Pasta</string>
     <string name="ungroup">Desagrupar</string>
     <string name="take_out">Tirar da pasta</string>
+    <string name="add_to_home">Adicionar à tela inicial</string>
+    <string name="added_to_home">Adicionado</string>
+    <string name="remove_from_home">Remover da tela inicial</string>
+    <string name="page_before">Mover para a página anterior</string>
+    <string name="page_after">Mover para a próxima página</string>
+    <string name="shelf_food">Comida</string>
 </resources>

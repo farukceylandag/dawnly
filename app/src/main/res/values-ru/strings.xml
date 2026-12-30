@@ -144,4 +144,10 @@
     <string name="folder">Папка</string>
     <string name="ungroup">Разгруппировать</string>
     <string name="take_out">Убрать из папки</string>
+    <string name="add_to_home">На главный экран</string>
+    <string name="added_to_home">Добавлено</string>
+    <string name="remove_from_home">Убрать с главного экрана</string>
+    <string name="page_before">На предыдущую страницу</string>
+    <string name="page_after">На следующую страницу</string>
+    <string name="shelf_food">Еда</string>
 </resources>

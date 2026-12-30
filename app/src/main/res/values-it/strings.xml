@@ -141,4 +141,10 @@
     <string name="folder">Cartella</string>
     <string name="ungroup">Separa</string>
     <string name="take_out">Togli dalla cartella</string>
+    <string name="add_to_home">Aggiungi alla home</string>
+    <string name="added_to_home">Aggiunta</string>
+    <string name="remove_from_home">Rimuovi dalla home</string>
+    <string name="page_before">Alla pagina precedente</string>
+    <string name="page_after">Alla pagina successiva</string>
+    <string name="shelf_food">Cibo</string>
 </resources>

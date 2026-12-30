@@ -52,6 +52,12 @@ internal val DEFAULT_SHELVES =
     """
         |# shelf    package name
         |tools      com.android.chrome
+        |food       com.inovel.app.yemeksepeti
+        |food       com.trendyol.go
+        |food       com.ubercab.eats
+        |food       com.starbucks.mobilecard
+        |food       com.mcdonalds.mobileapp
+        |food       com.dominospizza
         |games      com.google.android.play.games
         |social     com.whatsapp
         |social     com.whatsapp.w4b

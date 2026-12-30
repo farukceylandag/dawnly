@@ -138,4 +138,10 @@
     <string name="folder">Klasör</string>
     <string name="ungroup">Grubu dağıt</string>
     <string name="take_out">Klasörden çıkar</string>
+    <string name="add_to_home">Ana ekrana ekle</string>
+    <string name="added_to_home">Eklendi</string>
+    <string name="remove_from_home">Ana ekrandan kaldır</string>
+    <string name="page_before">Önceki sayfaya taşı</string>
+    <string name="page_after">Sonraki sayfaya taşı</string>
+    <string name="shelf_food">Yemek</string>
 </resources>

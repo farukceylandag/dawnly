@@ -139,4 +139,10 @@
     <string name="folder">Folder</string>
     <string name="ungroup">Ungroup</string>
     <string name="take_out">Take out of folder</string>
+    <string name="add_to_home">Add to home</string>
+    <string name="added_to_home">Added</string>
+    <string name="remove_from_home">Remove from home</string>
+    <string name="page_before">Move a page back</string>
+    <string name="page_after">Move a page on</string>
+    <string name="shelf_food">Food</string>
 </resources>

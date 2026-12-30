@@ -1,0 +1,110 @@
+package app.dawnly.core
+
+/** Cells across and down on a home page. */
+const val PAGE_COLUMNS = 4
+const val PAGE_ROWS = 5
+
+/**
+ * Something on a home page: one app, a folder of several, or a widget, on a grid of cells.
+ * No two items overlap. An item is known by the cell of its top left corner.
+ */
+data class Item(
+    val page: Int,
+    val x: Int,
+    val y: Int,
+    val apps: List<String> = emptyList(),
+    val name: String = "",
+    val widget: Int? = null,
+    val width: Int = 1,
+    val height: Int = 1,
+) {
+    fun covers(
+        onPage: Int,
+        column: Int,
+        row: Int,
+    ) = page == onPage && column in x until x + width && row in y until y + height
+
+    private fun overlaps(other: Item) =
+        page == other.page &&
+            x < other.x + other.width &&
+            other.x < x + width &&
+            y < other.y + other.height &&
+            other.y < y + height
+
+    internal fun fits(others: List<Item>) =
+        x >= 0 && y >= 0 && x + width <= PAGE_COLUMNS && y + height <= PAGE_ROWS && others.none(::overlaps)
+}
+
+fun List<Item>.at(
+    page: Int,
+    x: Int,
+    y: Int,
+): Item? = find { it.covers(page, x, y) }
+
+/** [item] on the first free cell from [page] on; a new page when none has room. */
+fun List<Item>.place(
+    item: Item,
+    page: Int = 0,
+): List<Item> {
+    val width = item.width.coerceIn(1, PAGE_COLUMNS)
+    val height = item.height.coerceIn(1, PAGE_ROWS)
+    val free =
+        generateSequence(page) { it + 1 }
+            .flatMap { onPage ->
+                (0 until PAGE_ROWS * PAGE_COLUMNS).asSequence().map {
+                    item.copy(
+                        page = onPage,
+                        x = it % PAGE_COLUMNS,
+                        y = it / PAGE_COLUMNS,
+                        width = width,
+                        height = height,
+                    )
+                }
+            }.first { it.fits(this) }
+    return this + free
+}
+
+/**
+ * [item] let go over a cell. It moves there if it has room; an app or folder let go over an app
+ * or folder joins it. Anything else leaves everything where it was.
+ */
+fun List<Item>.drop(
+    item: Item,
+    page: Int,
+    x: Int,
+    y: Int,
+): List<Item> {
+    val rest = this - item
+    val moved = item.copy(page = page, x = x, y = y)
+    if (moved.fits(rest)) return rest + moved
+    val target = rest.at(page, x, y) ?: return this
+    if (target.widget != null || item.widget != null) return this
+    return rest.map { if (it == target) it.copy(apps = (it.apps + item.apps).distinct()) else it }
+}
+
+/** [app] taken out of wherever it is. What is left empty goes. */
+fun List<Item>.without(app: String): List<Item> =
+    map { it.copy(apps = it.apps - app) }.filter { it.apps.isNotEmpty() || it.widget != null }
+
+/** A folder taken apart: its apps go to free cells from its page on. */
+fun List<Item>.spread(folder: Item): List<Item> {
+    val first = (this - folder) + folder.copy(apps = folder.apps.take(1), name = "")
+    return folder.apps.drop(1).fold(first) { items, app -> items.place(Item(0, 0, 0, listOf(app)), folder.page) }
+}
+
+/** Empty pages close up, so that the ones left are numbered from 0 without gaps. */
+fun List<Item>.compact(): List<Item> {
+    val used = map { it.page }.distinct().sorted()
+    return map { it.copy(page = used.indexOf(it.page)) }
+}
+
+/**
+ * The first home pages: a folder for each group of two or more apps, then the single ones.
+ * Every group is a name with its apps, in the order they should be read.
+ */
+fun arrangeHome(groups: List<Pair<String, List<String>>>): List<Item> {
+    val (folders, singles) = groups.filter { it.second.isNotEmpty() }.partition { it.second.size > 1 }
+    return (folders + singles).fold(emptyList()) { items, (name, apps) ->
+        items.place(Item(0, 0, 0, apps, if (apps.size > 1) name else ""))
+    }
+}

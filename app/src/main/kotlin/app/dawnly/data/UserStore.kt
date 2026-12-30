@@ -2,6 +2,7 @@ package app.dawnly.data
 
 import android.content.Context
 import app.dawnly.core.Folder
+import app.dawnly.core.Item
 import app.dawnly.core.Shelf
 import org.json.JSONArray
 import org.json.JSONObject
@@ -99,6 +100,39 @@ class UserStore(
                 JSONObject().put("shelf", it.shelf.name).put("name", it.name).put("apps", JSONArray(it.apps))
             }
 
+    /** What is on the home pages. Null until they are first laid out; empty is the user's choice. */
+    var home: List<Item>?
+        get() =
+            if (!preferences.contains(HOME)) {
+                null
+            } else {
+                read(HOME) { json ->
+                    val apps = json.getJSONArray("apps")
+                    Item(
+                        json.getInt("page"),
+                        json.getInt("x"),
+                        json.getInt("y"),
+                        List(apps.length()) { apps.getString(it) },
+                        json.getString("name"),
+                        if (json.has("widget")) json.getInt("widget") else null,
+                        json.getInt("width"),
+                        json.getInt("height"),
+                    )
+                }
+            }
+        set(value) =
+            write(HOME, value.orEmpty()) {
+                JSONObject()
+                    .put("page", it.page)
+                    .put("x", it.x)
+                    .put("y", it.y)
+                    .put("apps", JSONArray(it.apps))
+                    .put("name", it.name)
+                    .put("widget", it.widget)
+                    .put("width", it.width)
+                    .put("height", it.height)
+            }
+
     /** True once the first-run screens are done. */
     var welcomed: Boolean
         get() = preferences.getBoolean(WELCOMED, false)
@@ -139,6 +173,7 @@ class UserStore(
         const val HIDDEN_DRAWER = "hiddenFromDrawer"
         const val SHELF_OF = "shelfOf"
         const val FOLDERS = "folders"
+        const val HOME = "home"
         const val LAST_SHELF = "lastShelf"
         const val HIDDEN_GROUPS = "hiddenGroups"
         const val HIDDEN_APPS = "hiddenApps"

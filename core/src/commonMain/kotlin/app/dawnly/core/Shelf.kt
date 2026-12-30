@@ -6,6 +6,7 @@ enum class Shelf {
     WORK,
     MONEY,
     SHOPPING,
+    FOOD,
     TRAVEL,
     MEDIA,
     GAMES,

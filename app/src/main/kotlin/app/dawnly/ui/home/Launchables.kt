@@ -1,0 +1,77 @@
+package app.dawnly.ui.home
+
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.pm.LauncherActivityInfo
+import android.content.pm.LauncherApps
+import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
+import android.os.Process
+import android.widget.Toast
+import app.dawnly.R
+import java.text.Collator
+
+/** The apps that can be opened from a launcher, by component name, and the ways to open them. */
+class Launchables(
+    private val activity: Activity,
+) {
+    private val launcher = activity.getSystemService(LauncherApps::class.java)
+    private val icons = HashMap<String, Drawable>()
+
+    /** In the order of their names. */
+    var all: Map<String, LauncherActivityInfo> = emptyMap()
+        private set
+
+    /** Apps come and go while we are away, so this is asked again each time a screen returns. */
+    fun load() {
+        // ponytail: this profile only, and icons load on the main thread; move both off if a phone needs it
+        val order = Collator.getInstance(activity.resources.configuration.locales[0])
+        all =
+            launcher
+                .getActivityList(null, Process.myUserHandle())
+                .map { it to it.label.toString() }
+                .sortedWith { a, b -> order.compare(a.second, b.second) }
+                .associate { it.first.componentName.flattenToString() to it.first }
+        icons.clear()
+    }
+
+    fun icon(id: String): Drawable? = all[id]?.let { icons.getOrPut(id) { it.getBadgedIcon(0) } }
+
+    /** A drawable of its own, for a picture that resizes it. */
+    fun freshIcon(id: String): Drawable? = all[id]?.getBadgedIcon(0)
+
+    fun name(id: String): String = all[id]?.label?.toString().orEmpty()
+
+    /** False once the app is gone from the phone, not while it is only being updated or switched off. */
+    fun installed(id: String): Boolean =
+        id in all ||
+            try {
+                activity.packageManager.getPackageInfo(
+                    id.substringBefore('/'),
+                    PackageManager.MATCH_DISABLED_COMPONENTS,
+                )
+                true
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            }
+
+    fun open(id: String) = act(id) { launcher.startMainActivity(it.componentName, it.user, null, null) }
+
+    fun details(id: String) = act(id) { launcher.startAppDetailsActivity(it.componentName, it.user, null, null) }
+
+    /** An app can be removed or updating between the list and the tap. */
+    private fun act(
+        id: String,
+        start: (LauncherActivityInfo) -> Unit,
+    ) {
+        try {
+            all[id]?.let(start)
+        } catch (_: ActivityNotFoundException) {
+            refused()
+        } catch (_: SecurityException) {
+            refused()
+        }
+    }
+
+    private fun refused() = Toast.makeText(activity, R.string.app_refused, Toast.LENGTH_LONG).show()
+}
