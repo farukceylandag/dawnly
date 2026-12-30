@@ -7,6 +7,7 @@ import app.dawnly.core.Shelf
 import app.dawnly.core.Sky
 import app.dawnly.core.toBottom
 import app.dawnly.ui.Background
+import app.dawnly.ui.Tone
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
@@ -161,6 +162,10 @@ class UserStore(
         get() = Background.entries.find { it.name == preferences.getString(BACKGROUND, null) } ?: Background.SUNRISE
         set(value) = preferences.edit().putString(BACKGROUND, value.name).apply()
 
+    var tone: Tone
+        get() = Tone.entries.find { it.name == preferences.getString(TONE, null) } ?: Tone.SUNRISE
+        set(value) = preferences.edit().putString(TONE, value.name).apply()
+
     /** "C" or "F"; empty follows the country the phone is in. */
     var degrees: String
         get() = preferences.getString(DEGREES, "").orEmpty()
@@ -246,6 +251,7 @@ class UserStore(
         const val ACCENT = "accent"
         const val BACKGROUND = "background"
         const val ANCHORED = "sevenRows"
+        const val TONE = "tone"
         const val DEGREES = "degrees"
         const val SKY = "sky"
         const val APP_NAMES = "appNames"

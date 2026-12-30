@@ -16,6 +16,7 @@ import android.view.View
 import android.widget.RemoteViews
 import app.dawnly.R
 import app.dawnly.core.Sky
+import app.dawnly.data.UserStore
 import app.dawnly.notify.NowPlaying
 import app.dawnly.ui.home.HomeActivity
 import app.dawnly.ui.home.Today
@@ -47,6 +48,7 @@ abstract class StatWidget : AppWidgetProvider() {
     ) {
         val face = face(context)
         val views = RemoteViews(context.packageName, R.layout.widget_stat)
+        views.setInt(R.id.stat, "setBackgroundResource", UserStore(context).tone.widget)
         views.setTextViewText(R.id.name, face.name)
         views.removeAllViews(R.id.icon)
         face.glyph.forEach { picture ->

@@ -197,4 +197,7 @@
     <string name="play_pause">चलाएँ या रोकें</string>
     <string name="width">चौड़ाई</string>
     <string name="height">ऊँचाई</string>
+    <string name="tone_sea">समुद्र</string>
+    <string name="tone_mint">पुदीना</string>
+    <string name="tone_lilac">बैंगनी</string>
 </resources>

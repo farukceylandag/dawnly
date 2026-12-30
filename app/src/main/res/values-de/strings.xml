@@ -197,4 +197,7 @@
     <string name="play_pause">Abspielen oder anhalten</string>
     <string name="width">Breite</string>
     <string name="height">Höhe</string>
+    <string name="tone_sea">Meer</string>
+    <string name="tone_mint">Minze</string>
+    <string name="tone_lilac">Flieder</string>
 </resources>

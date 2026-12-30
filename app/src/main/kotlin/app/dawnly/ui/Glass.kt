@@ -12,9 +12,10 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.View
 import app.dawnly.R
+import app.dawnly.data.UserStore
 
 /**
- * The sunrise behind every screen, and the glass laid on it.
+ * The sky behind every screen, in the chosen tone, and the glass laid on it.
  *
  * The sky is a function of the screen position, so glass needs no bitmap and no blur pass: it draws the
  * same sky softer, bends it towards the middle near its edges, lifts the colours and adds a lit rim.
@@ -33,14 +34,15 @@ class Glass(
     private val at = IntArray(2)
 
     init {
-        colour("top", R.color.glow_start)
-        colour("mid", R.color.glow_middle)
-        colour("low", R.color.sky_low)
-        colour("bottom", R.color.glow_end)
-        colour("one", R.color.blob_one)
-        colour("two", R.color.blob_two)
-        colour("three", R.color.blob_three)
-        colour("tint", if (kind == Kind.SHEET) R.color.sheet_tint else R.color.glass_tint)
+        val tone = UserStore(context).tone
+        colour("top", tone.top)
+        colour("mid", tone.middle)
+        colour("low", tone.low)
+        colour("bottom", tone.bottom)
+        colour("one", tone.one)
+        colour("two", tone.two)
+        colour("three", tone.three)
+        colour("tint", if (kind == Kind.SHEET) tone.sheet else R.color.glass_tint)
         val metrics = context.resources.displayMetrics
         shader.setFloatUniform("screen", metrics.widthPixels.toFloat(), metrics.heightPixels.toFloat())
         shader.setFloatUniform("bevel", BEVEL_DP * metrics.density)

@@ -101,7 +101,8 @@ class Style(
             val kind = if (radius == 0) Glass.Kind.SKY else Glass.Kind.SHEET
             return Glass(context, dp(radius).toFloat(), kind)
         }
-        val colours = intArrayOf(color(R.color.glow_start), color(R.color.glow_middle), color(R.color.glow_end))
+        val tone = UserStore(context).tone
+        val colours = intArrayOf(color(tone.top), color(tone.middle), color(tone.bottom))
         return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colours).apply {
             cornerRadius = dp(radius).toFloat()
         }

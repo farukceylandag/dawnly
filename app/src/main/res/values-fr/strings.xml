@@ -200,4 +200,7 @@
     <string name="play_pause">Lire ou mettre en pause</string>
     <string name="width">Largeur</string>
     <string name="height">Hauteur</string>
+    <string name="tone_sea">Mer</string>
+    <string name="tone_mint">Menthe</string>
+    <string name="tone_lilac">Lilas</string>
 </resources>

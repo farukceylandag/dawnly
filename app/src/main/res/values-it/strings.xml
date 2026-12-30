@@ -200,4 +200,7 @@
     <string name="play_pause">Riproduci o metti in pausa</string>
     <string name="width">Larghezza</string>
     <string name="height">Altezza</string>
+    <string name="tone_sea">Mare</string>
+    <string name="tone_mint">Menta</string>
+    <string name="tone_lilac">Lilla</string>
 </resources>

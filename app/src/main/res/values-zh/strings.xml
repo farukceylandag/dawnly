@@ -194,4 +194,7 @@
     <string name="play_pause">播放或暂停</string>
     <string name="width">宽度</string>
     <string name="height">高度</string>
+    <string name="tone_sea">海蓝</string>
+    <string name="tone_mint">薄荷</string>
+    <string name="tone_lilac">丁香</string>
 </resources>

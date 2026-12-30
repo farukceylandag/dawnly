@@ -203,4 +203,7 @@
     <string name="play_pause">Играть или пауза</string>
     <string name="width">Ширина</string>
     <string name="height">Высота</string>
+    <string name="tone_sea">Море</string>
+    <string name="tone_mint">Мята</string>
+    <string name="tone_lilac">Сирень</string>
 </resources>

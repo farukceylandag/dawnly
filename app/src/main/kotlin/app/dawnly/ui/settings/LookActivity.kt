@@ -14,6 +14,7 @@ import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Background
 import app.dawnly.ui.Style
+import app.dawnly.ui.Tone
 import app.dawnly.ui.home.Weather
 import app.dawnly.ui.keepPhoto
 import app.dawnly.ui.label
@@ -21,6 +22,7 @@ import app.dawnly.ui.photoFile
 import app.dawnly.ui.setLockScreen
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
+import app.dawnly.ui.widget.StatWidgets
 import kotlin.concurrent.thread
 
 /** How it all looks, and what the home screen holds. */
@@ -56,16 +58,26 @@ class LookActivity : Activity() {
         list.addView(swatches, style.below(8))
 
         section(R.string.background)
-        val names = listOf(R.string.background_sunrise, R.string.background_wallpaper, R.string.background_photo)
-        choices(names.map(::getString), user.background.ordinal) { at ->
-            val choice = Background.entries[at]
+        // Each tone of glass is a choice of its own, then the phone's wallpaper and a photo.
+        val names = Tone.entries.map { it.label } + listOf(R.string.background_wallpaper, R.string.background_photo)
+        val chosen =
+            if (user.background == Background.SUNRISE) {
+                user.tone.ordinal
+            } else {
+                Tone.entries.size + user.background.ordinal - 1
+            }
+        choices(names.map(::getString), chosen) { at ->
+            val tone = Tone.entries.getOrNull(at)
+            val choice = if (tone != null) Background.SUNRISE else Background.entries[at - Tone.entries.size + 1]
             // A photo is chosen by picking one, also when it is already the choice.
             if (choice == Background.PHOTO) {
                 pickPhoto()
             } else {
+                if (tone != null) user.tone = tone
                 user.background = choice
                 choices++
                 photoFile(this).delete()
+                StatWidgets.update(this)
                 recreate()
             }
         }

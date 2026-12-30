@@ -209,4 +209,7 @@
     <string name="play_pause">تشغيل أو إيقاف</string>
     <string name="width">العرض</string>
     <string name="height">الارتفاع</string>
+    <string name="tone_sea">البحر</string>
+    <string name="tone_mint">النعناع</string>
+    <string name="tone_lilac">الليلك</string>
 </resources>

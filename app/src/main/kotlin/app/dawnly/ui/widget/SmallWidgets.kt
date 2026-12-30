@@ -9,6 +9,7 @@ import android.provider.AlarmClock
 import android.text.format.DateFormat
 import android.widget.RemoteViews
 import app.dawnly.R
+import app.dawnly.data.UserStore
 import app.dawnly.ui.panel.PanelActivity
 import java.util.Locale
 
@@ -21,6 +22,7 @@ class AskWidget : AppWidgetProvider() {
     ) {
         val views = RemoteViews(context.packageName, R.layout.widget_ask)
         val panel = Intent(context, PanelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        views.setInt(R.id.ask, "setBackgroundResource", UserStore(context).tone.widget)
         views.setOnClickPendingIntent(R.id.ask, open(context, REQUEST_ASK, panel))
         val talk = Intent(panel).putExtra(PanelActivity.EXTRA_TALK, true)
         views.setOnClickPendingIntent(R.id.talk, open(context, REQUEST_TALK, talk))
@@ -37,6 +39,7 @@ class ClockWidget : AppWidgetProvider() {
     ) {
         val views = RemoteViews(context.packageName, R.layout.widget_clock)
         val date = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEMMMMd")
+        views.setInt(R.id.clock, "setBackgroundResource", UserStore(context).tone.widget)
         views.setCharSequence(R.id.date, "setFormat12Hour", date)
         views.setCharSequence(R.id.date, "setFormat24Hour", date)
         views.setOnClickPendingIntent(R.id.clock, open(context, REQUEST_ALARMS, Intent(AlarmClock.ACTION_SHOW_ALARMS)))
