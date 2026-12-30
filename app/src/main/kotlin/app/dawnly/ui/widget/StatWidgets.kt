@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.BatteryManager
 import android.provider.CalendarContract
@@ -13,6 +15,7 @@ import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
 import app.dawnly.R
+import app.dawnly.core.Sky
 import app.dawnly.notify.NowPlaying
 import app.dawnly.ui.home.HomeActivity
 import app.dawnly.ui.home.Today
@@ -21,14 +24,18 @@ import app.dawnly.ui.label
 import java.text.NumberFormat
 import java.util.Date
 
-/** One thing each: a small name, the thing itself large, a line under it. */
+/** One thing each: a glyph that moves with it, its name, the thing itself large and a line under it. */
 abstract class StatWidget : AppWidgetProvider() {
     protected class Face(
         val name: CharSequence,
+        /** More than one picture is played as a loop. */
+        val glyph: List<Int>,
         val value: CharSequence,
         val line: CharSequence = "",
         val tap: PendingIntent? = null,
         val button: Pair<Int, PendingIntent>? = null,
+        val level: Int? = null,
+        val art: Bitmap? = null,
     )
 
     protected abstract fun face(context: Context): Face
@@ -41,6 +48,17 @@ abstract class StatWidget : AppWidgetProvider() {
         val face = face(context)
         val views = RemoteViews(context.packageName, R.layout.widget_stat)
         views.setTextViewText(R.id.name, face.name)
+        views.removeAllViews(R.id.icon)
+        face.glyph.forEach { picture ->
+            val frame = RemoteViews(context.packageName, R.layout.widget_frame)
+            frame.setImageViewResource(R.id.frame, picture)
+            views.addView(R.id.icon, frame)
+        }
+        views.setViewVisibility(R.id.icon, if (face.art == null) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.art, if (face.art == null) View.GONE else View.VISIBLE)
+        views.setImageViewBitmap(R.id.art, face.art)
+        views.setViewVisibility(R.id.level, if (face.level == null) View.GONE else View.VISIBLE)
+        face.level?.let { views.setProgressBar(R.id.level, FULL, it, false) }
         views.setTextViewText(R.id.value, face.value)
         views.setTextViewText(R.id.line, face.line)
         views.setViewVisibility(R.id.line, if (face.line.isEmpty()) View.GONE else View.VISIBLE)
@@ -65,13 +83,25 @@ abstract class StatWidget : AppWidgetProvider() {
         )
 
     protected fun home(context: Context) = open(context, Intent(context, HomeActivity::class.java))
+
+    private companion object {
+        const val FULL = 100
+    }
 }
 
 class NextWidget : StatWidget() {
     override fun face(context: Context): Face {
         val name = context.getString(R.string.next_event)
+        val glyph = listOf(R.drawable.ic_calendar)
         val today = Today(context)
-        if (!today.calendarAllowed) return Face(name, context.getString(R.string.allow_calendar), tap = home(context))
+        if (!today.calendarAllowed) {
+            return Face(
+                name,
+                glyph,
+                context.getString(R.string.allow_calendar),
+                tap = home(context),
+            )
+        }
         val event = today.nextEvent()
         val value = event?.title ?: context.getString(R.string.nothing_else_today)
         val time = event?.let { DateFormat.getTimeFormat(context).format(Date(it.begin)) }.orEmpty()
@@ -81,18 +111,23 @@ class NextWidget : StatWidget() {
                 .appendPath("time")
                 .appendPath((event?.begin ?: System.currentTimeMillis()).toString())
                 .build()
-        return Face(name, value, time, open(context, Intent(Intent.ACTION_VIEW, day)))
+        return Face(name, glyph, value, time, open(context, Intent(Intent.ACTION_VIEW, day)))
     }
 }
 
 class BatteryWidget : StatWidget() {
     override fun face(context: Context): Face {
-        val charging = context.getSystemService(BatteryManager::class.java).isCharging
+        // BatteryManager.isCharging waits for the level to rise; the sticky broadcast knows at once.
+        val last = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val charging = last?.getIntExtra(BatteryManager.EXTRA_STATUS, 0) == BatteryManager.BATTERY_STATUS_CHARGING
+        val percent = Today(context).battery()
         return Face(
             context.getString(R.string.battery_label),
-            NumberFormat.getPercentInstance().format(Today(context).battery() / 100.0),
+            if (charging) listOf(R.drawable.ic_bolt_a, R.drawable.ic_bolt_b) else listOf(R.drawable.ic_battery),
+            NumberFormat.getPercentInstance().format(percent / 100.0),
             if (charging) context.getString(R.string.charging) else "",
             open(context, Intent(Intent.ACTION_POWER_USAGE_SUMMARY)),
+            level = percent,
         )
     }
 }
@@ -101,17 +136,28 @@ class WeatherWidget : StatWidget() {
     override fun face(context: Context): Face {
         val name = context.getString(R.string.weather)
         // The home screen asks for the weather; this shows what it last heard.
-        val now = Weather(context).last() ?: return Face(name, "–", tap = home(context))
+        val now = Weather(context).last() ?: return Face(name, glyph(Sky.CLOUDY), "–", tap = home(context))
         val degrees = NumberFormat.getIntegerInstance().format(now.degrees)
         val sky = context.getString(now.sky.label).replaceFirstChar(Char::titlecase)
-        return Face(name, "$degrees°", sky, home(context))
+        return Face(name, glyph(now.sky), "$degrees°", sky, home(context))
     }
+
+    private fun glyph(sky: Sky) =
+        when (sky) {
+            Sky.CLEAR -> listOf(R.drawable.ic_sun_a, R.drawable.ic_sun_b)
+            Sky.CLOUDY -> listOf(R.drawable.ic_cloud_a, R.drawable.ic_cloud_b)
+            Sky.FOG -> listOf(R.drawable.ic_fog_a, R.drawable.ic_fog_b)
+            Sky.RAIN -> listOf(R.drawable.ic_rain_a, R.drawable.ic_rain_b, R.drawable.ic_rain_c)
+            Sky.SNOW -> listOf(R.drawable.ic_snow_a, R.drawable.ic_snow_b, R.drawable.ic_snow_c)
+            Sky.STORM -> listOf(R.drawable.ic_storm_a, R.drawable.ic_storm_b)
+        }
 }
 
 class MusicWidget : StatWidget() {
     override fun face(context: Context): Face {
         val name = context.getString(R.string.music)
-        val track = NowPlaying(context).track() ?: return Face(name, context.getString(R.string.nothing_playing))
+        val still = listOf(R.drawable.ic_bars_a)
+        val track = NowPlaying(context).track() ?: return Face(name, still, context.getString(R.string.nothing_playing))
         val press =
             PendingIntent.getBroadcast(
                 context,
@@ -120,7 +166,9 @@ class MusicWidget : StatWidget() {
                 PendingIntent.FLAG_IMMUTABLE,
             )
         val picture = if (track.playing) R.drawable.ic_pause else R.drawable.ic_play
-        return Face(name, track.title, track.artist, track.player, picture to press)
+        val bars =
+            if (track.playing) listOf(R.drawable.ic_bars_a, R.drawable.ic_bars_b, R.drawable.ic_bars_c) else still
+        return Face(name, bars, track.title, track.artist, track.player, picture to press, art = track.art)
     }
 
     override fun onReceive(

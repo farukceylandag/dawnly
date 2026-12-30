@@ -3,6 +3,7 @@ package app.dawnly.notify
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -22,6 +23,7 @@ class NowPlaying(
         val artist: String,
         val playing: Boolean,
         val player: PendingIntent?,
+        val art: Bitmap?,
     )
 
     private val sessions = context.getSystemService(MediaSessionManager::class.java)
@@ -58,6 +60,10 @@ class NowPlaying(
             words.subtitle?.toString().orEmpty(),
             player.playbackState?.state == PlaybackState.STATE_PLAYING,
             player.sessionActivity,
+            (words.iconBitmap ?: player.metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART))?.let {
+                // A widget's pictures travel between processes, so a small one is sent.
+                Bitmap.createScaledBitmap(it, ART_PX, ART_PX, true)
+            },
         )
     }
 
@@ -92,5 +98,9 @@ class NowPlaying(
         watched?.unregisterCallback(callback)
         watched = player
         player?.registerCallback(callback)
+    }
+
+    private companion object {
+        const val ART_PX = 128
     }
 }

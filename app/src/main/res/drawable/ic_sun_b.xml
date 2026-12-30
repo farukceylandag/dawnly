@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8z M18.47 14.68L20.50 15.52 M14.68 18.47L15.52 20.50 M9.32 18.47L8.48 20.50 M5.53 14.68L3.50 15.52 M5.53 9.32L3.50 8.48 M9.32 5.53L8.48 3.50 M14.68 5.53L15.52 3.50 M18.47 9.32L20.50 8.48" />
+</vector>
