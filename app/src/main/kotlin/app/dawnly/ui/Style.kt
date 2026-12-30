@@ -340,7 +340,7 @@ class Style(
         drawable: Int = 0,
         onClick: (View) -> Unit,
     ) = text(value, Text.BODY, Weight.STRONG, if (primary) onSolid else ink).apply {
-        if (drawable != 0) text = withIcon(value, icon(drawable, if (primary) accent else ink, 18))
+        if (drawable != 0) text = withIcon(value, icon(drawable, if (primary) onSolidAccent() else ink, 18))
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_GRAVITY
         if (primary) background = rounded(solid, BUTTON_RADIUS)
