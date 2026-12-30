@@ -62,4 +62,13 @@
         <item quantity="many">Изображений: %d</item>
         <item quantity="other">Изображений: %d</item>
     </plurals>
+    <string name="settings">Настройки</string>
+    <string name="settings_groups">Группы в «Сегодня»</string>
+    <string name="settings_more">Ещё</string>
+    <string name="apps_in_today">Приложения в «Сегодня»</string>
+    <string name="search_apps">Поиск приложений</string>
+    <string name="commands">Команды</string>
+    <string name="privacy">Конфиденциальность</string>
+    <string name="privacy_body">Уведомления читаются и остаются на этом телефоне. У Dawnly нет доступа к интернету. Текст уходит, только когда вы нажимаете «Отправить», в выбранное приложение.</string>
+    <string name="money_hidden">Суммы скрыты, пока не нажмёте</string>
 </resources>

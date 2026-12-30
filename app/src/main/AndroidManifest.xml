@@ -68,6 +68,14 @@
             android:name=".ui.today.TodayActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.TodayAppsActivity"
+            android:exported="false" />
+
         <service
             android:name=".notify.DawnlyListener"
             android:exported="true"

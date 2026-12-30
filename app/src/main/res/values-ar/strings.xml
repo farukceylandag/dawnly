@@ -64,4 +64,13 @@
         <item quantity="many">الصور: %d</item>
         <item quantity="other">الصور: %d</item>
     </plurals>
+    <string name="settings">الإعدادات</string>
+    <string name="settings_groups">المجموعات في «اليوم»</string>
+    <string name="settings_more">المزيد</string>
+    <string name="apps_in_today">التطبيقات في «اليوم»</string>
+    <string name="search_apps">ابحث في التطبيقات</string>
+    <string name="commands">الأوامر</string>
+    <string name="privacy">الخصوصية</string>
+    <string name="privacy_body">تُقرأ الإشعارات على هذا الهاتف وتبقى فيه. لا يتصل Dawnly بالإنترنت. لا يخرج النص إلا حين تضغط إرسال، إلى التطبيق الذي اخترته.</string>
+    <string name="money_hidden">تبقى المبالغ مخفية حتى تضغط</string>
 </resources>

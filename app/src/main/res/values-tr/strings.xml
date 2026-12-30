@@ -60,4 +60,13 @@
         <item quantity="one">%d görsel</item>
         <item quantity="other">%d görsel</item>
     </plurals>
+    <string name="settings">Ayarlar</string>
+    <string name="settings_groups">Bugün ekranındaki gruplar</string>
+    <string name="settings_more">Diğer</string>
+    <string name="apps_in_today">Bugün ekranındaki uygulamalar</string>
+    <string name="search_apps">Uygulama ara</string>
+    <string name="commands">Komutlar</string>
+    <string name="privacy">Gizlilik</string>
+    <string name="privacy_body">Bildirimler bu telefonda okunur ve burada kalır. Dawnly\'nin internet erişimi yok. Metin yalnızca gönder dediğinde, seçtiğin uygulamaya gider.</string>
+    <string name="money_hidden">Tutarlar dokunana kadar gizli kalır</string>
 </resources>

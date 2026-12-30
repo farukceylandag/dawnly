@@ -57,6 +57,29 @@ class PanelDialogs(
         }
     }
 
+    fun commands(
+        items: List<Command>,
+        onDelete: (Command) -> Unit,
+        onAdd: () -> Unit,
+    ) {
+        activity.showSheet(style, activity.getString(R.string.commands)) { body, close ->
+            items.forEach { command ->
+                val row =
+                    removableRow(command.name) {
+                        close()
+                        onDelete(command)
+                    }
+                body.addView(row, style.below(8))
+            }
+            val add =
+                style.button(activity.getString(R.string.command_add)) {
+                    close()
+                    onAdd()
+                }
+            body.addView(add, style.below(16, height = style.dp(BUTTON_DP)))
+        }
+    }
+
     fun deleteCommand(
         command: Command,
         onDelete: () -> Unit,
@@ -123,7 +146,7 @@ class PanelDialogs(
                 list.removeAllViews()
                 kept.forEach { item ->
                     val row =
-                        itemRow(item) {
+                        removableRow(label(item)) {
                             kept.remove(item)
                             onChange(kept.toList())
                             if (kept.isEmpty()) close() else showItems()
@@ -148,11 +171,13 @@ class PanelDialogs(
         }
     }
 
-    private fun itemRow(
-        item: BasketItem,
+    private fun label(item: BasketItem) =
+        item.text.ifEmpty { activity.resources.getQuantityString(R.plurals.images, 1, 1) }
+
+    private fun removableRow(
+        label: String,
         onRemove: () -> Unit,
     ): LinearLayout {
-        val label = item.text.ifEmpty { activity.resources.getQuantityString(R.plurals.images, 1, 1) }
         val row = style.panelRow()
         row.addView(style.text(label, Style.Text.BODY, maxLines = 2), style.filling())
         val remove = style.iconButton(R.drawable.ic_close, activity.getString(R.string.delete), fill = 0)

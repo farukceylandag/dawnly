@@ -96,6 +96,13 @@ class PanelActivity :
         attached.addAll(state.getStringArrayList(STATE_IMAGES).orEmpty())
     }
 
+    /** Commands and apps may have changed in Settings. */
+    override fun onRestart() {
+        super.onRestart()
+        showChips()
+        showApps()
+    }
+
     override fun onDestroy() {
         voice.release()
         super.onDestroy()

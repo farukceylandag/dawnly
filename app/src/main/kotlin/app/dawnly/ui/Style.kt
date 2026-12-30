@@ -1,16 +1,22 @@
 package app.dawnly.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.InputType
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import app.dawnly.R
 import kotlin.math.roundToInt
@@ -197,6 +203,56 @@ class Style(
         background = rounded(surface, 20).apply { if (selected) setStroke(dp(2), accent) }
         this.isSelected = selected
         setOnClickListener(onClick)
+    }
+
+    /** A setting that is on or off. The whole row is the target. */
+    fun toggle(
+        title: CharSequence,
+        note: CharSequence = "",
+        checked: Boolean,
+        onChange: (Boolean) -> Unit,
+    ) = Switch(context).apply {
+        text = titled(title, note)
+        isChecked = checked
+        setTextColor(ink)
+        typeface = regular
+        textSize = Text.BODY.size
+        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        minHeight = dp(56)
+        switchPadding = dp(12)
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        thumbTintList = ColorStateList(states, intArrayOf(accent, ink))
+        trackTintList = ColorStateList(states, intArrayOf(accent, muted))
+        setPaddingRelative(dp(16), dp(8), dp(12), dp(8))
+        background = rounded(surface, 20)
+        setOnCheckedChangeListener { _, value -> onChange(value) }
+    }
+
+    /** A setting that opens something. */
+    fun link(
+        title: CharSequence,
+        note: CharSequence = "",
+        onClick: (View) -> Unit,
+    ) = text(titled(title, note), Text.BODY).apply {
+        setCompoundDrawablesRelative(null, null, icon(R.drawable.ic_next, muted, 20), null)
+        compoundDrawablePadding = dp(12)
+        gravity = Gravity.CENTER_VERTICAL
+        minHeight = dp(56)
+        setPaddingRelative(dp(16), dp(8), dp(12), dp(8))
+        background = rounded(surface, 20)
+        setOnClickListener(onClick)
+    }
+
+    private fun titled(
+        title: CharSequence,
+        note: CharSequence,
+    ) = SpannableStringBuilder(title).apply {
+        if (note.isEmpty()) return@apply
+        append("\n")
+        val from = length
+        append(note)
+        setSpan(RelativeSizeSpan(Text.SMALL.size / Text.BODY.size), from, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        setSpan(ForegroundColorSpan(muted), from, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     fun flow() = FlowLayout(context)

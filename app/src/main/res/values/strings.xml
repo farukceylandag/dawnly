@@ -62,4 +62,13 @@
         <item quantity="one">%d image</item>
         <item quantity="other">%d images</item>
     </plurals>
+    <string name="settings">Settings</string>
+    <string name="settings_groups">Groups in Today</string>
+    <string name="settings_more">More</string>
+    <string name="apps_in_today">Apps in Today</string>
+    <string name="search_apps">Search apps</string>
+    <string name="commands">Commands</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_body">Notifications are read and kept on this phone. Dawnly has no internet access. Text leaves only when you tap send, to the app you picked.</string>
+    <string name="money_hidden">Amounts stay hidden until tapped</string>
 </resources>

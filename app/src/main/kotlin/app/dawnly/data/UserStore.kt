@@ -51,6 +51,17 @@ class UserStore(
         get() = preferences.getStringSet(APPS, null)
         set(value) = preferences.edit().putStringSet(APPS, value).apply()
 
+    /** Groups and apps switched off in Today. Their cards are kept, only not shown. */
+    var hiddenGroups: Set<String>
+        get() = preferences.getStringSet(HIDDEN_GROUPS, null).orEmpty()
+        set(value) = preferences.edit().putStringSet(HIDDEN_GROUPS, value).apply()
+
+    var hiddenApps: Set<String>
+        get() = preferences.getStringSet(HIDDEN_APPS, null).orEmpty()
+        set(value) = preferences.edit().putStringSet(HIDDEN_APPS, value).apply()
+
+    fun shows(card: Card) = card.group.name !in hiddenGroups && card.packageName !in hiddenApps
+
     var commands: List<Command>
         get() = read(COMMANDS) { Command(it.getString("name"), it.getString("prompt"), it.optString("app")) }
         set(value) =
@@ -82,6 +93,8 @@ class UserStore(
         const val LAST_QUESTION = "lastQuestion"
         const val LAST_QUESTION_AT = "lastQuestionAt"
         const val APPS = "apps"
+        const val HIDDEN_GROUPS = "hiddenGroups"
+        const val HIDDEN_APPS = "hiddenApps"
         const val COMMANDS = "commands"
         const val BASKET = "basket"
     }

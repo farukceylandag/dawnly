@@ -12,10 +12,8 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.format.DateUtils
-import android.view.WindowInsets
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.ai.AiApps
@@ -28,6 +26,8 @@ import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
 import app.dawnly.ui.panel.PanelActivity
+import app.dawnly.ui.settings.SettingsActivity
+import app.dawnly.ui.showScreen
 
 /** Everything that arrived, by group. */
 class TodayActivity : Activity() {
@@ -46,18 +46,7 @@ class TodayActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        list = style.column()
-        val scroll =
-            ScrollView(this).apply {
-                background = style.glow()
-                addView(list)
-                setOnApplyWindowInsetsListener { _, insets ->
-                    val bars = insets.getInsets(WindowInsets.Type.systemBars())
-                    list.setPadding(style.dp(16), bars.top + style.dp(12), style.dp(16), bars.bottom + style.dp(24))
-                    insets
-                }
-            }
-        setContentView(scroll)
+        list = showScreen(style)
         DawnlyListener.reconnect(this)
     }
 
@@ -81,7 +70,8 @@ class TodayActivity : Activity() {
         list.removeAllViews()
         list.addView(header())
         addAccessHint()
-        val cards = store.load()
+        val user = UserStore(this)
+        val cards = store.load().filter(user::shows)
         if (cards.isEmpty()) {
             list.addView(style.text(getString(R.string.no_cards), Style.Text.BODY, tint = style.muted), style.below(24))
         }
@@ -103,6 +93,9 @@ class TodayActivity : Activity() {
                     show()
                 },
             )
+            val settings = style.iconButton(R.drawable.ic_settings, getString(R.string.settings))
+            settings.setOnClickListener { startActivity(Intent(this@TodayActivity, SettingsActivity::class.java)) }
+            addView(settings, LinearLayout.LayoutParams(style.dp(48), style.dp(48)).apply { marginStart = style.dp(8) })
         }
 
     /** Without access, or without HyperOS Autostart, no card can arrive: say which one is missing. */

@@ -60,4 +60,13 @@
         <item quantity="one">%d चित्र</item>
         <item quantity="other">%d चित्र</item>
     </plurals>
+    <string name="settings">सेटिंग</string>
+    <string name="settings_groups">आज में समूह</string>
+    <string name="settings_more">और</string>
+    <string name="apps_in_today">आज में ऐप</string>
+    <string name="search_apps">ऐप खोजें</string>
+    <string name="commands">कमांड</string>
+    <string name="privacy">निजता</string>
+    <string name="privacy_body">सूचनाएँ इसी फ़ोन पर पढ़ी और रखी जाती हैं। Dawnly के पास इंटरनेट नहीं है। टेक्स्ट तभी बाहर जाता है जब आप भेजें दबाते हैं, आपके चुने ऐप को।</string>
+    <string name="money_hidden">रकम दबाने तक छिपी रहती है</string>
 </resources>

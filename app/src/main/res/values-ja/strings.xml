@@ -59,4 +59,13 @@
     <plurals name="images">
         <item quantity="other">画像 %d 件</item>
     </plurals>
+    <string name="settings">設定</string>
+    <string name="settings_groups">「今日」のグループ</string>
+    <string name="settings_more">その他</string>
+    <string name="apps_in_today">「今日」のアプリ</string>
+    <string name="search_apps">アプリを検索</string>
+    <string name="commands">コマンド</string>
+    <string name="privacy">プライバシー</string>
+    <string name="privacy_body">通知はこのスマホの中で読み取り、保存します。Dawnlyはインターネットに接続しません。テキストが外に出るのは、送信を押したときに選んだアプリへだけです。</string>
+    <string name="money_hidden">金額はタップするまで隠れます</string>
 </resources>

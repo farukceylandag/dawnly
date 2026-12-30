@@ -59,4 +59,13 @@
     <plurals name="images">
         <item quantity="other">%d 张图片</item>
     </plurals>
+    <string name="settings">设置</string>
+    <string name="settings_groups">“今天”里的分组</string>
+    <string name="settings_more">更多</string>
+    <string name="apps_in_today">“今天”里的应用</string>
+    <string name="search_apps">搜索应用</string>
+    <string name="commands">指令</string>
+    <string name="privacy">隐私</string>
+    <string name="privacy_body">通知只在本机读取和保存。Dawnly 不联网。只有当你点发送时，文字才会发给你选的应用。</string>
+    <string name="money_hidden">金额会隐藏，点按后显示</string>
 </resources>

@@ -61,4 +61,13 @@
         <item quantity="many">%d imágenes</item>
         <item quantity="other">%d imágenes</item>
     </plurals>
+    <string name="settings">Ajustes</string>
+    <string name="settings_groups">Grupos en Hoy</string>
+    <string name="settings_more">Más</string>
+    <string name="apps_in_today">Apps en Hoy</string>
+    <string name="search_apps">Buscar apps</string>
+    <string name="commands">Comandos</string>
+    <string name="privacy">Privacidad</string>
+    <string name="privacy_body">Las notificaciones se leen y se quedan en este teléfono. Dawnly no tiene acceso a internet. El texto solo sale cuando tocas enviar, hacia la app que elijas.</string>
+    <string name="money_hidden">Los importes se ocultan hasta que los tocas</string>
 </resources>

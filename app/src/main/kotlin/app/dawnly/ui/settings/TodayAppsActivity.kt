@@ -1,0 +1,73 @@
+package app.dawnly.ui.settings
+
+import android.app.Activity
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.LinearLayout
+import app.dawnly.R
+import app.dawnly.ai.AiApps
+import app.dawnly.data.CardStore
+import app.dawnly.data.UserStore
+import app.dawnly.ui.Style
+import app.dawnly.ui.showScreen
+
+/** Switches single apps off in Today. Lists the apps that have sent something. */
+class TodayAppsActivity : Activity() {
+    private val style by lazy { Style(this) }
+    private val apps by lazy { AiApps(this) }
+    private val user by lazy { UserStore(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val screen = showScreen(style)
+        screen.addView(style.text(getString(R.string.apps_in_today), Style.Text.DISPLAY, Style.Weight.STRONG))
+        val search = style.field(getString(R.string.search_apps), maxLines = 1)
+        screen.addView(search, style.below(14))
+        val list = style.column()
+        screen.addView(list, style.below(6))
+
+        val counts = CardStore(this).load().groupingBy { it.packageName }.eachCount()
+        val all = (counts.keys + user.hiddenApps).associateWith(apps::name)
+        show(list, all, counts, "")
+        search.addTextChangedListener(
+            object : TextWatcher {
+                override fun beforeTextChanged(
+                    text: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int,
+                ) = Unit
+
+                override fun onTextChanged(
+                    text: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int,
+                ) = show(list, all, counts, text.toString().trim())
+
+                override fun afterTextChanged(text: Editable?) = Unit
+            },
+        )
+    }
+
+    private fun show(
+        list: LinearLayout,
+        all: Map<String, String>,
+        counts: Map<String, Int>,
+        query: String,
+    ) {
+        list.removeAllViews()
+        all.entries
+            .filter { it.value.contains(query, ignoreCase = true) }
+            .sortedBy { it.value.lowercase() }
+            .forEach { (packageName, name) ->
+                val count = counts[packageName]?.let { String.format(resources.configuration.locales[0], "%d", it) }
+                val row =
+                    style.toggle(name, count.orEmpty(), packageName !in user.hiddenApps) { on ->
+                        user.hiddenApps = if (on) user.hiddenApps - packageName else user.hiddenApps + packageName
+                    }
+                list.addView(row, style.below(8))
+            }
+    }
+}
