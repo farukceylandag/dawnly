@@ -182,4 +182,16 @@
     <string name="lock_screen_warning">Remplace l’image de votre écran de verrouillage. Dawnly ne pourra pas rétablir l’ancienne.</string>
     <string name="lock_screen_done">Écran de verrouillage changé</string>
     <string name="lock_screen_failed">Impossible de changer l’écran de verrouillage</string>
+    <string name="chats">Discussions</string>
+    <string name="on_cards">Sur les cartes</string>
+    <string name="you_sent">Ce que j’ai envoyé</string>
+    <string name="saved_link">Lien enregistré</string>
+    <string name="on_cards_replies">Notifications de l’appli</string>
+    <string name="on_cards_links">Liens enregistrés</string>
+    <string name="on_cards_time">Heure</string>
+    <string name="on_cards_whole">Texte entier</string>
+    <string name="chats_empty">Rien pour l’instant. Ce que vous envoyez depuis Dawnly apparaît ici.</string>
+    <string name="link_saved">Lien enregistré dans les discussions</string>
+    <string name="sent_pictures">Images</string>
+    <string name="clear_history">Effacer l’historique</string>
 </resources>

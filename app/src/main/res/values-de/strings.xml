@@ -179,4 +179,16 @@
     <string name="lock_screen_warning">Ersetzt das Bild deines Sperrbildschirms. Das alte kann Dawnly nicht zurückholen.</string>
     <string name="lock_screen_done">Sperrbildschirm geändert</string>
     <string name="lock_screen_failed">Sperrbildschirm ließ sich nicht ändern</string>
+    <string name="chats">Chats</string>
+    <string name="on_cards">Auf den Karten</string>
+    <string name="you_sent">Von mir gesendet</string>
+    <string name="saved_link">Gespeicherter Link</string>
+    <string name="on_cards_replies">Benachrichtigungen der App</string>
+    <string name="on_cards_links">Gespeicherte Links</string>
+    <string name="on_cards_time">Uhrzeit</string>
+    <string name="on_cards_whole">Ganzer Text</string>
+    <string name="chats_empty">Noch nichts hier. Was du aus Dawnly sendest, erscheint hier.</string>
+    <string name="link_saved">Link in Chats gespeichert</string>
+    <string name="sent_pictures">Bilder</string>
+    <string name="clear_history">Verlauf löschen</string>
 </resources>

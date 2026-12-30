@@ -182,4 +182,16 @@
     <string name="lock_screen_warning">Substitui a imagem da sua tela de bloqueio. O Dawnly não consegue recuperar a anterior.</string>
     <string name="lock_screen_done">Tela de bloqueio alterada</string>
     <string name="lock_screen_failed">Não foi possível alterar a tela de bloqueio</string>
+    <string name="chats">Conversas</string>
+    <string name="on_cards">Nos cartões</string>
+    <string name="you_sent">O que enviei</string>
+    <string name="saved_link">Link salvo</string>
+    <string name="on_cards_replies">Notificações do app</string>
+    <string name="on_cards_links">Links salvos</string>
+    <string name="on_cards_time">Hora</string>
+    <string name="on_cards_whole">Texto inteiro</string>
+    <string name="chats_empty">Nada aqui ainda. O que você enviar pelo Dawnly aparece aqui.</string>
+    <string name="link_saved">Link salvo nas conversas</string>
+    <string name="sent_pictures">Imagens</string>
+    <string name="clear_history">Apagar histórico</string>
 </resources>

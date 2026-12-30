@@ -179,4 +179,16 @@
     <string name="lock_screen_warning">इससे आपकी लॉक स्क्रीन की तस्वीर बदल जाएगी। Dawnly पुरानी वापस नहीं ला सकता।</string>
     <string name="lock_screen_done">लॉक स्क्रीन बदल गई</string>
     <string name="lock_screen_failed">लॉक स्क्रीन नहीं बदली जा सकी</string>
+    <string name="chats">चैट</string>
+    <string name="on_cards">कार्ड पर</string>
+    <string name="you_sent">मैंने जो भेजा</string>
+    <string name="saved_link">सहेजा लिंक</string>
+    <string name="on_cards_replies">ऐप की सूचनाएँ</string>
+    <string name="on_cards_links">सहेजे लिंक</string>
+    <string name="on_cards_time">समय</string>
+    <string name="on_cards_whole">पूरा पाठ</string>
+    <string name="chats_empty">अभी यहाँ कुछ नहीं है। Dawnly से भेजी चीज़ें यहाँ दिखती हैं।</string>
+    <string name="link_saved">लिंक चैट में सहेजा गया</string>
+    <string name="sent_pictures">तस्वीरें</string>
+    <string name="clear_history">इतिहास मिटाएँ</string>
 </resources>

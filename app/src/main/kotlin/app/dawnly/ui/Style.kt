@@ -192,6 +192,8 @@ class Style(
     ) = checkNotNull(context.getDrawable(drawable)).mutate().apply {
         setTint(tint)
         setBounds(0, 0, dp(size), dp(size))
+        // A mark set inside text is not told which way the language reads.
+        layoutDirection = context.resources.configuration.layoutDirection
     }
 
     /** A button with a word, an icon (0 for none), or both. */

@@ -191,4 +191,16 @@
     <string name="lock_screen_warning">سيحل محل صورة شاشة القفل. لا يستطيع Dawnly استعادة القديمة.</string>
     <string name="lock_screen_done">تغيرت شاشة القفل</string>
     <string name="lock_screen_failed">تعذر تغيير شاشة القفل</string>
+    <string name="chats">المحادثات</string>
+    <string name="on_cards">على البطاقات</string>
+    <string name="you_sent">ما أرسلته</string>
+    <string name="saved_link">رابط محفوظ</string>
+    <string name="on_cards_replies">إشعارات التطبيق</string>
+    <string name="on_cards_links">الروابط المحفوظة</string>
+    <string name="on_cards_time">الوقت</string>
+    <string name="on_cards_whole">النص كاملًا</string>
+    <string name="chats_empty">لا شيء هنا بعد. ما ترسله من Dawnly يظهر هنا.</string>
+    <string name="link_saved">حُفظ الرابط في المحادثات</string>
+    <string name="sent_pictures">صور</string>
+    <string name="clear_history">مسح السجل</string>
 </resources>

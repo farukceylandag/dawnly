@@ -1,0 +1,233 @@
+package app.dawnly.ui.chats
+
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.text.TextUtils
+import android.text.format.DateUtils
+import android.view.View
+import android.view.WindowInsets
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import app.dawnly.R
+import app.dawnly.ai.AiApps
+import app.dawnly.data.CardStore
+import app.dawnly.data.HistoryStore
+import app.dawnly.data.UserStore
+import app.dawnly.ui.Style
+import app.dawnly.ui.home.Pager
+import app.dawnly.ui.redraw
+import app.dawnly.ui.showSheet
+import app.dawnly.ui.showWallpaperIfChosen
+
+/** A page of cards for each assistant, side by side. What goes on a card is for the owner to pick. */
+class ChatsActivity : Activity() {
+    private val style by lazy { Style(this) }
+    private val user by lazy { UserStore(this) }
+    private val history by lazy { HistoryStore(this) }
+    private val apps by lazy { AiApps(this) }
+    private var page = 0
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        page = savedInstanceState?.getInt(PAGE) ?: 0
+    }
+
+    override fun onResume() {
+        super.onResume()
+        show()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(PAGE, page)
+    }
+
+    private fun show() {
+        val assistants = apps.shown(apps.targets(false), user.chosenApps)
+        page = page.coerceIn(0, maxOf(assistants.size - 1, 0))
+        val top = style.row()
+        val title = style.text(getString(R.string.chats), Style.Text.DISPLAY, Style.Weight.STRONG)
+        top.addView(title, style.filling())
+        val choose = style.iconButton(R.drawable.ic_settings, getString(R.string.on_cards))
+        choose.setOnClickListener { chooseWhatShows() }
+        top.addView(choose, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
+
+        val names = style.flow()
+        lateinit var pager: Pager
+
+        fun mark() {
+            names.removeAllViews()
+            assistants.forEachIndexed { at, app ->
+                names.addView(style.chip(apps.name(app), 0, at == pager.current) { pager.show(at) })
+            }
+        }
+        var marked = -1
+        pager =
+            Pager(this) {
+                if (marked != pager.current) {
+                    marked = pager.current
+                    page = marked
+                    mark()
+                }
+                pager.pageAt(pager.current)?.redraw()
+            }
+        assistants.forEach { pager.add(cardsOf(it)) }
+        pager.show(page, smooth = false)
+
+        val screen = style.column()
+        screen.background = style.backdrop()
+        val head = style.column()
+        head.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(8))
+        head.addView(top)
+        head.addView(names, style.below(8))
+        screen.addView(head)
+        screen.addView(pager, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
+        screen.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars())
+            view.setPadding(0, bars.top, 0, bars.bottom)
+            insets
+        }
+        setContentView(screen)
+        showWallpaperIfChosen()
+    }
+
+    private fun cardsOf(app: String): View {
+        val hidden = user.hiddenOnCards
+        val list = style.column()
+        list.setPadding(style.dp(16), style.dp(4), style.dp(16), style.dp(24))
+        val kept =
+            history.load().filter { it.app == app }.filter {
+                val part = if (it.url.isEmpty()) Part.SENT else Part.LINKS
+                part.name !in hidden
+            }
+        val sent =
+            kept.map { entry ->
+                val heading = if (entry.url.isEmpty()) R.string.you_sent else R.string.saved_link
+                entry.time to
+                    card(getString(heading), entry.text, entry.time, { open(app, entry.url) }) { confirmRemove(entry) }
+            }
+        val replies =
+            if (Part.REPLIES.name in hidden) {
+                emptyList()
+            } else {
+                CardStore(this).load().filter { it.packageName == app }.map {
+                    it.time to card(it.title, it.text, it.time, { open(app, "") })
+                }
+            }
+        val cards = (sent + replies).sortedByDescending { it.first }
+        if (cards.isEmpty()) {
+            val none = style.text(getString(R.string.chats_empty), Style.Text.BODY, tint = style.muted)
+            list.addView(none, style.below(24))
+        }
+        cards.forEach { list.addView(it.second, style.below(8)) }
+        return ScrollView(this).apply {
+            addView(list)
+            setOnScrollChangeListener { _, _, _, _, _ -> list.redraw() }
+        }
+    }
+
+    private fun card(
+        heading: String,
+        words: String,
+        time: Long,
+        onOpen: () -> Unit,
+        onHold: (() -> Unit)? = null,
+    ): View {
+        val card = style.pane()
+        card.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(12))
+        val hidden = user.hiddenOnCards
+        val ago =
+            if (Part.TIME.name in hidden) {
+                ""
+            } else {
+                "  ·  " + DateUtils.getRelativeTimeSpanString(time)
+            }
+        card.addView(style.caption(heading + ago))
+        val body = style.text(words, Style.Text.BODY)
+        if (Part.WHOLE.name in hidden) {
+            body.maxLines = SHORT
+            body.ellipsize = TextUtils.TruncateAt.END
+        }
+        card.addView(body, style.below(4))
+        card.isClickable = true
+        card.isFocusable = true
+        card.setOnClickListener { onOpen() }
+        if (onHold != null) {
+            card.setOnLongClickListener {
+                onHold()
+                true
+            }
+        }
+        return card
+    }
+
+    private fun open(
+        app: String,
+        url: String,
+    ) {
+        val intent =
+            if (url.isEmpty()) {
+                packageManager.getLaunchIntentForPackage(app)
+            } else {
+                Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            } ?: return
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            show()
+        }
+    }
+
+    private fun confirmRemove(entry: HistoryStore.Entry) =
+        showSheet(style, getString(R.string.delete)) { body, close ->
+            body.addView(style.text(entry.text, Style.Text.BODY, tint = style.muted).apply { maxLines = SHORT })
+            val yes =
+                style.button(getString(R.string.delete), drawable = R.drawable.ic_check) {
+                    history.remove(entry)
+                    close()
+                    show()
+                }
+            body.addView(yes, style.below(16))
+            body.addView(style.button(getString(R.string.cancel), primary = false) { close() }, style.below(4))
+        }
+
+    private fun chooseWhatShows() =
+        showSheet(style, getString(R.string.on_cards)) { body, close ->
+            val pane = style.pane()
+            Part.entries.forEach { part ->
+                val row =
+                    style.toggle(getString(part.label), checked = part.name !in user.hiddenOnCards) { on ->
+                        user.hiddenOnCards =
+                            if (on) user.hiddenOnCards - part.name else user.hiddenOnCards + part.name
+                        show()
+                    }
+                with(style) { pane.row(row) }
+            }
+            body.addView(pane, style.below(12))
+            val clear =
+                style.button(getString(R.string.clear_history), primary = false) {
+                    history.clear()
+                    close()
+                    show()
+                }
+            body.addView(clear, style.below(12))
+        }
+
+    private enum class Part(
+        val label: Int,
+    ) {
+        SENT(R.string.you_sent),
+        REPLIES(R.string.on_cards_replies),
+        LINKS(R.string.on_cards_links),
+        TIME(R.string.on_cards_time),
+        WHOLE(R.string.on_cards_whole),
+    }
+
+    private companion object {
+        const val PAGE = "page"
+        const val SHORT = 3
+    }
+}

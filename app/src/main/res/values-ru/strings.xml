@@ -185,4 +185,16 @@
     <string name="lock_screen_warning">Картинка на экране блокировки заменится. Вернуть прежнюю Dawnly не сможет.</string>
     <string name="lock_screen_done">Экран блокировки изменён</string>
     <string name="lock_screen_failed">Не удалось изменить экран блокировки</string>
+    <string name="chats">Чаты</string>
+    <string name="on_cards">На карточках</string>
+    <string name="you_sent">Что я отправил</string>
+    <string name="saved_link">Сохранённая ссылка</string>
+    <string name="on_cards_replies">Уведомления приложения</string>
+    <string name="on_cards_links">Сохранённые ссылки</string>
+    <string name="on_cards_time">Время</string>
+    <string name="on_cards_whole">Весь текст</string>
+    <string name="chats_empty">Пока пусто. Здесь появится то, что вы отправите из Dawnly.</string>
+    <string name="link_saved">Ссылка сохранена в чатах</string>
+    <string name="sent_pictures">Картинки</string>
+    <string name="clear_history">Очистить историю</string>
 </resources>

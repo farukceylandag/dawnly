@@ -180,4 +180,16 @@
     <string name="lock_screen_warning">This replaces your lock screen picture. Dawnly cannot bring the old one back.</string>
     <string name="lock_screen_done">Lock screen changed</string>
     <string name="lock_screen_failed">Could not change the lock screen</string>
+    <string name="chats">Chats</string>
+    <string name="on_cards">On the cards</string>
+    <string name="you_sent">What I sent</string>
+    <string name="saved_link">Saved link</string>
+    <string name="on_cards_replies">Their notifications</string>
+    <string name="on_cards_links">Saved links</string>
+    <string name="on_cards_time">Time</string>
+    <string name="on_cards_whole">Whole text</string>
+    <string name="chats_empty">Nothing here yet. What you send from Dawnly shows up here.</string>
+    <string name="link_saved">Link saved to chats</string>
+    <string name="sent_pictures">Pictures</string>
+    <string name="clear_history">Clear history</string>
 </resources>

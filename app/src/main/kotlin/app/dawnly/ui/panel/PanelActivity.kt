@@ -21,9 +21,11 @@ import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.ai.ImageStore
+import app.dawnly.core.ChatLink
 import app.dawnly.core.QuickAction
 import app.dawnly.data.BasketItem
 import app.dawnly.data.Command
+import app.dawnly.data.HistoryStore
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.FlowLayout
@@ -124,6 +126,10 @@ class PanelActivity :
     private fun receive(intent: Intent) {
         val request = Request.from(intent)
         shared = request.text
+        ChatLink.find(request.text)?.let {
+            HistoryStore(this).add(HistoryStore.Entry(it.app, it.url, it.url, System.currentTimeMillis()))
+            toast(R.string.link_saved)
+        }
         val copies = request.images.mapNotNull(images::copy)
         attached.addAll(copies)
         if (copies.size < request.images.size) toast(R.string.image_unreadable)
@@ -401,6 +407,10 @@ class PanelActivity :
         imageNames: List<String>,
     ): Boolean {
         val result = apps.send(target, text, imageNames)
+        if (result != AiApps.Result.REFUSED) {
+            val words = text.ifEmpty { getString(R.string.sent_pictures) }
+            HistoryStore(this).add(HistoryStore.Entry(target, words, "", System.currentTimeMillis()))
+        }
         when (result) {
             AiApps.Result.SENT -> Unit
             AiApps.Result.SENT_AND_COPIED -> toast(R.string.also_copied)

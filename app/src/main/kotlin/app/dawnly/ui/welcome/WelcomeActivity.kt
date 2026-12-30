@@ -115,11 +115,11 @@ class WelcomeActivity : Activity() {
             style.button(getString(main), drawable = mark) {
                 onMain()
             },
-            style.below(24, height = style.dp(BUTTON_DP)),
+            style.below(24),
         )
         screen.addView(
             style.button(getString(other), primary = false) { onOther() },
-            style.below(4, height = style.dp(BUTTON_DP)),
+            style.below(4),
         )
     }
 
@@ -151,12 +151,11 @@ class WelcomeActivity : Activity() {
                 user.welcomed = true
                 finish()
             }
-        screen.addView(done, style.below(16, height = style.dp(BUTTON_DP)))
+        screen.addView(done, style.below(16))
     }
 
     private companion object {
         const val STATE_STEP = "step"
         const val STATE_OPENED = "opened"
-        const val BUTTON_DP = 56
     }
 }

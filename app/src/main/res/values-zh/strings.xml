@@ -176,4 +176,16 @@
     <string name="lock_screen_warning">这会替换锁屏图片，Dawnly 无法恢复原来的图片。</string>
     <string name="lock_screen_done">锁屏已更换</string>
     <string name="lock_screen_failed">无法更换锁屏</string>
+    <string name="chats">聊天</string>
+    <string name="on_cards">卡片内容</string>
+    <string name="you_sent">我发送的</string>
+    <string name="saved_link">已保存的链接</string>
+    <string name="on_cards_replies">应用的通知</string>
+    <string name="on_cards_links">已保存的链接</string>
+    <string name="on_cards_time">时间</string>
+    <string name="on_cards_whole">完整文字</string>
+    <string name="chats_empty">这里还没有内容。从 Dawnly 发送的内容会显示在这里。</string>
+    <string name="link_saved">链接已保存到聊天</string>
+    <string name="sent_pictures">图片</string>
+    <string name="clear_history">清除历史</string>
 </resources>

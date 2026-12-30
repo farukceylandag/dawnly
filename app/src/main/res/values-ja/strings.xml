@@ -176,4 +176,16 @@
     <string name="lock_screen_warning">ロック画面の画像が置き換わります。Dawnly は元の画像に戻せません。</string>
     <string name="lock_screen_done">ロック画面を変更しました</string>
     <string name="lock_screen_failed">ロック画面を変更できませんでした</string>
+    <string name="chats">チャット</string>
+    <string name="on_cards">カードに表示</string>
+    <string name="you_sent">送ったもの</string>
+    <string name="saved_link">保存したリンク</string>
+    <string name="on_cards_replies">アプリの通知</string>
+    <string name="on_cards_links">保存したリンク</string>
+    <string name="on_cards_time">時刻</string>
+    <string name="on_cards_whole">全文</string>
+    <string name="chats_empty">まだ何もありません。Dawnly から送ったものがここに並びます。</string>
+    <string name="link_saved">リンクをチャットに保存しました</string>
+    <string name="sent_pictures">画像</string>
+    <string name="clear_history">履歴を消去</string>
 </resources>

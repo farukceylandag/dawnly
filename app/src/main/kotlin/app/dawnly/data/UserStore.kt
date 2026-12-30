@@ -165,6 +165,11 @@ class UserStore(
         get() = preferences.getBoolean(SKY, true)
         set(value) = preferences.edit().putBoolean(SKY, value).apply()
 
+    /** What the owner took off the chat cards. */
+    var hiddenOnCards: Set<String>
+        get() = preferences.getStringSet("hiddenOnCards", null).orEmpty().toSet()
+        set(value) = preferences.edit().putStringSet("hiddenOnCards", value).apply()
+
     /** A sky picked by hand; null follows the weather outside. */
     var skyChoice: Sky?
         get() = Sky.entries.find { it.name == preferences.getString(SKY_CHOICE, null) }

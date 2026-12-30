@@ -179,4 +179,16 @@
     <string name="lock_screen_warning">Kilit ekranınızdaki resmin yerine geçer. Dawnly eskisini geri getiremez.</string>
     <string name="lock_screen_done">Kilit ekranı değişti</string>
     <string name="lock_screen_failed">Kilit ekranı değiştirilemedi</string>
+    <string name="chats">Sohbetler</string>
+    <string name="on_cards">Kartlarda</string>
+    <string name="you_sent">Gönderdiklerim</string>
+    <string name="saved_link">Kayıtlı bağlantı</string>
+    <string name="on_cards_replies">Uygulamanın bildirimleri</string>
+    <string name="on_cards_links">Kayıtlı bağlantılar</string>
+    <string name="on_cards_time">Saat</string>
+    <string name="on_cards_whole">Metnin tamamı</string>
+    <string name="chats_empty">Henüz bir şey yok. Dawnly\'den gönderdikleriniz burada görünür.</string>
+    <string name="link_saved">Bağlantı sohbetlere kaydedildi</string>
+    <string name="sent_pictures">Resimler</string>
+    <string name="clear_history">Geçmişi sil</string>
 </resources>

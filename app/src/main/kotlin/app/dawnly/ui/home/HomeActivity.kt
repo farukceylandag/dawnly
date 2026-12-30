@@ -32,6 +32,7 @@ import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Background
 import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
+import app.dawnly.ui.chats.ChatsActivity
 import app.dawnly.ui.label
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
@@ -257,7 +258,7 @@ class HomeActivity : Activity() {
     }
 
     private fun dateLine(day: String) =
-        style.row().apply {
+        style.flow().apply {
             val date = style.clock(day, Style.Text.BODY.size)
             date.minHeight = style.dp(48)
             date.gravity = Gravity.CENTER_VERTICAL
@@ -286,7 +287,7 @@ class HomeActivity : Activity() {
                     requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), WEATHER_REQUEST)
                 }
             }
-            addView(sky, style.filling())
+            addView(sky)
         }
 
     /** Hello, and under it the one thing worth knowing now. */
@@ -359,10 +360,10 @@ class HomeActivity : Activity() {
         onClick: () -> Unit,
     ) = style.column().apply {
         background = style.glass(TILE_RADIUS)
-        setPadding(style.dp(22), style.dp(16), style.dp(18), style.dp(16))
+        setPaddingRelative(style.dp(22), style.dp(16), style.dp(18), style.dp(16))
         addView(style.text(getString(label), Style.Text.CAPTION, Style.Weight.STRONG, style.muted))
         addView(style.figure(value))
-        addView(style.text(note, Style.Text.SMALL, tint = style.muted, maxLines = 1))
+        addView(style.text(note, Style.Text.SMALL, tint = style.muted, maxLines = 2))
         setOnClickListener { onClick() }
     }
 
@@ -401,6 +402,9 @@ class HomeActivity : Activity() {
         style.panelRow().apply {
             val hint = style.text(getString(R.string.home_ask), Style.Text.BODY, tint = style.muted)
             addView(hint, style.filling())
+            val chats = style.iconButton(R.drawable.ic_chats, getString(R.string.chats))
+            chats.setOnClickListener { startActivity(Intent(this@HomeActivity, ChatsActivity::class.java)) }
+            addView(chats, LinearLayout.LayoutParams(style.dp(48), style.dp(48)).apply { marginEnd = style.dp(8) })
             val talk =
                 style.iconButton(
                     R.drawable.ic_mic,

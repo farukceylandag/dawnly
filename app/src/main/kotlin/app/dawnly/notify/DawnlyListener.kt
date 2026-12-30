@@ -48,6 +48,12 @@ class DawnlyListener : NotificationListenerService() {
         if (keep(notification) || news) changed()
     }
 
+    /** Badges can be switched off for an app while its notifications are still up. */
+    override fun onNotificationRankingUpdate(rankingMap: RankingMap) {
+        val news = activeNotifications.orEmpty().fold(false) { changed, one -> note(one) || changed }
+        if (news) changed()
+    }
+
     override fun onNotificationRemoved(notification: StatusBarNotification) {
         val news = dottable.remove(notification.key) != null && recount()
         val card = store.onNotificationRemoved(notification.key)
