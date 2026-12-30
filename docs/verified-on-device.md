@@ -39,4 +39,4 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 ## Not checked yet
 - Icon packs (none installed), clear glass ground, five columns with widgets.
 - TalkBack.
-- The notification listener after many hours, and what it costs the battery.
+- The notification listener after many hours.
