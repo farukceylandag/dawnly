@@ -100,11 +100,14 @@ class Style(
         value: CharSequence,
         drawable: Int,
         selected: Boolean = false,
+        picture: Drawable? = null,
         onClick: (View) -> Unit,
     ): TextView {
         val tint = if (selected) onAccent else ink
         return text(value, Text.SMALL, if (selected) Weight.STRONG else Weight.MEDIUM, tint).apply {
-            setCompoundDrawablesRelative(icon(drawable, tint, 17), null, null, null)
+            // An app's own icon keeps its colours; ours take the text colour.
+            val mark = picture?.apply { setBounds(0, 0, dp(22), dp(22)) } ?: icon(drawable, tint, 17)
+            setCompoundDrawablesRelative(mark, null, null, null)
             compoundDrawablePadding = if (value.isEmpty()) 0 else dp(7)
             gravity = Gravity.CENTER_VERTICAL
             minHeight = dp(48)

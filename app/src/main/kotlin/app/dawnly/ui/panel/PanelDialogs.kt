@@ -36,7 +36,7 @@ class PanelDialogs(
                 choices.removeAllViews()
                 targets.forEach { target ->
                     choices.addView(
-                        style.chip(apps.name(target), R.drawable.ic_star, selected = target == app) {
+                        style.chip(apps.name(target), R.drawable.ic_star, target == app, apps.icon(target)) {
                             app = if (target == app) "" else target
                             showChoices()
                         },
