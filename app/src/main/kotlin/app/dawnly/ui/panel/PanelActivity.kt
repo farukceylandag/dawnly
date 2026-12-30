@@ -211,7 +211,7 @@ class PanelActivity :
     private fun footer() =
         style.row().apply {
             send = style.button("") { deliver() }
-            addView(send, style.filling(height = style.dp(56)))
+            addView(send, style.filling())
 
             val add = style.iconButton(R.drawable.ic_add, getString(R.string.basket_add))
             add.setOnClickListener { addToBasket() }
@@ -486,6 +486,7 @@ class PanelActivity :
                         showApps()
                     }
                 cell.alpha = if (packageName == target) 1f else UNPICKED_ALPHA
+                cell.isSelected = packageName == target
                 row.addView(cell, LinearLayout.LayoutParams(style.dp(76), Style.WRAP))
             }
         }

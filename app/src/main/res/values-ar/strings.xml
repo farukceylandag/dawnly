@@ -172,4 +172,12 @@
     <string name="arrange_again">إعادة ترتيب الصفحات</string>
     <string name="arrange_warning">ستُستبدل المجلدات والأدوات على الصفحات.</string>
     <string name="part_apps">اختصارات التطبيقات</string>
+    <string name="group_with">تجميع مع</string>
+    <string name="stop">إيقاف</string>
+    <string name="part_copied">النص المنسوخ</string>
+    <string name="colour_lime">ليموني</string>
+    <string name="colour_amber">كهرماني</string>
+    <string name="colour_sky">أزرق سماوي</string>
+    <string name="colour_rose">وردي</string>
+    <string name="colour_violet">بنفسجي</string>
 </resources>

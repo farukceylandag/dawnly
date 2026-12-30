@@ -166,4 +166,12 @@
     <string name="arrange_again">Разложить страницы заново</string>
     <string name="arrange_warning">Папки и виджеты на страницах будут заменены.</string>
     <string name="part_apps">Ярлыки приложений</string>
+    <string name="group_with">Объединить с</string>
+    <string name="stop">Стоп</string>
+    <string name="part_copied">Скопированный текст</string>
+    <string name="colour_lime">Лаймовый</string>
+    <string name="colour_amber">Янтарный</string>
+    <string name="colour_sky">Голубой</string>
+    <string name="colour_rose">Розовый</string>
+    <string name="colour_violet">Фиолетовый</string>
 </resources>

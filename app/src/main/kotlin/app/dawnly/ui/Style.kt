@@ -19,6 +19,8 @@ import android.text.style.ImageSpan
 import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -138,6 +140,7 @@ class Style(
         textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         this.maxLines = maxLines
         if (maxLines != Int.MAX_VALUE) ellipsize = TextUtils.TruncateAt.END
+        isAccessibilityHeading = size == Text.DISPLAY || size == Text.TITLE
     }
 
     fun label(
@@ -145,6 +148,7 @@ class Style(
         drawable: Int = 0,
         fill: Int = R.color.accent,
     ) = text(value, Text.SMALL, Weight.STRONG, muted).apply {
+        isAccessibilityHeading = true
         if (drawable == 0) return@apply
         setTextColor(ink)
         setCompoundDrawablesRelative(tile(drawable, fill, LABEL_TILE_DP), null, null, null)
@@ -195,6 +199,7 @@ class Style(
             background = if (selected) rounded(accent, PILL) else glass(PILL)
             setOnClickListener(onClick)
             isSelected = selected
+            asButton()
         }
     }
 
@@ -331,8 +336,9 @@ class Style(
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_GRAVITY
         if (primary) background = rounded(solid, BUTTON_RADIUS)
-        minHeight = dp(48)
+        minHeight = dp(56)
         setOnClickListener(onClick)
+        asButton()
     }
 
     private fun withIcon(
@@ -412,8 +418,8 @@ class Style(
         minHeight = dp(56)
         switchPadding = dp(12)
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        thumbTintList = ColorStateList(states, intArrayOf(solid, ink))
-        trackTintList = ColorStateList(states, intArrayOf(accent, muted))
+        thumbTintList = ColorStateList(states, intArrayOf(accent, onSolid))
+        trackTintList = ColorStateList(states, intArrayOf(solid, muted))
         setPaddingRelative(dp(20), dp(8), dp(16), dp(8))
         background = glass(24)
         setOnCheckedChangeListener { _, value -> onChange(value) }
@@ -433,6 +439,21 @@ class Style(
         setPaddingRelative(dp(20), dp(8), dp(16), dp(8))
         background = glass(24)
         setOnClickListener(onClick)
+        asButton()
+    }
+
+    /** A screen reader should call what can be pressed a button. */
+    private fun View.asButton() {
+        accessibilityDelegate =
+            object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(
+                    host: View,
+                    info: AccessibilityNodeInfo,
+                ) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = Button::class.java.name
+                }
+            }
     }
 
     private fun titled(

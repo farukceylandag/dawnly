@@ -123,6 +123,7 @@ class HomePages(
         pager.cut(1)
         repeat((items.maxOfOrNull { it.page } ?: -1) + 1) { page ->
             val grid = grid()
+            grid.contentDescription = activity.getString(R.string.home_menu)
             grid.setOnLongClickListener {
                 showMenu()
                 true
@@ -209,6 +210,7 @@ class HomePages(
         val inside = widgets.view(id) ?: return null
         return WidgetFrame(activity) { lift(it, item) }.apply {
             tag = item
+            contentDescription = nameOf(item)
             addView(inside)
             addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
                 widgets.resize(id, right - left, bottom - top)
@@ -412,29 +414,51 @@ class HomePages(
                 val name = style.field(activity.getString(R.string.folder), maxLines = 1)
                 name.setText(item.name)
                 body.addView(name, style.below(12))
-                row(R.string.save) {
-                    change { items ->
-                        items.map {
-                            if (it ==
-                                item
-                            ) {
-                                it.copy(name = name.text.toString().trim())
-                            } else {
-                                it
+                val save = activity.getString(R.string.save)
+                body.addView(
+                    style.button(save, drawable = R.drawable.ic_check) {
+                        close()
+                        change { items ->
+                            items.map {
+                                if (it ==
+                                    item
+                                ) {
+                                    it.copy(name = name.text.toString().trim())
+                                } else {
+                                    it
+                                }
                             }
                         }
-                    }
-                }
+                    },
+                    style.below(8),
+                )
                 row(R.string.ungroup) { change { it.spread(item) } }
             } else if (item.widget == null) {
                 row(R.string.app_info) { apps.details(item.apps.first()) }
             }
+            if (item.widget == null) row(R.string.group_with) { pickPartner(item) }
             if (item.page > 0) row(R.string.page_before) { change { it.minus(item).place(item, item.page - 1) } }
             row(R.string.page_after) { change { it.minus(item).place(item, item.page + 1) } }
             row(R.string.remove_from_home) {
                 item.widget?.let(widgets::delete)
                 change { it - item }
             }
+        }
+
+    /** Grouping for those who do not drag. */
+    private fun pickPartner(item: Item) =
+        activity.showSheet(style, activity.getString(R.string.group_with)) { body, close ->
+            user.home
+                .orEmpty()
+                .filter { it.page == item.page && it.widget == null && it != item }
+                .forEach { other ->
+                    val row =
+                        style.link(nameOf(other)) {
+                            close()
+                            change { it.drop(item, other.page, other.x, other.y) }
+                        }
+                    body.addView(row, style.below(8))
+                }
         }
 
     private companion object {

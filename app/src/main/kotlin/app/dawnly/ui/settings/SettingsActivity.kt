@@ -128,9 +128,9 @@ class SettingsActivity : Activity() {
                     close()
                     becomeHome()
                 }
-            body.addView(yes, style.below(16, height = style.dp(BUTTON_DP)))
+            body.addView(yes, style.below(16))
             val no = style.button(getString(R.string.keep_home), primary = false) { close() }
-            body.addView(no, style.below(4, height = style.dp(BUTTON_DP)))
+            body.addView(no, style.below(4))
         }
     }
 
@@ -188,6 +188,5 @@ class SettingsActivity : Activity() {
 
     private companion object {
         const val HOME_REQUEST = 1
-        const val BUTTON_DP = 56
     }
 }

@@ -31,7 +31,7 @@ class LookActivity : Activity() {
         section(R.string.accent)
         val swatches = style.row()
         Style.ACCENTS.indices.forEach { at ->
-            val label = "${getString(R.string.accent)} ${at + 1}"
+            val label = getString(COLOURS[at])
             val swatch =
                 style.swatch(Style.ACCENTS[at], at == user.accent, label) {
                     user.accent = at
@@ -70,7 +70,7 @@ class LookActivity : Activity() {
                 HomePart.CLOCK -> R.string.part_clock
                 HomePart.GREETING -> R.string.part_greeting
                 HomePart.CARDS -> R.string.part_cards
-                HomePart.COPIED -> R.string.copied_title
+                HomePart.COPIED -> R.string.part_copied
                 HomePart.APPS -> R.string.part_apps
             }
 
@@ -102,15 +102,22 @@ class LookActivity : Activity() {
                     user.home = null
                     close()
                 }
-            body.addView(yes, style.below(16, height = style.dp(BUTTON_DP)))
+            body.addView(yes, style.below(16))
             body.addView(
                 style.button(getString(R.string.cancel), primary = false) { close() },
-                style.below(4, height = style.dp(BUTTON_DP)),
+                style.below(4),
             )
         }
 
     private companion object {
         const val SWATCH_DP = 48
-        const val BUTTON_DP = 56
+        val COLOURS =
+            intArrayOf(
+                R.string.colour_lime,
+                R.string.colour_amber,
+                R.string.colour_sky,
+                R.string.colour_rose,
+                R.string.colour_violet,
+            )
     }
 }

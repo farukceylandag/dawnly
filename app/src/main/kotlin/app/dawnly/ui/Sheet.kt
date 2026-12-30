@@ -31,6 +31,8 @@ fun Style.sheetHolder(
         }
     return FrameLayout(body.context).apply {
         setOnClickListener { onOutside() }
+        // Back closes it too; a reader need not stop on an unnamed area.
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         addView(scroll, FrameLayout.LayoutParams(Style.MATCH, Style.WRAP, Gravity.BOTTOM))
         setOnApplyWindowInsetsListener { view, insets ->
             val bars: Insets = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
@@ -52,6 +54,7 @@ fun Activity.showSheet(
     heading.setPaddingRelative(style.dp(6), style.dp(6), style.dp(6), 0)
     body.addView(heading)
     content(body, dialog::dismiss)
+    dialog.setTitle(title)
     dialog.setContentView(style.sheetHolder(body, dialog::dismiss))
     dialog.window?.setLayout(Style.MATCH, Style.MATCH)
     dialog.show()

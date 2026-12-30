@@ -14,7 +14,7 @@
     <string name="ask_hint">पूछें या माइक दबाए रखें</string>
     <string name="note_hint">चाहें तो नोट जोड़ें</string>
     <string name="basket_add">टोकरी में डालें</string>
-    <string name="hold_to_talk">बोलने के लिए दबाएँ</string>
+    <string name="hold_to_talk">बोलने के लिए दबाकर रखें</string>
     <string name="command_delete_question">कमांड “%s” हटाएँ?</string>
     <string name="delete">हटाएँ</string>
     <string name="cancel">रद्द करें</string>
@@ -117,7 +117,7 @@
     <string name="nothing_else_today">आज और कुछ नहीं</string>
     <string name="copied_title">आपने अभी कुछ कॉपी किया</string>
     <string name="all_quiet">कुछ बाकी नहीं</string>
-    <string name="event_at">%2$s बजे %1$s</string>
+    <string name="event_at">%2$s, %1$s</string>
     <string name="alarm_at">अलार्म %s बजे</string>
     <string name="selected_text">चुना गया टेक्स्ट</string>
     <string name="who_to_ask">किससे पूछें</string>
@@ -160,4 +160,12 @@
     <string name="arrange_again">पेज फिर से सजाएँ</string>
     <string name="arrange_warning">पेजों के आपके फ़ोल्डर और विजेट बदल दिए जाएँगे।</string>
     <string name="part_apps">ऐप शॉर्टकट</string>
+    <string name="group_with">इसके साथ समूह बनाएँ</string>
+    <string name="stop">रोकें</string>
+    <string name="part_copied">कॉपी किया गया टेक्स्ट</string>
+    <string name="colour_lime">नींबू हरा</string>
+    <string name="colour_amber">अंबर</string>
+    <string name="colour_sky">आसमानी</string>
+    <string name="colour_rose">गुलाबी</string>
+    <string name="colour_violet">बैंगनी</string>
 </resources>

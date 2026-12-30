@@ -55,7 +55,7 @@ class ListeningView(
         addView(style.caption(context.getString(R.string.who_to_ask)), style.below(0))
         addView(who, style.below(8))
         val mic =
-            style.iconButton(R.drawable.ic_mic, context.getString(R.string.hold_to_talk), style.accent, style.onAccent)
+            style.iconButton(R.drawable.ic_mic, context.getString(R.string.stop), style.accent, style.onAccent)
         mic.background = style.rounded(style.accent, MIC_DP / 2)
         mic.setOnClickListener { onStop() }
         addView(mic, LayoutParams(style.dp(MIC_DP), style.dp(MIC_DP)).apply { topMargin = style.dp(12) })

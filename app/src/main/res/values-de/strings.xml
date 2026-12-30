@@ -51,8 +51,8 @@
     <string name="group_other">Sonstiges</string>
     <string name="ask_ai">Fragen</string>
     <string name="clear_all">Leeren</string>
-    <string name="no_cards">Noch keine Mitteilungen</string>
-    <string name="access_off">Zugriff auf Mitteilungen erlauben</string>
+    <string name="no_cards">Noch keine Benachrichtigungen</string>
+    <string name="access_off">Zugriff auf Benachrichtigungen erlauben</string>
     <string name="autostart_off">Autostart erlauben, damit Karten ankommen</string>
     <string name="attached_image">Angehängtes Bild</string>
     <string name="added_to_basket">Zum Korb hinzugefügt</string>
@@ -141,8 +141,8 @@
     <string name="add_to_home">Zum Startbildschirm</string>
     <string name="added_to_home">Hinzugefügt</string>
     <string name="remove_from_home">Vom Startbildschirm entfernen</string>
-    <string name="page_before">Eine Seite zurück</string>
-    <string name="page_after">Eine Seite weiter</string>
+    <string name="page_before">Eine Seite nach vorn verschieben</string>
+    <string name="page_after">Eine Seite nach hinten verschieben</string>
     <string name="shelf_food">Essen</string>
     <string name="add_widget">Widget hinzufügen</string>
     <string name="home_menu">Startbildschirm</string>
@@ -160,4 +160,12 @@
     <string name="arrange_again">Seiten neu anordnen</string>
     <string name="arrange_warning">Deine Ordner und Widgets auf den Seiten werden ersetzt.</string>
     <string name="part_apps">App-Verknüpfungen</string>
+    <string name="group_with">Gruppieren mit</string>
+    <string name="stop">Stopp</string>
+    <string name="part_copied">Kopierter Text</string>
+    <string name="colour_lime">Limette</string>
+    <string name="colour_amber">Bernstein</string>
+    <string name="colour_sky">Himmelblau</string>
+    <string name="colour_rose">Rosa</string>
+    <string name="colour_violet">Violett</string>
 </resources>

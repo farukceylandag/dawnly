@@ -8,7 +8,7 @@
     <string name="action_error">Bu hata ne?</string>
     <string name="action_bill">Faturayı açıkla</string>
     <string name="second_opinion">Cevabı kontrol ettir</string>
-    <string name="tile_talk">Bas konuş</string>
+    <string name="tile_talk">Dawnly: konuş</string>
     <string name="tile_ask">Dawnly: sor</string>
     <string name="image_unreadable">Görsel okunamadı</string>
     <string name="ask_hint">Sor ya da mikrofona basılı tut</string>
@@ -160,4 +160,12 @@
     <string name="arrange_again">Sayfaları yeniden diz</string>
     <string name="arrange_warning">Sayfalardaki klasörlerin ve widget’ların yerine yenisi konacak.</string>
     <string name="part_apps">Uygulama kısayolları</string>
+    <string name="group_with">Şununla grupla</string>
+    <string name="stop">Durdur</string>
+    <string name="part_copied">Kopyalanan metin</string>
+    <string name="colour_lime">Limon yeşili</string>
+    <string name="colour_amber">Kehribar</string>
+    <string name="colour_sky">Gök mavisi</string>
+    <string name="colour_rose">Gül</string>
+    <string name="colour_violet">Menekşe</string>
 </resources>

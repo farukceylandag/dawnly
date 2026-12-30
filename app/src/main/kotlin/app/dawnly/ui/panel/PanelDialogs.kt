@@ -53,7 +53,7 @@ class PanelDialogs(
                         close()
                     }
                 }
-            body.addView(save, style.below(16, height = style.dp(BUTTON_DP)))
+            body.addView(save, style.below(16))
         }
     }
 
@@ -76,7 +76,7 @@ class PanelDialogs(
                     close()
                     onAdd()
                 }
-            body.addView(add, style.below(16, height = style.dp(BUTTON_DP)))
+            body.addView(add, style.below(16))
         }
     }
 
@@ -91,9 +91,9 @@ class PanelDialogs(
                     onDelete()
                     close()
                 }
-            body.addView(delete, style.below(16, height = style.dp(BUTTON_DP)))
+            body.addView(delete, style.below(16))
             val cancel = style.button(activity.getString(R.string.cancel), primary = false) { close() }
-            body.addView(cancel, style.below(4, height = style.dp(BUTTON_DP)))
+            body.addView(cancel, style.below(4))
         }
     }
 
@@ -127,7 +127,7 @@ class PanelDialogs(
                     onPick(selected)
                     close()
                 }
-            body.addView(save, style.below(16, height = style.dp(BUTTON_DP)))
+            body.addView(save, style.below(16))
         }
     }
 
@@ -161,13 +161,13 @@ class PanelDialogs(
                     close()
                     onSend(kept)
                 }
-            body.addView(send, style.below(16, height = style.dp(BUTTON_DP)))
+            body.addView(send, style.below(16))
             val empty =
                 style.button(activity.getString(R.string.empty), primary = false, drawable = R.drawable.ic_close) {
                     onChange(emptyList())
                     close()
                 }
-            body.addView(empty, style.below(4, height = style.dp(BUTTON_DP)))
+            body.addView(empty, style.below(4))
         }
     }
 
@@ -184,9 +184,5 @@ class PanelDialogs(
         remove.setOnClickListener { onRemove() }
         row.addView(remove, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
         return row
-    }
-
-    private companion object {
-        const val BUTTON_DP = 56
     }
 }

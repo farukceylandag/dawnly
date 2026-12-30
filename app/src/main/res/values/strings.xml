@@ -161,4 +161,12 @@
     <string name="arrange_again">Arrange pages again</string>
     <string name="arrange_warning">Your folders and widgets on the pages will be replaced.</string>
     <string name="part_apps">App shortcuts</string>
+    <string name="group_with">Group with</string>
+    <string name="stop">Stop</string>
+    <string name="part_copied">Copied text</string>
+    <string name="colour_lime">Lime</string>
+    <string name="colour_amber">Amber</string>
+    <string name="colour_sky">Sky blue</string>
+    <string name="colour_rose">Rose</string>
+    <string name="colour_violet">Violet</string>
 </resources>

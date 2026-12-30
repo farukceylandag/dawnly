@@ -109,7 +109,7 @@
     <string name="move_to_tab">Déplacer vers un onglet</string>
     <string name="home_ask">Demandez ou touchez le micro</string>
     <string name="good_morning">Bonjour.</string>
-    <string name="good_afternoon">Bon après-midi.</string>
+    <string name="good_afternoon">Bonjour.</string>
     <string name="good_evening">Bonsoir.</string>
     <string name="good_night">Bonne nuit.</string>
     <string name="next_event">Ensuite</string>
@@ -163,4 +163,12 @@
     <string name="arrange_again">Réorganiser les pages</string>
     <string name="arrange_warning">Vos dossiers et widgets des pages seront remplacés.</string>
     <string name="part_apps">Raccourcis d’applis</string>
+    <string name="group_with">Grouper avec</string>
+    <string name="stop">Arrêter</string>
+    <string name="part_copied">Texte copié</string>
+    <string name="colour_lime">Citron vert</string>
+    <string name="colour_amber">Ambre</string>
+    <string name="colour_sky">Bleu ciel</string>
+    <string name="colour_rose">Rose</string>
+    <string name="colour_violet">Violet</string>
 </resources>

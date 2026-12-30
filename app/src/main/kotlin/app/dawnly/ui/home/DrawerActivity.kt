@@ -434,6 +434,15 @@ class DrawerActivity : Activity() {
                     }
                 body.addView(out, style.below(8))
             }
+            val tab = shelf
+            if (tab != null && query.isEmpty()) {
+                val group =
+                    style.link(getString(R.string.group_with)) {
+                        close()
+                        pickPartner(id, tab)
+                    }
+                body.addView(group, style.below(8))
+            }
             val hidden = id in user.hiddenFromDrawer
             val toggle =
                 style.link(getString(if (hidden) R.string.show_app else R.string.hide_app)) {
@@ -443,6 +452,24 @@ class DrawerActivity : Activity() {
                 }
             body.addView(toggle, style.below(8))
         }
+    }
+
+    /** A folder for those who do not drag. */
+    private fun pickPartner(
+        dragged: String,
+        tab: Shelf,
+    ) = showSheet(style, getString(R.string.group_with)) { body, close ->
+        shown()
+            .filter { shelfFor(it.first) == tab && id(it.first) != dragged }
+            .forEach { (other, name) ->
+                val row =
+                    style.link(name, picture = launchables.freshIcon(id(other))) {
+                        user.folders = user.folders.join(dragged, id(other), tab)
+                        close()
+                        show()
+                    }
+                body.addView(row, style.below(8))
+            }
     }
 
     private fun pickShelf(

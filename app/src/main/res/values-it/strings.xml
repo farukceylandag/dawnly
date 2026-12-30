@@ -163,4 +163,12 @@
     <string name="arrange_again">Riordina le pagine</string>
     <string name="arrange_warning">Cartelle e widget sulle pagine verranno sostituiti.</string>
     <string name="part_apps">Scorciatoie alle app</string>
+    <string name="group_with">Raggruppa con</string>
+    <string name="stop">Ferma</string>
+    <string name="part_copied">Testo copiato</string>
+    <string name="colour_lime">Lime</string>
+    <string name="colour_amber">Ambra</string>
+    <string name="colour_sky">Azzurro</string>
+    <string name="colour_rose">Rosa</string>
+    <string name="colour_violet">Viola</string>
 </resources>

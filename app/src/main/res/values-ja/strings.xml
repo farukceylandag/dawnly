@@ -114,7 +114,7 @@
     <string name="allow_calendar">カレンダーを表示</string>
     <string name="nothing_else_today">今日の予定はもうありません</string>
     <string name="copied_title">コピーしたばかりです</string>
-    <string name="all_quiet">待っているものはありません</string>
+    <string name="all_quiet">新しいお知らせはありません</string>
     <string name="event_at">%2$sから%1$s</string>
     <string name="alarm_at">%sにアラーム</string>
     <string name="selected_text">選択したテキスト</string>
@@ -157,4 +157,12 @@
     <string name="arrange_again">ページを並べ直す</string>
     <string name="arrange_warning">ページのフォルダとウィジェットは置き換えられます。</string>
     <string name="part_apps">アプリのショートカット</string>
+    <string name="group_with">まとめる相手を選ぶ</string>
+    <string name="stop">停止</string>
+    <string name="part_copied">コピーしたテキスト</string>
+    <string name="colour_lime">ライム</string>
+    <string name="colour_amber">アンバー</string>
+    <string name="colour_sky">空色</string>
+    <string name="colour_rose">ローズ</string>
+    <string name="colour_violet">バイオレット</string>
 </resources>

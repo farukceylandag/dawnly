@@ -26,6 +26,14 @@ class WidgetFrame(
             },
         )
 
+    init {
+        // What a screen reader or a switch uses to hold it.
+        setOnLongClickListener {
+            onHeld(this)
+            true
+        }
+    }
+
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) held = false
         presses.onTouchEvent(event)

@@ -163,4 +163,12 @@
     <string name="arrange_again">Reorganizar as páginas</string>
     <string name="arrange_warning">Suas pastas e widgets das páginas serão substituídos.</string>
     <string name="part_apps">Atalhos de apps</string>
+    <string name="group_with">Agrupar com</string>
+    <string name="stop">Parar</string>
+    <string name="part_copied">Texto copiado</string>
+    <string name="colour_lime">Lima</string>
+    <string name="colour_amber">Âmbar</string>
+    <string name="colour_sky">Azul-céu</string>
+    <string name="colour_rose">Rosa</string>
+    <string name="colour_violet">Violeta</string>
 </resources>
