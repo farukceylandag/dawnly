@@ -143,4 +143,20 @@
     <string name="shelf_food">美食</string>
     <string name="add_widget">添加小组件</string>
     <string name="home_menu">主屏幕</string>
+    <string name="look">外观</string>
+    <string name="theme">主题</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="automatic">自动</string>
+    <string name="accent">颜色</string>
+    <string name="weather">天气</string>
+    <string name="weather_sky">在背景显示天气</string>
+    <string name="first_page">首页</string>
+    <string name="part_clock">时钟</string>
+    <string name="part_greeting">问候语</string>
+    <string name="part_cards">日程与电量</string>
+    <string name="pages">页面</string>
+    <string name="app_names">图标下的名称</string>
+    <string name="arrange_again">重新排列页面</string>
+    <string name="arrange_warning">页面上的文件夹和小组件将被替换。</string>
 </resources>

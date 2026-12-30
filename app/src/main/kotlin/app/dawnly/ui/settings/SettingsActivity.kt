@@ -62,6 +62,11 @@ class SettingsActivity : Activity() {
                 startActivity(Intent(this, TodayAppsActivity::class.java))
             }
         row(todayApps)
+        row(
+            style.link(getString(R.string.look), picture = style.tile(R.drawable.ic_home, R.color.group_developer)) {
+                startActivity(Intent(this, LookActivity::class.java))
+            },
+        )
         row(homeRow())
         val widgets = getSystemService(AppWidgetManager::class.java)
         if (widgets.isRequestPinAppWidgetSupported) {

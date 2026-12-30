@@ -112,6 +112,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.settings.LookActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.settings.TodayAppsActivity"
             android:exported="false" />
 

@@ -164,10 +164,11 @@ class HomePages(
                 style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
             }
         val cell =
-            style.appCell(nameOf(item), picture) {
+            style.appCell(if (user.appNames) nameOf(item) else "", picture) {
                 if (single) apps.open(present.first()) else showFolder(item)
             }
         cell.tag = item
+        cell.contentDescription = nameOf(item)
         cell.setOnLongClickListener {
             lift(it, item)
             true

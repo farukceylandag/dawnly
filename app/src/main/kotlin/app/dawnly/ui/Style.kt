@@ -2,8 +2,10 @@ package app.dawnly.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -26,6 +28,7 @@ import android.widget.Switch
 import android.widget.TextClock
 import android.widget.TextView
 import app.dawnly.R
+import app.dawnly.data.UserStore
 import kotlin.math.roundToInt
 
 /** The one place for colours, type, shapes and controls. Screens do not style views themselves. */
@@ -35,7 +38,7 @@ class Style(
     val ink = color(R.color.ink)
     val muted = color(R.color.muted)
     val surface = color(R.color.surface)
-    val accent = color(R.color.accent)
+    val accent = ACCENTS.getOrElse(UserStore(context).accent) { ACCENTS[0] }
     val onAccent = color(R.color.on_accent)
     private val solid = color(R.color.solid)
     private val onSolid = color(R.color.on_solid)
@@ -248,6 +251,33 @@ class Style(
         return BitmapDrawable(context.resources, picture)
     }
 
+    /** The accent on a solid button: at night that button is light, so the accent is deepened. */
+    private fun onSolidAccent(): Int {
+        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (night != Configuration.UI_MODE_NIGHT_YES) return accent
+        return Color.rgb(
+            (Color.red(accent) * DEEPEN).toInt(),
+            (Color.green(accent) * DEEPEN).toInt(),
+            (Color.blue(accent) * DEEPEN).toInt(),
+        )
+    }
+
+    /** A round sample of a colour to pick; the picked one wears a ring. */
+    fun swatch(
+        color: Int,
+        picked: Boolean,
+        description: CharSequence,
+        onClick: () -> Unit,
+    ) = ImageView(context).apply {
+        val dot = rounded(color, PILL)
+        if (picked) dot.setStroke(dp(3), ink)
+        setImageDrawable(dot.apply { setSize(dp(SWATCH_DP), dp(SWATCH_DP)) })
+        scaleType = ImageView.ScaleType.CENTER
+        contentDescription = description
+        isSelected = picked
+        setOnClickListener { onClick() }
+    }
+
     /** A small heading over a part of a sheet. */
     fun caption(value: CharSequence) =
         text(value, Text.CAPTION, Weight.STRONG, muted).apply { setPaddingRelative(dp(6), 0, 0, 0) }
@@ -262,7 +292,7 @@ class Style(
     /** Words followed by the arrow that says they go somewhere. */
     fun onward(value: CharSequence) =
         SpannableStringBuilder(value).append("  ").apply {
-            val arrow = icon(R.drawable.ic_next, color(R.color.arrow), 18)
+            val arrow = icon(R.drawable.ic_next, onSolidAccent(), 18)
             setSpan(ImageSpan(arrow, ImageSpan.ALIGN_CENTER), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
 
@@ -461,6 +491,18 @@ class Style(
         private const val SQUARE_RADIUS = 20
         private const val TILE_DP = 36
         private const val APP_DP = 64
+        private const val SWATCH_DP = 36
+        private const val DEEPEN = 0.42f
+
+        /** Lime, amber, sky, rose, violet: all light enough for dark words on them. */
+        val ACCENTS =
+            intArrayOf(
+                0xFFDCFF4F.toInt(),
+                0xFFFFC163.toInt(),
+                0xFF8BE3FF.toInt(),
+                0xFFFF9FCF.toInt(),
+                0xFFC3B2FF.toInt(),
+            )
         private const val FOLDER_RADIUS = 18
         private const val FOLDER_GAP_DP = 8
         private const val LABEL_TILE_DP = 24

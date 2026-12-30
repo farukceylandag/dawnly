@@ -143,4 +143,20 @@
     <string name="shelf_food">グルメ</string>
     <string name="add_widget">ウィジェットを追加</string>
     <string name="home_menu">ホーム画面</string>
+    <string name="look">外観</string>
+    <string name="theme">テーマ</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="automatic">自動</string>
+    <string name="accent">色</string>
+    <string name="weather">天気</string>
+    <string name="weather_sky">背景に天気を表示</string>
+    <string name="first_page">最初のページ</string>
+    <string name="part_clock">時計</string>
+    <string name="part_greeting">あいさつ</string>
+    <string name="part_cards">次の予定とバッテリー</string>
+    <string name="pages">ページ</string>
+    <string name="app_names">アイコンの下の名前</string>
+    <string name="arrange_again">ページを並べ直す</string>
+    <string name="arrange_warning">ページのフォルダとウィジェットは置き換えられます。</string>
 </resources>

@@ -147,4 +147,20 @@
     <string name="shelf_food">Food</string>
     <string name="add_widget">Add a widget</string>
     <string name="home_menu">Home screen</string>
+    <string name="look">Look</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="automatic">Automatic</string>
+    <string name="accent">Colour</string>
+    <string name="weather">Weather</string>
+    <string name="weather_sky">Show the weather behind</string>
+    <string name="first_page">First page</string>
+    <string name="part_clock">Clock</string>
+    <string name="part_greeting">Greeting</string>
+    <string name="part_cards">Next and battery</string>
+    <string name="pages">Pages</string>
+    <string name="app_names">Names under icons</string>
+    <string name="arrange_again">Arrange pages again</string>
+    <string name="arrange_warning">Your folders and widgets on the pages will be replaced.</string>
 </resources>

@@ -146,4 +146,20 @@
     <string name="shelf_food">Yemek</string>
     <string name="add_widget">Widget ekle</string>
     <string name="home_menu">Ana ekran</string>
+    <string name="look">Görünüm</string>
+    <string name="theme">Tema</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="automatic">Otomatik</string>
+    <string name="accent">Renk</string>
+    <string name="weather">Hava durumu</string>
+    <string name="weather_sky">Havayı arkada göster</string>
+    <string name="first_page">İlk sayfa</string>
+    <string name="part_clock">Saat</string>
+    <string name="part_greeting">Selamlama</string>
+    <string name="part_cards">Sıradaki ve pil</string>
+    <string name="pages">Sayfalar</string>
+    <string name="app_names">Simge altında adlar</string>
+    <string name="arrange_again">Sayfaları yeniden diz</string>
+    <string name="arrange_warning">Sayfalardaki klasörlerin ve widget’ların yerine yenisi konacak.</string>
 </resources>

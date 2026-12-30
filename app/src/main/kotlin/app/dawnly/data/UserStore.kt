@@ -21,6 +21,9 @@ data class BasketItem(
     val image: String = "",
 )
 
+/** What the first home page can show or leave out. */
+enum class HomePart { CLOCK, GREETING, CARDS, COPIED, APPS }
+
 /** The user's own choices. */
 class UserStore(
     context: Context,
@@ -121,17 +124,53 @@ class UserStore(
                 }
             }
         set(value) =
-            write(HOME, value.orEmpty()) {
-                JSONObject()
-                    .put("page", it.page)
-                    .put("x", it.x)
-                    .put("y", it.y)
-                    .put("apps", JSONArray(it.apps))
-                    .put("name", it.name)
-                    .put("widget", it.widget)
-                    .put("width", it.width)
-                    .put("height", it.height)
+            if (value == null) {
+                preferences.edit().remove(HOME).apply()
+            } else {
+                write(HOME, value) {
+                    JSONObject()
+                        .put("page", it.page)
+                        .put("x", it.x)
+                        .put("y", it.y)
+                        .put("apps", JSONArray(it.apps))
+                        .put("name", it.name)
+                        .put("widget", it.widget)
+                        .put("width", it.width)
+                        .put("height", it.height)
+                }
             }
+
+    /** Which of the accent colours, counting from 0. */
+    var accent: Int
+        get() = preferences.getInt(ACCENT, 0)
+        set(value) = preferences.edit().putInt(ACCENT, value).apply()
+
+    /** A `UiModeManager.MODE_NIGHT_*` value; the system keeps and applies it. */
+    var theme: Int
+        get() = preferences.getInt(THEME, 0)
+        set(value) = preferences.edit().putInt(THEME, value).apply()
+
+    /** "C" or "F"; empty follows the country the phone is in. */
+    var degrees: String
+        get() = preferences.getString(DEGREES, "").orEmpty()
+        set(value) = preferences.edit().putString(DEGREES, value).apply()
+
+    var skyShown: Boolean
+        get() = preferences.getBoolean(SKY, true)
+        set(value) = preferences.edit().putBoolean(SKY, value).apply()
+
+    var appNames: Boolean
+        get() = preferences.getBoolean(APP_NAMES, true)
+        set(value) = preferences.edit().putBoolean(APP_NAMES, value).apply()
+
+    var hiddenParts: Set<HomePart>
+        get() =
+            preferences
+                .getStringSet(HIDDEN_PARTS, null)
+                .orEmpty()
+                .mapNotNull { name -> HomePart.entries.find { it.name == name } }
+                .toSet()
+        set(value) = preferences.edit().putStringSet(HIDDEN_PARTS, value.map { it.name }.toSet()).apply()
 
     /** True once the first-run screens are done. */
     var welcomed: Boolean
@@ -174,6 +213,12 @@ class UserStore(
         const val SHELF_OF = "shelfOf"
         const val FOLDERS = "folders"
         const val HOME = "home"
+        const val ACCENT = "accent"
+        const val THEME = "theme"
+        const val DEGREES = "degrees"
+        const val SKY = "sky"
+        const val APP_NAMES = "appNames"
+        const val HIDDEN_PARTS = "hiddenParts"
         const val LAST_SHELF = "lastShelf"
         const val HIDDEN_GROUPS = "hiddenGroups"
         const val HIDDEN_APPS = "hiddenApps"

@@ -18,6 +18,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.window.OnBackInvokedDispatcher
@@ -25,8 +26,10 @@ import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.core.Sky
 import app.dawnly.data.CardStore
+import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
+import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
@@ -51,6 +54,7 @@ class HomeActivity : Activity() {
     private lateinit var first: ScrollView
     private lateinit var pager: Pager
     private lateinit var dots: Dots
+    private lateinit var sky: SkyView
     private lateinit var dock: LinearLayout
     private lateinit var pages: HomePages
     private lateinit var widgets: Widgets
@@ -145,7 +149,6 @@ class HomeActivity : Activity() {
         dock = style.row()
         dock.setPadding(style.dp(16), 0, style.dp(16), 0)
         val root = style.column()
-        root.background = style.backdrop()
         root.addView(pager, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
         root.addView(dots, LinearLayout.LayoutParams(Style.MATCH, style.dp(DOTS_DP)))
         root.addView(dock)
@@ -154,7 +157,12 @@ class HomeActivity : Activity() {
             root.setPadding(0, bars.top, 0, bars.bottom + style.dp(8))
             insets
         }
-        setContentView(root)
+        sky = SkyView(this)
+        val all = FrameLayout(this)
+        all.background = style.backdrop()
+        all.addView(sky)
+        all.addView(root)
+        setContentView(all)
         widgets = Widgets(this, style) { id, width, height -> pages.addWidget(id, width, height) }
         pages = HomePages(this, style, pager, launchables, widgets)
         screen.setOnLongClickListener {
@@ -190,17 +198,22 @@ class HomeActivity : Activity() {
     override fun onBackPressed() = pager.show(0)
 
     private fun show() {
+        val user = UserStore(this)
+        val hidden = user.hiddenParts
+        sky.sky = if (user.skyShown) weather.last()?.sky else null
         screen.removeAllViews()
-        screen.addView(style.clock(null, CLOCK_SP, thin = true), style.below(20))
-        val day = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMMM")
-        screen.addView(dateLine(day))
         val event = today.nextEvent()
         val alarm = today.alarm()
-        screen.addView(greeting(event, alarm), style.below(18))
-        screen.addView(tiles(event, alarm), style.below(14))
-        if (today.justCopied()) screen.addView(copied(), style.below(10))
+        if (HomePart.CLOCK !in hidden) {
+            screen.addView(style.clock(null, CLOCK_SP, thin = true), style.below(20))
+        }
+        val day = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMMM")
+        screen.addView(dateLine(day))
+        if (HomePart.GREETING !in hidden) screen.addView(greeting(event, alarm), style.below(18))
+        if (HomePart.CARDS !in hidden) screen.addView(tiles(event, alarm), style.below(14))
+        if (HomePart.COPIED !in hidden && today.justCopied()) screen.addView(copied(), style.below(10))
         screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
-        screen.addView(shelf(), style.below(14))
+        screen.addView(shelf(HomePart.APPS !in hidden), style.below(14))
         showDock()
     }
 
@@ -341,19 +354,19 @@ class HomeActivity : Activity() {
         }
 
     /** One pane at the thumb: the AI apps, a place to ask, the phone's everyday apps. */
-    private fun shelf() =
+    private fun shelf(withApps: Boolean) =
         style.column().apply {
             background = style.glass(SHELF_RADIUS)
             setPadding(style.dp(12), style.dp(12), style.dp(12), style.dp(12))
             val row = style.row()
             val chosen = UserStore(this@HomeActivity).chosenApps
-            apps.shown(apps.targets(false), chosen).take(ASSISTANTS).forEach { packageName ->
+            apps.shown(apps.targets(false), chosen).take(if (withApps) ASSISTANTS else 0).forEach { packageName ->
                 val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return@forEach
                 val cell = style.appCell(apps.name(packageName), apps.icon(packageName)) { open(launch) }
                 row.addView(cell, style.filling())
             }
-            addView(row)
-            addView(askBar(), style.below(10))
+            if (row.childCount > 0) addView(row)
+            addView(askBar(), style.below(if (row.childCount > 0) 10 else 0))
         }
 
     private fun askBar() =

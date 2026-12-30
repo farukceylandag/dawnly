@@ -149,4 +149,20 @@
     <string name="shelf_food">Comida</string>
     <string name="add_widget">Añadir un widget</string>
     <string name="home_menu">Pantalla de inicio</string>
+    <string name="look">Aspecto</string>
+    <string name="theme">Tema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="automatic">Automático</string>
+    <string name="accent">Color</string>
+    <string name="weather">Tiempo</string>
+    <string name="weather_sky">Mostrar el tiempo de fondo</string>
+    <string name="first_page">Primera página</string>
+    <string name="part_clock">Reloj</string>
+    <string name="part_greeting">Saludo</string>
+    <string name="part_cards">Lo siguiente y batería</string>
+    <string name="pages">Páginas</string>
+    <string name="app_names">Nombres bajo los iconos</string>
+    <string name="arrange_again">Reordenar las páginas</string>
+    <string name="arrange_warning">Se sustituirán tus carpetas y widgets de las páginas.</string>
 </resources>

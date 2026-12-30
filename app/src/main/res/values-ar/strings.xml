@@ -158,4 +158,20 @@
     <string name="shelf_food">طعام</string>
     <string name="add_widget">إضافة أداة</string>
     <string name="home_menu">الشاشة الرئيسية</string>
+    <string name="look">المظهر</string>
+    <string name="theme">السمة</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="automatic">تلقائي</string>
+    <string name="accent">اللون</string>
+    <string name="weather">الطقس</string>
+    <string name="weather_sky">إظهار الطقس في الخلفية</string>
+    <string name="first_page">الصفحة الأولى</string>
+    <string name="part_clock">الساعة</string>
+    <string name="part_greeting">التحية</string>
+    <string name="part_cards">التالي والبطارية</string>
+    <string name="pages">الصفحات</string>
+    <string name="app_names">الأسماء تحت الأيقونات</string>
+    <string name="arrange_again">إعادة ترتيب الصفحات</string>
+    <string name="arrange_warning">ستُستبدل المجلدات والأدوات على الصفحات.</string>
 </resources>

@@ -146,4 +146,20 @@
     <string name="shelf_food">खाना</string>
     <string name="add_widget">विजेट जोड़ें</string>
     <string name="home_menu">होम स्क्रीन</string>
+    <string name="look">रूप</string>
+    <string name="theme">थीम</string>
+    <string name="theme_light">हल्का</string>
+    <string name="theme_dark">गहरा</string>
+    <string name="automatic">अपने-आप</string>
+    <string name="accent">रंग</string>
+    <string name="weather">मौसम</string>
+    <string name="weather_sky">पीछे मौसम दिखाएँ</string>
+    <string name="first_page">पहला पेज</string>
+    <string name="part_clock">घड़ी</string>
+    <string name="part_greeting">अभिवादन</string>
+    <string name="part_cards">अगला और बैटरी</string>
+    <string name="pages">पेज</string>
+    <string name="app_names">आइकन के नीचे नाम</string>
+    <string name="arrange_again">पेज फिर से सजाएँ</string>
+    <string name="arrange_warning">पेजों के आपके फ़ोल्डर और विजेट बदल दिए जाएँगे।</string>
 </resources>

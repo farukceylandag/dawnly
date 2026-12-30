@@ -146,4 +146,20 @@
     <string name="shelf_food">Essen</string>
     <string name="add_widget">Widget hinzufügen</string>
     <string name="home_menu">Startbildschirm</string>
+    <string name="look">Aussehen</string>
+    <string name="theme">Design</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="automatic">Automatisch</string>
+    <string name="accent">Farbe</string>
+    <string name="weather">Wetter</string>
+    <string name="weather_sky">Wetter im Hintergrund zeigen</string>
+    <string name="first_page">Erste Seite</string>
+    <string name="part_clock">Uhr</string>
+    <string name="part_greeting">Begrüßung</string>
+    <string name="part_cards">Als Nächstes und Akku</string>
+    <string name="pages">Seiten</string>
+    <string name="app_names">Namen unter Symbolen</string>
+    <string name="arrange_again">Seiten neu anordnen</string>
+    <string name="arrange_warning">Deine Ordner und Widgets auf den Seiten werden ersetzt.</string>
 </resources>
