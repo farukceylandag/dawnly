@@ -1,6 +1,7 @@
 package app.dawnly.ui.settings
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +14,7 @@ import app.dawnly.data.UserStore
 import app.dawnly.ui.Background
 import app.dawnly.ui.Style
 import app.dawnly.ui.keepPhoto
+import app.dawnly.ui.photoFile
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import kotlin.concurrent.thread
@@ -58,6 +60,7 @@ class LookActivity : Activity() {
                 pickPhoto()
             } else {
                 user.background = choice
+                photoFile(this).delete()
                 show()
             }
         }
@@ -96,7 +99,11 @@ class LookActivity : Activity() {
             } else {
                 Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE)
             }
-        startActivityForResult(pick, PHOTO_REQUEST)
+        try {
+            startActivityForResult(pick, PHOTO_REQUEST)
+        } catch (_: ActivityNotFoundException) {
+            photoFailed()
+        }
     }
 
     @Deprecated("The platform has no other way to hear them without a library")
@@ -114,11 +121,13 @@ class LookActivity : Activity() {
                     user.background = Background.PHOTO
                     show()
                 } else {
-                    Toast.makeText(this, R.string.app_refused, Toast.LENGTH_LONG).show()
+                    photoFailed()
                 }
             }
         }
     }
+
+    private fun photoFailed() = Toast.makeText(this, R.string.photo_failed, Toast.LENGTH_LONG).show()
 
     private val HomePart.label
         get() =

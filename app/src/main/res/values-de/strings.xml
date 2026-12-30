@@ -173,4 +173,6 @@
     <string name="background_wallpaper">Hintergrundbild</string>
     <string name="background_photo">Dein Foto</string>
     <string name="icon_dots">Punkte bei neuen Benachrichtigungen</string>
+    <string name="new_in">%1$s, neue Benachrichtigung</string>
+    <string name="photo_failed">Das Foto ließ sich nicht öffnen</string>
 </resources>

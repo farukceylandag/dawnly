@@ -185,4 +185,6 @@
     <string name="background_wallpaper">خلفية الهاتف</string>
     <string name="background_photo">صورتك</string>
     <string name="icon_dots">نقاط للإشعارات الجديدة</string>
+    <string name="new_in">%1$s، إشعار جديد</string>
+    <string name="photo_failed">تعذر فتح هذه الصورة</string>
 </resources>

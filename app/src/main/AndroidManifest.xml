@@ -113,6 +113,7 @@
 
         <activity
             android:name=".ui.settings.LookActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="false" />
 
         <activity

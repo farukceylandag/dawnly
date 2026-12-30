@@ -174,4 +174,6 @@
     <string name="background_wallpaper">Phone wallpaper</string>
     <string name="background_photo">Your photo</string>
     <string name="icon_dots">Dots for new notifications</string>
+    <string name="new_in">%1$s, new notification</string>
+    <string name="photo_failed">Could not open that photo</string>
 </resources>

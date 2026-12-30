@@ -170,4 +170,6 @@
     <string name="background_wallpaper">端末の壁紙</string>
     <string name="background_photo">自分の写真</string>
     <string name="icon_dots">通知ドット</string>
+    <string name="new_in">%1$s、新しい通知</string>
+    <string name="photo_failed">写真を開けませんでした</string>
 </resources>

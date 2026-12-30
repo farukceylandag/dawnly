@@ -176,4 +176,6 @@
     <string name="background_wallpaper">Sfondo del telefono</string>
     <string name="background_photo">La tua foto</string>
     <string name="icon_dots">Pallini per le notifiche</string>
+    <string name="new_in">%1$s, nuova notifica</string>
+    <string name="photo_failed">Impossibile aprire la foto</string>
 </resources>

@@ -176,4 +176,6 @@
     <string name="background_wallpaper">Papel de parede</string>
     <string name="background_photo">Sua foto</string>
     <string name="icon_dots">Pontos de notificação</string>
+    <string name="new_in">%1$s, nova notificação</string>
+    <string name="photo_failed">Não foi possível abrir a foto</string>
 </resources>

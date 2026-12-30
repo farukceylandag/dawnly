@@ -173,4 +173,6 @@
     <string name="background_wallpaper">Telefon duvar kağıdı</string>
     <string name="background_photo">Fotoğrafın</string>
     <string name="icon_dots">Yeni bildirimde nokta</string>
+    <string name="new_in">%1$s, yeni bildirim</string>
+    <string name="photo_failed">Fotoğraf açılamadı</string>
 </resources>

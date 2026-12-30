@@ -173,4 +173,6 @@
     <string name="background_wallpaper">फ़ोन का वॉलपेपर</string>
     <string name="background_photo">आपकी फ़ोटो</string>
     <string name="icon_dots">नई सूचनाओं के लिए बिंदु</string>
+    <string name="new_in">%1$s, नई सूचना</string>
+    <string name="photo_failed">वह फ़ोटो नहीं खुल सकी</string>
 </resources>

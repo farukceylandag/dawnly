@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import app.dawnly.data.CardStore
@@ -18,10 +19,14 @@ class DawnlyListener : NotificationListenerService() {
     private val handler = Handler(Looper.getMainLooper())
     private val redrawWidget = Runnable { TodayWidget.update(this) }
 
+    /** Notifications that can be swiped away, by key: what a dot on an icon stands for. */
+    private val dottable = HashMap<String, String>()
+
     override fun onListenerConnected() {
         isConnected = true
         activeNotifications?.let { active ->
-            waiting = dotted(active)
+            dottable.clear()
+            active.forEach(::note)
             store.keepLive(active.mapTo(HashSet()) { it.key })
             active.forEach(::keep)
         }
@@ -30,6 +35,7 @@ class DawnlyListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         isConnected = false
+        dottable.clear()
         waiting = emptySet()
         onChange?.invoke()
         // Access may just have been taken away: the widget must not keep showing what it had.
@@ -37,22 +43,32 @@ class DawnlyListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(notification: StatusBarNotification) {
-        val news = notification.isClearable && notification.packageName !in waiting
-        if (news) waiting += notification.packageName
+        val news = note(notification)
         if (keep(notification) || news) changed()
     }
 
     override fun onNotificationRemoved(notification: StatusBarNotification) {
-        val before = waiting
-        waiting = activeNotifications?.let(::dotted).orEmpty()
+        val news = dottable.remove(notification.key) != null && recount()
         val card = store.onNotificationRemoved(notification.key)
         if (card) openIntents.remove(notification.key)
-        if (card || waiting != before) changed()
+        if (card || news) changed()
     }
 
-    /** The apps with something that can be swiped away: what a dot on an icon stands for. */
-    private fun dotted(active: Array<StatusBarNotification>) =
-        active.filter { it.isClearable }.mapTo(HashSet()) { it.packageName }.toSet()
+    /** True if this changes which apps are waiting. Only this profile: its icons are the ones shown. */
+    private fun note(notification: StatusBarNotification): Boolean {
+        if (notification.isClearable && notification.user == Process.myUserHandle()) {
+            dottable[notification.key] = notification.packageName
+        } else {
+            dottable.remove(notification.key)
+        }
+        return recount()
+    }
+
+    private fun recount(): Boolean {
+        val before = waiting
+        waiting = dottable.values.toSet()
+        return waiting != before
+    }
 
     /** Whoever shows the cards hears about it: an open screen and the widget. */
     private fun changed() {

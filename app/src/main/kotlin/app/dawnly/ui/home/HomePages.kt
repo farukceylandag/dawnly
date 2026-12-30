@@ -7,6 +7,8 @@ import android.content.pm.LauncherApps
 import android.os.UserHandle
 import android.view.DragEvent
 import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.core.Item
@@ -52,6 +54,7 @@ class HomePages(
     private var stale = true
     private var carrying = false
     private var drawn: Any? = null
+    private var marked: Set<String> = emptySet()
     private var grabbed = 0 to 0
     private var lifted = 0f to 0f
     private val launcher = activity.getSystemService(LauncherApps::class.java)
@@ -121,9 +124,15 @@ class HomePages(
                 .compact()
         if (items != user.home) user.home = items
         widgets.keepOnly(items.mapNotNull { it.widget }.toSet())
-        val marked = if (user.dots) DawnlyListener.waiting else emptySet()
-        val wanted = Triple(items, user.appNames, marked)
-        if (wanted == drawn) return
+        // Only apps that are on a page matter here.
+        val onPages = items.flatMap { it.apps }.filterTo(HashSet()) { user.dots && apps.waiting(it) }
+        val wanted = items to user.appNames
+        if (wanted == drawn) {
+            // New dots change icons only: a rebuild would pull the cell from under a finger.
+            if (onPages != marked) repaint(onPages)
+            return
+        }
+        marked = onPages
         drawn = wanted
         pager.cut(1)
         repeat((items.maxOfOrNull { it.page } ?: -1) + 1) { page ->
@@ -228,19 +237,12 @@ class HomePages(
         val present = item.apps.filter { it in apps.all }
         if (present.isEmpty()) return null
         val single = item.apps.size == 1
-        val face =
-            if (single) {
-                apps.freshIcon(present.first())
-            } else {
-                style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
-            }
-        val picture = if (user.dots && present.any(apps::waiting)) face?.let(style::dotted) else face
         val cell =
-            style.appCell(if (user.appNames) nameOf(item) else "", picture) {
+            style.appCell(if (user.appNames) nameOf(item) else "", null) {
                 if (single) apps.open(present.first()) else showFolder(item)
             }
         cell.tag = item
-        cell.contentDescription = nameOf(item)
+        paint(cell, item)
         cell.setOnLongClickListener {
             lift(it, item)
             true
@@ -358,15 +360,43 @@ class HomePages(
         show()
     }
 
+    private fun paint(
+        cell: TextView,
+        item: Item,
+    ) {
+        val present = item.apps.filter { it in apps.all }
+        val face =
+            if (item.apps.size == 1) {
+                apps.freshIcon(present.first())
+            } else {
+                style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
+            }
+        val dotted = user.dots && present.any(apps::waiting)
+        style.picture(cell, if (dotted) face?.let(style::dotted) else face)
+        cell.contentDescription = apps.spoken(nameOf(item), dotted)
+    }
+
+    private fun repaint(now: Set<String>) {
+        marked = now
+        for (page in 1 until pager.count) {
+            val grid = pager.pageAt(page) as? ViewGroup ?: continue
+            for (at in 0 until grid.childCount) {
+                val cell = grid.getChildAt(at) as? TextView ?: continue
+                (cell.tag as? Item)?.let { paint(cell, it) }
+            }
+        }
+    }
+
     private fun showFolder(folder: Item) =
         activity.showSheet(style, nameOf(folder)) { body, close ->
             val cells =
                 folder.apps.filter { it in apps.all }.map { id ->
                     style
-                        .appCell(apps.name(id), apps.icon(id)) {
+                        .appCell(apps.name(id), apps.face(id, style, user.dots)) {
                             close()
                             apps.open(id)
                         }.apply {
+                            contentDescription = apps.spoken(apps.name(id), user.dots && apps.waiting(id))
                             setOnLongClickListener {
                                 close()
                                 showMember(folder, id)

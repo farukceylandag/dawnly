@@ -239,8 +239,7 @@ class Style(
         picture: Drawable?,
         onClick: (View) -> Unit,
     ) = text(name, Text.CAPTION, maxLines = 1).apply {
-        picture?.setBounds(0, 0, dp(APP_DP), dp(APP_DP))
-        setCompoundDrawables(null, picture, null, null)
+        picture(this, picture)
         compoundDrawablePadding = dp(5)
         ellipsize = TextUtils.TruncateAt.END
         setPadding(dp(2), 0, dp(2), 0)
@@ -248,6 +247,15 @@ class Style(
         textAlignment = View.TEXT_ALIGNMENT_GRAVITY
         minHeight = dp(72)
         setOnClickListener(onClick)
+    }
+
+    /** Puts the icon on an [appCell], also on one already on screen. */
+    fun picture(
+        cell: TextView,
+        picture: Drawable?,
+    ) {
+        picture?.setBounds(0, 0, dp(APP_DP), dp(APP_DP))
+        cell.setCompoundDrawables(null, picture, null, null)
     }
 
     /** Another app's glyph may be white, so it gets a dark round to stand on. */

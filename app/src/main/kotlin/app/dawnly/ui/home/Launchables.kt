@@ -50,6 +50,22 @@ class Launchables(
     /** True if this app has a notification waiting. */
     fun waiting(id: String) = id.substringBefore('/') in DawnlyListener.waiting
 
+    /** A fresh icon, dotted when something is waiting and dots are wanted. */
+    fun face(
+        id: String,
+        style: Style,
+        dots: Boolean,
+    ): Drawable? {
+        val picture = freshIcon(id) ?: return null
+        return if (dots && waiting(id)) style.dotted(picture) else picture
+    }
+
+    /** What a screen reader says for a cell that may wear a dot. */
+    fun spoken(
+        name: CharSequence,
+        dotted: Boolean,
+    ): CharSequence = if (dotted) activity.getString(R.string.new_in, name) else name
+
     /**
      * The app's own shortcuts, as rows for its sheet. The phone only tells the home app about them,
      * so there are none until Dawnly is that.
@@ -80,14 +96,24 @@ class Launchables(
             }
         found.filter { it.isEnabled }.sortedBy { it.rank }.take(SHORTCUTS).forEach { shortcut ->
             val words = (shortcut.shortLabel ?: shortcut.longLabel ?: return@forEach).toString()
+            val picture =
+                try {
+                    launcher.getShortcutIconDrawable(shortcut, 0)?.let(style::onInk)
+                } catch (_: IllegalStateException) {
+                    null
+                } catch (_: SecurityException) {
+                    null
+                }
             val row =
-                style.link(words, picture = launcher.getShortcutIconDrawable(shortcut, 0)?.let(style::onInk)) {
+                style.link(words, picture = picture) {
                     close()
                     try {
                         launcher.startShortcut(shortcut, null, null)
                     } catch (_: ActivityNotFoundException) {
                         refused()
                     } catch (_: IllegalStateException) {
+                        refused()
+                    } catch (_: SecurityException) {
                         refused()
                     }
                 }

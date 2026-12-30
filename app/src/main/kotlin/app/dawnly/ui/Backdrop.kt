@@ -14,10 +14,14 @@ import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import app.dawnly.data.UserStore
 import java.io.File
 import java.io.IOException
+import kotlin.concurrent.thread
+import kotlin.math.sqrt
 
 /** What the home screen and the app list stand on, when it is not the sunrise. */
 enum class Background { SUNRISE, WALLPAPER, PHOTO }
@@ -35,36 +39,51 @@ fun Activity.showWallpaperIfChosen() {
 }
 
 /**
- * A copy of the picked photo, no larger than the screen, so that it outlives the permission to read the
- * original. False if it could not be read. Slow: not for the main thread.
+ * A copy of the picked photo, just large enough to cover the screen, so that it outlives the permission
+ * to read the original. The old copy stays until the new one is whole. False if it could not be read.
+ * Slow: not for the main thread.
  */
 fun keepPhoto(
     context: Context,
     picked: Uri,
-): Boolean =
-    try {
-        val longest = context.resources.displayMetrics.run { maxOf(widthPixels, heightPixels) }
+): Boolean {
+    val screen = context.resources.displayMetrics
+    val fresh = File(context.filesDir, "background.new")
+    return try {
         val source = ImageDecoder.createSource(context.contentResolver, picked)
         val bitmap =
             ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-                val scale = minOf(1f, longest.toFloat() / maxOf(info.size.width, info.size.height))
-                decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
+                val width = info.size.width.toFloat()
+                val height = info.size.height.toFloat()
+                val cover = maxOf(screen.widthPixels / width, screen.heightPixels / height)
+                // A panorama that covers the height would be huge.
+                val most = sqrt(MOST_SCREENS * screen.widthPixels * screen.heightPixels / (width * height))
+                val scale = minOf(1f, cover, most)
+                decoder.setTargetSize(
+                    (width * scale).toInt().coerceAtLeast(1),
+                    (height * scale).toInt().coerceAtLeast(1),
+                )
             }
-        photoFile(context).outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+        val whole = fresh.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+        whole && fresh.renameTo(photoFile(context))
     } catch (_: IOException) {
         false
-    } catch (_: SecurityException) {
+    } catch (_: RuntimeException) {
+        // Another app's provider can fail in any way.
         false
+    } finally {
+        fresh.delete()
     }
+}
 
 /** The kept photo filling its bounds, cropped about the middle, under the wash. */
-class PhotoDrawable private constructor(
-    private val photo: Bitmap,
-) : Drawable() {
+class PhotoDrawable private constructor() : Drawable() {
+    private var photo: Bitmap? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val part = Rect()
 
     override fun draw(canvas: Canvas) {
+        val photo = photo ?: return canvas.drawColor(UNLOADED)
         val scale = maxOf(bounds.width().toFloat() / photo.width, bounds.height().toFloat() / photo.height)
         val width = (bounds.width() / scale).toInt()
         val height = (bounds.height() / scale).toInt()
@@ -87,10 +106,32 @@ class PhotoDrawable private constructor(
     override fun getOpacity() = PixelFormat.OPAQUE
 
     companion object {
-        /** Null if no photo is kept. */
-        fun kept(context: Context): PhotoDrawable? =
-            BitmapFactory.decodeFile(photoFile(context).path)?.let(::PhotoDrawable)
+        // One decoded photo serves every screen until the file changes.
+        private var decoded: Pair<Long, Bitmap>? = null
+
+        /** Null if no photo is kept. It is decoded off the main thread and drawn when ready. */
+        fun kept(context: Context): PhotoDrawable? {
+            val file = photoFile(context)
+            if (!file.exists()) return null
+            val stamp = file.lastModified()
+            val drawable = PhotoDrawable()
+            drawable.photo = decoded?.takeIf { it.first == stamp }?.second
+            if (drawable.photo == null) {
+                val main = Handler(Looper.getMainLooper())
+                thread {
+                    val bitmap = BitmapFactory.decodeFile(file.path) ?: return@thread
+                    main.post {
+                        decoded = stamp to bitmap
+                        drawable.photo = bitmap
+                        drawable.invalidateSelf()
+                    }
+                }
+            }
+            return drawable
+        }
     }
 }
 
 private const val JPEG_QUALITY = 90
+private const val MOST_SCREENS = 2f
+private const val UNLOADED = 0xFFFFF3EC.toInt()

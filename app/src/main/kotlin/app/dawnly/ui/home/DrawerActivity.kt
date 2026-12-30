@@ -5,7 +5,6 @@ import android.content.ClipData
 import android.content.Intent
 import android.content.pm.LauncherActivityInfo
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -33,6 +32,7 @@ import app.dawnly.core.place
 import app.dawnly.core.rename
 import app.dawnly.core.ungroup
 import app.dawnly.data.UserStore
+import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Background
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
@@ -169,6 +169,19 @@ class DrawerActivity : Activity() {
     override fun onResume() {
         super.onResume()
         load()
+        // Dots follow what arrives while the list is open.
+        var seen = DawnlyListener.waiting
+        DawnlyListener.onChange = {
+            if (user.dots && DawnlyListener.waiting != seen) {
+                seen = DawnlyListener.waiting
+                show()
+            }
+        }
+    }
+
+    override fun onPause() {
+        DawnlyListener.onChange = null
+        super.onPause()
     }
 
     private fun load() {
@@ -258,7 +271,10 @@ class DrawerActivity : Activity() {
         members: List<Pair<LauncherActivityInfo, String>>,
     ): TextView {
         val face = style.folderPicture(members.take(FACES).mapNotNull { launchables.freshIcon(id(it.first)) })
-        return style.appCell(nameOf(folder), face) { showFolder(folder, members) }.apply {
+        val dotted = user.dots && members.any { launchables.waiting(id(it.first)) }
+        val picture = if (dotted) style.dotted(face) else face
+        return style.appCell(nameOf(folder), picture) { showFolder(folder, members) }.apply {
+            contentDescription = launchables.spoken(nameOf(folder), dotted)
             tag = folder.apps.first()
             setOnLongClickListener {
                 showFolderActions(folder)
@@ -392,8 +408,9 @@ class DrawerActivity : Activity() {
         app: LauncherActivityInfo,
         name: String,
     ): TextView =
-        style.appCell(name, face(id(app))) { launchables.open(id(app)) }.apply {
+        style.appCell(name, launchables.face(id(app), style, user.dots)) { launchables.open(id(app)) }.apply {
             tag = id(app)
+            contentDescription = launchables.spoken(name, user.dots && launchables.waiting(id(app)))
             setOnLongClickListener {
                 val grouping = shelf != null && query.isEmpty()
                 val nothing = ClipData.newPlainText("", "")
@@ -403,11 +420,6 @@ class DrawerActivity : Activity() {
                 true
             }
         }
-
-    private fun face(id: String): Drawable? {
-        val picture = launchables.freshIcon(id) ?: return null
-        return if (user.dots && launchables.waiting(id)) style.dotted(picture) else picture
-    }
 
     private fun showActions(
         app: LauncherActivityInfo,
