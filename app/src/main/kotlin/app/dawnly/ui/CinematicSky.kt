@@ -10,7 +10,7 @@ import app.dawnly.core.Sky
 import org.intellij.lang.annotations.Language
 
 /**
- * The sky in depth: drifting lit cloud, sun rays, stars, layered rain and snow, fog and far lightning.
+ * The sky in depth: drifting lit cloud, sun rays, stars, fog and far lightning.
  * It stays light enough everywhere for dark words to read over it.
  */
 @SuppressLint("UseRequiresApi") // the annotation it asks for is in a library we do not carry
@@ -35,7 +35,7 @@ class CinematicSky {
         width: Int,
         height: Int,
     ) {
-        // Worked out at a third of the size and scaled up: nine times less to do, and cloud is soft anyway.
+        // Worked out at a quarter of the size and scaled up: sixteen times less to do, and cloud is soft anyway.
         val smallWidth = width / SHRINK
         val smallHeight = height / SHRINK
         node.setPosition(0, 0, smallWidth, smallHeight)
@@ -49,7 +49,7 @@ class CinematicSky {
     }
 
     private companion object {
-        const val SHRINK = 3
+        const val SHRINK = 4
         const val TIME_WRAP = 600f
 
         // kind follows the order of Sky: clear, cloudy, fog, rain, snow, storm.
@@ -100,26 +100,8 @@ class CinematicSky {
                 float a = smoothstep(1.0 - cover, 1.0 - cover + 0.3, body);
                 // Brighter where the cloud thins toward the light above.
                 float top = clamp((body - fbm(p + warp + float2(0.0, -0.18))) * 4.0 + 0.5, 0.0, 1.0);
-                float height_ = 1.0 - smoothstep(0.35, 0.85, uv.y);
+                float height_ = 1.0 - smoothstep(0.7, 1.7, uv.y);
                 return over(c, mix(shade, lit, top), a * height_ * strength);
-            }
-
-            float rain(float2 uv, float columns, float speed, float length_) {
-                float2 p = float2((uv.x + uv.y * 0.16) * columns, uv.y * columns * 0.12);
-                float column = floor(p.x);
-                float y = fract(p.y - time * speed * (0.8 + 0.4 * hash(float2(column, 1.0))) + hash(float2(column, 2.0)));
-                float across = smoothstep(0.12, 0.0, abs(fract(p.x) - 0.5));
-                return across * smoothstep(1.0 - length_, 1.0, y) * step(0.35, hash(float2(column, 3.0)));
-            }
-
-            float snow(float2 uv, float cells, float speed, float grow) {
-                float2 p = uv * cells;
-                p.y -= time * speed;
-                p.x += sin(time * 0.7 + p.y * 1.3) * 0.25;
-                float2 cell = floor(p);
-                float2 at = float2(hash(cell), hash(cell + 7.0)) * 0.6 + 0.2;
-                float d = distance(fract(p), at);
-                return smoothstep(grow, grow * 0.35, d) * step(0.45, hash(cell + 13.0));
             }
 
             float4 main(float2 xy) {
@@ -184,17 +166,6 @@ class CinematicSky {
                         float where_ = exp(-pow((down - (0.22 + 0.27 * k)) * 4.2, 2.0));
                         c = over(c, float3(0.99, 0.98, 0.98), smoothstep(0.3, 0.75, band) * where_ * 0.95);
                     }
-                }
-                if (wet || storm) {
-                    float3 water = float3(0.93, 0.96, 1.0);
-                    c = over(c, water, rain(uv, 70.0, 1.5, 0.45) * 0.45);
-                    c = over(c, water, rain(uv + 0.37, 42.0, 2.1, 0.40) * 0.65);
-                    c = over(c, float3(0.35, 0.45, 0.66), rain(uv + 0.71, 26.0, 2.6, 0.35) * 0.45);
-                }
-                if (snowing) {
-                    float flakes = snow(uv, 22.0, 0.9, 0.10) * 0.7 + snow(uv + 3.1, 13.0, 0.7, 0.13) * 0.85 +
-                                   snow(uv + 8.7, 7.0, 0.6, 0.16);
-                    c = over(c, float3(1.0), flakes);
                 }
                 if (storm) {
                     // One soft double pulse every few seconds: it only brightens, and never strobes.

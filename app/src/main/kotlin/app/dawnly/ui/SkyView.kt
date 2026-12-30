@@ -53,6 +53,10 @@ class SkyView(
         val seconds = if (moving) (SystemClock.uptimeMillis() % HOUR_MILLIS) / 1000f else 0f
         if (Build.VERSION.SDK_INT >= 33) {
             cinematic?.draw(canvas, now, !isDaytime(), seconds, width, height)
+            // Drops and flakes are drawn at full size, or they blur away.
+            if (now == Sky.RAIN) rain(canvas, seconds, DROPS)
+            if (now == Sky.STORM) rain(canvas, seconds, DROPS * 2)
+            if (now == Sky.SNOW) snow(canvas, seconds)
         } else {
             plain(canvas, now, seconds)
         }
@@ -164,19 +168,23 @@ class SkyView(
         }
     }
 
+    /** Near drops are longer, faster and brighter than far ones. */
     private fun rain(
         canvas: Canvas,
         seconds: Float,
         drops: Int,
     ) {
-        paint.color = INK
-        paint.alpha = DROP_ALPHA
-        paint.strokeWidth = density
-        val long = 18 * density
         for (drop in 0 until drops) {
-            val speed = density * (520 + 260 * seeds[drop * 3 + 2])
-            val y = (seeds[drop * 3 + 1] * height + seconds * speed) % (height + long) - long
-            val x = seeds[drop * 3] * width * 1.2f - y * SLANT
+            val near = seeds[drop % DROPS * 3 + 2]
+            val long = (10 + 22 * near) * density
+            val speed = density * (480 + 520 * near)
+            val y =
+                (seeds[drop % DROPS * 3 + 1] * height + drop / DROPS * long * 7 + seconds * speed) % (height + long) -
+                    long
+            val x = (seeds[drop % DROPS * 3] + drop / DROPS * 0.37f) % 1f * width * 1.2f - y * SLANT
+            paint.color = if (drop % 3 == 0) SLATE else Color.WHITE
+            paint.alpha = (70 + 150 * near).toInt()
+            paint.strokeWidth = density * (0.8f + 1.2f * near)
             canvas.drawLine(x, y, x - long * SLANT, y + long, paint)
         }
     }
@@ -185,13 +193,18 @@ class SkyView(
         canvas: Canvas,
         seconds: Float,
     ) {
-        paint.color = Color.WHITE
-        paint.alpha = FLAKE_ALPHA
-        for (flake in 0 until DROPS / 2) {
-            val weight = seeds[flake * 3 + 2]
-            val y = (seeds[flake * 3 + 1] * height + seconds * density * (28 + 34 * weight)) % height
-            val x = seeds[flake * 3] * width + sin(seconds + weight * TURN) * 12 * density
-            canvas.drawCircle(x, y, density * (1.2f + 2 * weight), paint)
+        for (flake in 0 until DROPS) {
+            val near = seeds[flake * 3 + 2]
+            val y = (seeds[flake * 3 + 1] * height + seconds * density * (22 + 60 * near)) % height
+            val x = seeds[flake * 3] * width + sin(seconds * 0.8f + near * TURN) * 16 * density
+            val radius = density * (1.6f + 3.4f * near * near)
+            // A faint cool rim, so that a white flake shows on a pale ground too.
+            paint.color = SLATE
+            paint.alpha = FLAKE_RIM
+            canvas.drawCircle(x, y, radius + density, paint)
+            paint.color = Color.WHITE
+            paint.alpha = (170 + 85 * near).toInt()
+            canvas.drawCircle(x, y, radius, paint)
         }
     }
 
@@ -204,8 +217,8 @@ class SkyView(
         const val TURN = 6.28f
         const val SLANT = 0.18f
         const val FLAT = 0.28f
-        const val DROP_ALPHA = 60
-        const val FLAKE_ALPHA = 170
+        const val FLAKE_RIM = 45
+        const val SLATE = 0xFF5B6B9A.toInt()
         const val SUN_HALO = 0x59FFC46B
         const val SUN_HEART = 0x8CFFF0C2.toInt()
         const val CLOUD = 0x80FFFFFF.toInt()

@@ -184,7 +184,12 @@ class HomeActivity : Activity() {
         // Over a wallpaper or a photo the weather is thinner, so that the picture still reads.
         if (UserStore(this).background != Background.SUNRISE) sky.alpha = OVER_PICTURE
         val all = FrameLayout(this)
-        all.background = style.backdrop()
+        // The glass ground and the page are worked out once and kept: the sky alone moves every frame.
+        val ground = View(this)
+        ground.background = style.backdrop()
+        ground.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        root.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        all.addView(ground)
         all.addView(sky)
         all.addView(root)
         setContentView(all)
