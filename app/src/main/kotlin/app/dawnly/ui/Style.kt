@@ -2,10 +2,8 @@ package app.dawnly.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -253,17 +251,6 @@ class Style(
         return BitmapDrawable(context.resources, picture)
     }
 
-    /** The accent on a solid button: at night that button is light, so the accent is deepened. */
-    private fun onSolidAccent(): Int {
-        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        if (night != Configuration.UI_MODE_NIGHT_YES) return accent
-        return Color.rgb(
-            (Color.red(accent) * DEEPEN).toInt(),
-            (Color.green(accent) * DEEPEN).toInt(),
-            (Color.blue(accent) * DEEPEN).toInt(),
-        )
-    }
-
     /** A round sample of a colour to pick; the picked one wears a ring. */
     fun swatch(
         color: Int,
@@ -294,7 +281,7 @@ class Style(
     /** Words followed by the arrow that says they go somewhere. */
     fun onward(value: CharSequence) =
         SpannableStringBuilder(value).append("  ").apply {
-            val arrow = icon(R.drawable.ic_next, onSolidAccent(), 18)
+            val arrow = icon(R.drawable.ic_next, accent, 18)
             setSpan(ImageSpan(arrow, ImageSpan.ALIGN_CENTER), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
 
@@ -340,7 +327,7 @@ class Style(
         drawable: Int = 0,
         onClick: (View) -> Unit,
     ) = text(value, Text.BODY, Weight.STRONG, if (primary) onSolid else ink).apply {
-        if (drawable != 0) text = withIcon(value, icon(drawable, if (primary) onSolidAccent() else ink, 18))
+        if (drawable != 0) text = withIcon(value, icon(drawable, if (primary) accent else ink, 18))
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_GRAVITY
         if (primary) background = rounded(solid, BUTTON_RADIUS)
@@ -494,7 +481,6 @@ class Style(
         private const val TILE_DP = 36
         private const val APP_DP = 64
         private const val SWATCH_DP = 36
-        private const val DEEPEN = 0.42f
 
         /** Lime, amber, sky, rose, violet: all light enough for dark words on them. */
         val ACCENTS =

@@ -147,9 +147,6 @@
     <string name="add_widget">Widget ekle</string>
     <string name="home_menu">Ana ekran</string>
     <string name="look">Görünüm</string>
-    <string name="theme">Tema</string>
-    <string name="theme_light">Açık</string>
-    <string name="theme_dark">Koyu</string>
     <string name="automatic">Otomatik</string>
     <string name="accent">Renk</string>
     <string name="weather">Hava durumu</string>

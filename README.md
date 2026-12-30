@@ -6,7 +6,7 @@ A calm bridge between your phone and the AI apps already on it.
 - Today: notifications grouped into live, messages, mail, calendar, money, shopping, developer and social.
   Codes are masked, money amounts stay hidden until tapped.
 - Quick Settings tiles, saved commands, a basket, second opinion.
-- Follows the phone's language (12 languages) and light or dark theme.
+- Follows the phone's language (12 languages).
 
 No account, no server, no analytics, the only request it makes is for the weather, if you turn that on. See `docs/privacy.md`.
 

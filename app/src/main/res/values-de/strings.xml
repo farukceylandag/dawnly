@@ -147,9 +147,6 @@
     <string name="add_widget">Widget hinzufügen</string>
     <string name="home_menu">Startbildschirm</string>
     <string name="look">Aussehen</string>
-    <string name="theme">Design</string>
-    <string name="theme_light">Hell</string>
-    <string name="theme_dark">Dunkel</string>
     <string name="automatic">Automatisch</string>
     <string name="accent">Farbe</string>
     <string name="weather">Wetter</string>

@@ -1,7 +1,6 @@
 package app.dawnly.ui.settings
 
 import android.app.Activity
-import android.app.UiModeManager
 import android.os.Bundle
 import android.widget.LinearLayout
 import app.dawnly.R
@@ -28,13 +27,6 @@ class LookActivity : Activity() {
         val style = Style(this)
         list.removeAllViews()
         list.addView(style.text(getString(R.string.look), Style.Text.DISPLAY, Style.Weight.STRONG))
-
-        section(R.string.theme)
-        choices(THEMES.map { getString(it.first) }, THEMES.indexOfFirst { it.second == user.theme }) { at ->
-            user.theme = THEMES[at].second
-            getSystemService(UiModeManager::class.java).setApplicationNightMode(THEMES[at].second)
-            show()
-        }
 
         section(R.string.accent)
         val swatches = style.row()
@@ -120,11 +112,5 @@ class LookActivity : Activity() {
     private companion object {
         const val SWATCH_DP = 48
         const val BUTTON_DP = 56
-        val THEMES =
-            listOf(
-                R.string.automatic to UiModeManager.MODE_NIGHT_AUTO,
-                R.string.theme_light to UiModeManager.MODE_NIGHT_NO,
-                R.string.theme_dark to UiModeManager.MODE_NIGHT_YES,
-            )
     }
 }

@@ -150,9 +150,6 @@
     <string name="add_widget">Adicionar widget</string>
     <string name="home_menu">Tela inicial</string>
     <string name="look">Aparência</string>
-    <string name="theme">Tema</string>
-    <string name="theme_light">Claro</string>
-    <string name="theme_dark">Escuro</string>
     <string name="automatic">Automático</string>
     <string name="accent">Cor</string>
     <string name="weather">Tempo</string>

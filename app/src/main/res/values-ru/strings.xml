@@ -153,9 +153,6 @@
     <string name="add_widget">Добавить виджет</string>
     <string name="home_menu">Главный экран</string>
     <string name="look">Вид</string>
-    <string name="theme">Тема</string>
-    <string name="theme_light">Светлая</string>
-    <string name="theme_dark">Тёмная</string>
     <string name="automatic">Авто</string>
     <string name="accent">Цвет</string>
     <string name="weather">Погода</string>

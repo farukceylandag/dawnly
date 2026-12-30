@@ -3,7 +3,6 @@ package app.dawnly.ui
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -34,8 +33,6 @@ class SkyView(
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val density = resources.displayMetrics.density
-    private val dark =
-        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     // The same drops and flakes each time, so that nothing jumps when a screen returns.
     private val seeds = Random(1).let { random -> FloatArray(DROPS * 3) { random.nextFloat() } }
@@ -112,7 +109,7 @@ class SkyView(
         canvas: Canvas,
         seconds: Float,
     ) {
-        paint.color = if (dark) Color.WHITE else NIGHT_INK
+        paint.color = INK
         for (star in 0 until STARS) {
             val twinkle = (sin(seconds + seeds[star * 3 + 2] * TURN) + 1) / 2
             paint.alpha = (50 + 130 * twinkle).toInt()
@@ -126,7 +123,7 @@ class SkyView(
         canvas: Canvas,
         seconds: Float,
     ) {
-        val color = if (dark) CLOUD_DARK else CLOUD_LIGHT
+        val color = CLOUD
         for (cloud in 0 until CLOUDS) {
             val span = width * 1.8f
             val x = (seeds[cloud * 3] * span + seconds * density * (4 + cloud * 2)) % span - width * 0.4f
@@ -141,7 +138,7 @@ class SkyView(
         canvas: Canvas,
         seconds: Float,
     ) {
-        val color = if (dark) CLOUD_DARK else CLOUD_LIGHT
+        val color = CLOUD
         for (band in 0 until CLOUDS) {
             val y = height * (0.2f + 0.16f * band)
             val x = width * (0.5f + 0.35f * sin(seconds / 9 + band * 2))
@@ -157,7 +154,7 @@ class SkyView(
         seconds: Float,
         drops: Int,
     ) {
-        paint.color = if (dark) Color.WHITE else NIGHT_INK
+        paint.color = INK
         paint.alpha = DROP_ALPHA
         paint.strokeWidth = density
         val long = 18 * density
@@ -196,9 +193,8 @@ class SkyView(
         const val FLAKE_ALPHA = 170
         const val SUN_HALO = 0x59FFC46B
         const val SUN_HEART = 0x8CFFF0C2.toInt()
-        const val CLOUD_DARK = 0x1FB9C2D6
-        const val CLOUD_LIGHT = 0x80FFFFFF.toInt()
-        const val NIGHT_INK = 0xFF24161A.toInt()
+        const val CLOUD = 0x80FFFFFF.toInt()
+        const val INK = 0xFF24161A.toInt()
         val DAY = 6..18
     }
 }

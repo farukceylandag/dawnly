@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Dawnly" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <style name="Theme.Dawnly" parent="@android:style/Theme.DeviceDefault.Light">
+        <!-- One look. The phone's dark mode must not repaint it. -->
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="android:windowLightStatusBar">@bool/light_bars</item>
-        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

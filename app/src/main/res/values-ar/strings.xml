@@ -159,9 +159,6 @@
     <string name="add_widget">إضافة أداة</string>
     <string name="home_menu">الشاشة الرئيسية</string>
     <string name="look">المظهر</string>
-    <string name="theme">السمة</string>
-    <string name="theme_light">فاتح</string>
-    <string name="theme_dark">داكن</string>
     <string name="automatic">تلقائي</string>
     <string name="accent">اللون</string>
     <string name="weather">الطقس</string>

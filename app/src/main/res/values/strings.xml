@@ -148,9 +148,6 @@
     <string name="add_widget">Add a widget</string>
     <string name="home_menu">Home screen</string>
     <string name="look">Look</string>
-    <string name="theme">Theme</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
     <string name="automatic">Automatic</string>
     <string name="accent">Colour</string>
     <string name="weather">Weather</string>

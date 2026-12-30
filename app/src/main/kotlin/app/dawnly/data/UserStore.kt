@@ -150,11 +150,6 @@ class UserStore(
         get() = preferences.getInt(ACCENT, 0)
         set(value) = preferences.edit().putInt(ACCENT, value).apply()
 
-    /** A `UiModeManager.MODE_NIGHT_*` value; the system keeps and applies it. */
-    var theme: Int
-        get() = preferences.getInt(THEME, 0)
-        set(value) = preferences.edit().putInt(THEME, value).apply()
-
     /** "C" or "F"; empty follows the country the phone is in. */
     var degrees: String
         get() = preferences.getString(DEGREES, "").orEmpty()
@@ -224,7 +219,6 @@ class UserStore(
         const val HOME = "home"
         const val PENDING_WIDGET = "pendingWidget"
         const val ACCENT = "accent"
-        const val THEME = "theme"
         const val DEGREES = "degrees"
         const val SKY = "sky"
         const val APP_NAMES = "appNames"
