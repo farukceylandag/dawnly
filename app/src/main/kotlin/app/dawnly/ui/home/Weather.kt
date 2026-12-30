@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
+import android.telephony.TelephonyManager
 import app.dawnly.core.Sky
 import org.json.JSONException
 import org.json.JSONObject
@@ -56,7 +57,8 @@ class Weather(
         place: Location,
         onNew: () -> Unit,
     ) {
-        val fahrenheit = Locale.getDefault().country in FAHRENHEIT
+        val network = context.getSystemService(TelephonyManager::class.java).networkCountryIso.uppercase()
+        val fahrenheit = network.ifEmpty { Locale.getDefault().country } in FAHRENHEIT
         val address =
             String.format(
                 Locale.ROOT,

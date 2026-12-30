@@ -344,7 +344,7 @@ class Style(
             if (maxLines > 1) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         background = glass(24)
-        setPadding(dp(16), dp(12), dp(16), dp(12))
+        setPadding(dp(20), dp(14), dp(20), dp(14))
     }
 
     /** A frosted row that holds other views. */
@@ -352,7 +352,7 @@ class Style(
         row().apply {
             background = glass(24)
             minimumHeight = dp(56)
-            setPaddingRelative(dp(14), dp(4), dp(6), dp(4))
+            setPaddingRelative(dp(20), dp(4), dp(6), dp(4))
         }
 
     /** A row the user ticks on and off. */
@@ -395,7 +395,7 @@ class Style(
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         thumbTintList = ColorStateList(states, intArrayOf(solid, ink))
         trackTintList = ColorStateList(states, intArrayOf(accent, muted))
-        setPaddingRelative(dp(16), dp(8), dp(12), dp(8))
+        setPaddingRelative(dp(20), dp(8), dp(16), dp(8))
         background = glass(24)
         setOnCheckedChangeListener { _, value -> onChange(value) }
     }
@@ -411,7 +411,7 @@ class Style(
         compoundDrawablePadding = dp(12)
         gravity = Gravity.CENTER_VERTICAL
         minHeight = dp(56)
-        setPaddingRelative(dp(16), dp(8), dp(12), dp(8))
+        setPaddingRelative(dp(20), dp(8), dp(16), dp(8))
         background = glass(24)
         setOnClickListener(onClick)
     }

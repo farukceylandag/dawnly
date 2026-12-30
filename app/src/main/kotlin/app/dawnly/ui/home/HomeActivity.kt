@@ -318,7 +318,7 @@ class HomeActivity : Activity() {
         onClick: () -> Unit,
     ) = style.column().apply {
         background = style.glass(TILE_RADIUS)
-        setPadding(style.dp(16), style.dp(14), style.dp(16), style.dp(14))
+        setPadding(style.dp(22), style.dp(16), style.dp(18), style.dp(16))
         addView(style.text(getString(label), Style.Text.CAPTION, Style.Weight.STRONG, style.muted))
         addView(style.figure(value))
         addView(style.text(note, Style.Text.SMALL, tint = style.muted, maxLines = 1))

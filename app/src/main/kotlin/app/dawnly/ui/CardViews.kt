@@ -37,7 +37,7 @@ class CardViews(
 
         val box = style.row()
         box.background = style.glass(PANE_RADIUS)
-        box.setPadding(style.dp(14), style.dp(12), style.dp(10), style.dp(12))
+        box.setPadding(style.dp(18), style.dp(14), style.dp(12), style.dp(14))
         box.addView(appIcon(card.packageName), LinearLayout.LayoutParams(style.dp(46), style.dp(46)))
 
         val words = style.column()

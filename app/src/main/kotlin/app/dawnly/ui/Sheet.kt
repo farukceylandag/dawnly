@@ -14,7 +14,7 @@ import app.dawnly.R
 /** The card at the bottom of the screen that the panel and every pop-up are drawn on. */
 fun Style.sheetBody(): LinearLayout =
     column().apply {
-        setPadding(dp(16), dp(14), dp(16), dp(18))
+        setPadding(dp(20), dp(16), dp(20), dp(22))
         background = backdrop(SHEET_RADIUS)
         isClickable = true
     }
@@ -48,7 +48,9 @@ fun Activity.showSheet(
 ) {
     val dialog = Dialog(this, R.style.Theme_Dawnly_Modal)
     val body = style.sheetBody()
-    body.addView(style.text(title, Style.Text.TITLE, Style.Weight.STRONG))
+    val heading = style.text(title, Style.Text.TITLE, Style.Weight.STRONG)
+    heading.setPaddingRelative(style.dp(6), style.dp(6), style.dp(6), 0)
+    body.addView(heading)
     content(body, dialog::dismiss)
     dialog.setContentView(style.sheetHolder(body, dialog::dismiss))
     dialog.window?.setLayout(Style.MATCH, Style.MATCH)
