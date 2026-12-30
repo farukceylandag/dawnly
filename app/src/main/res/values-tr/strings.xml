@@ -91,10 +91,6 @@
     <string name="app_info">Uygulama bilgisi</string>
     <string name="hide_app">Gizle</string>
     <string name="show_app">Göster</string>
-    <plurals name="more_in_today">
-        <item quantity="one">Bugün’de %d tane daha</item>
-        <item quantity="other">Bugün’de %d tane daha</item>
-    </plurals>
     <string name="widget_ask">Sor</string>
     <string name="widget_talk">Konuş</string>
     <string name="widget_add">Bugün widget’ını ekle</string>
@@ -110,4 +106,24 @@
     <string name="shelf_tools">Araçlar</string>
     <string name="move_to_tab">Sekmeye taşı</string>
     <string name="home_ask">Sor ya da mikrofona dokun</string>
+    <string name="good_morning">Günaydın.</string>
+    <string name="good_afternoon">İyi günler.</string>
+    <string name="good_evening">İyi akşamlar.</string>
+    <string name="good_night">İyi geceler.</string>
+    <string name="next_event">Sıradaki</string>
+    <string name="alarm_label">Alarm</string>
+    <string name="battery_label">Pil</string>
+    <string name="allow_calendar">Takvimimi göster</string>
+    <string name="nothing_else_today">Bugün başka bir şey yok</string>
+    <string name="copied_title">Az önce bir şey kopyaladın</string>
+    <string name="copied_note">Sormak için dokun</string>
+    <string name="all_quiet">Bekleyen bir şey yok</string>
+    <string name="event_at">%1$s saat %2$s</string>
+    <string name="alarm_at">Alarm saat %s</string>
+    <string name="selected_text">Seçtiğin metin</string>
+    <string name="who_to_ask">Kime sorulsun</string>
+    <plurals name="new_notifications">
+        <item quantity="one">%d yeni bildirim</item>
+        <item quantity="other">%d yeni bildirim</item>
+    </plurals>
 </resources>

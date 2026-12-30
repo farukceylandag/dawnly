@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Dawnly</string>
-    <string name="brand" translatable="false">dawnly</string>
     <string name="action_reply">Reply</string>
     <string name="action_translate">Translate</string>
     <string name="action_summarize">Summarize</string>
@@ -93,10 +92,6 @@
     <string name="app_info">App info</string>
     <string name="hide_app">Hide</string>
     <string name="show_app">Show</string>
-    <plurals name="more_in_today">
-        <item quantity="one">%d more in Today</item>
-        <item quantity="other">%d more in Today</item>
-    </plurals>
     <string name="widget_ask">Ask</string>
     <string name="widget_talk">Talk</string>
     <string name="widget_add">Add the Today widget</string>
@@ -112,4 +107,24 @@
     <string name="shelf_tools">Tools</string>
     <string name="move_to_tab">Move to tab</string>
     <string name="home_ask">Ask, or tap the mic</string>
+    <string name="good_morning">Good morning.</string>
+    <string name="good_afternoon">Good afternoon.</string>
+    <string name="good_evening">Good evening.</string>
+    <string name="good_night">Good night.</string>
+    <string name="next_event">Next</string>
+    <string name="alarm_label">Alarm</string>
+    <string name="battery_label">Battery</string>
+    <string name="allow_calendar">Show my calendar</string>
+    <string name="nothing_else_today">Nothing else today</string>
+    <string name="copied_title">You just copied something</string>
+    <string name="copied_note">Tap to ask about it</string>
+    <string name="all_quiet">Nothing waiting</string>
+    <string name="event_at">%1$s at %2$s</string>
+    <string name="alarm_at">Alarm at %s</string>
+    <string name="selected_text">Selected text</string>
+    <string name="who_to_ask">Who to ask</string>
+    <plurals name="new_notifications">
+        <item quantity="one">%d new notification</item>
+        <item quantity="other">%d new notifications</item>
+    </plurals>
 </resources>

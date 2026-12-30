@@ -1,11 +1,14 @@
 package app.dawnly.ui.home
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Telephony
 import android.telecom.TelecomManager
@@ -17,24 +20,24 @@ import android.widget.LinearLayout
 import android.window.OnBackInvokedDispatcher
 import app.dawnly.R
 import app.dawnly.ai.AiApps
-import app.dawnly.data.Card
 import app.dawnly.data.CardStore
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
-import app.dawnly.ui.CardViews
 import app.dawnly.ui.Style
-import app.dawnly.ui.icon
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.today.TodayActivity
+import java.text.NumberFormat
+import java.util.Calendar
+import java.util.Date
 
-/** The home screen: the time, what needs you, one place to ask, four apps. */
+/** The home screen: the time, what is next, and at the thumb one place to ask. */
 class HomeActivity : Activity() {
     private val style by lazy { Style(this) }
     private val apps by lazy { AiApps(this) }
     private val store by lazy { CardStore(this) }
-    private val cardViews by lazy { CardViews(this, style, ::show) }
+    private val today by lazy { Today(this) }
     private lateinit var screen: LinearLayout
     private var atEnd = true
     private val swipes by lazy {
@@ -75,7 +78,6 @@ class HomeActivity : Activity() {
 
     override fun onPause() {
         DawnlyListener.onChange = null
-        cardViews.hideAgain()
         super.onPause()
     }
 
@@ -98,28 +100,121 @@ class HomeActivity : Activity() {
         screen.addView(style.clock(null, CLOCK_SP, thin = true), style.below(20))
         val day = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMMM")
         screen.addView(style.clock(day, Style.Text.BODY.size))
+        val event = today.nextEvent()
+        val alarm = today.alarm()
+        screen.addView(greeting(event, alarm), style.below(18))
+        screen.addView(tiles(event, alarm), style.below(14))
+        if (today.justCopied()) screen.addView(copied(), style.below(10))
         screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
-
-        val cards = store.load().filter(UserStore(this)::shows)
-        if (cards.isNotEmpty()) screen.addView(slab(cards.take(CARDS)), style.below(8))
-        if (cards.size > CARDS) {
-            val rest = cards.size - CARDS
-            val more = resources.getQuantityString(R.plurals.more_in_today, rest, rest)
-            screen.addView(style.button(more, primary = false) { openToday() }, style.below(4))
-        }
-        screen.addView(askBar(), style.below(12))
-        screen.addView(dock(), style.below(10))
+        screen.addView(shelf(), style.below(14))
     }
 
-    /** The newest cards share one pane, parted by hairlines. */
-    private fun slab(cards: List<Card>) =
-        style.column().apply {
-            background = style.glass(SLAB_RADIUS)
-            setPadding(0, style.dp(4), 0, style.dp(4))
-            cards.forEachIndexed { index, card ->
-                if (index > 0) addView(style.divider())
-                addView(cardViews.view(card, pane = false))
+    /** Hello, and under it the one thing worth knowing now. */
+    private fun greeting(
+        event: Today.Event?,
+        alarm: Long?,
+    ): View {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        val hello =
+            when (hour) {
+                in MORNING -> R.string.good_morning
+                in AFTERNOON -> R.string.good_afternoon
+                in EVENING -> R.string.good_evening
+                else -> R.string.good_night
             }
+        val waiting = store.load().count(UserStore(this)::shows)
+        val news =
+            when {
+                event != null -> getString(R.string.event_at, event.title, time(event.begin))
+                waiting > 0 -> resources.getQuantityString(R.plurals.new_notifications, waiting, waiting)
+                alarm != null -> getString(R.string.alarm_at, time(alarm))
+                else -> getString(R.string.all_quiet)
+            }
+        return style.column().apply {
+            addView(style.text(getString(hello), Style.Text.HEADLINE))
+            addView(style.text(news, Style.Text.HEADLINE, Style.Weight.STRONG, maxLines = 2))
+            setOnClickListener { openToday() }
+        }
+    }
+
+    private fun tiles(
+        event: Today.Event?,
+        alarm: Long?,
+    ): View {
+        val next =
+            when {
+                !today.calendarAllowed -> {
+                    tile(R.string.next_event, "+", getString(R.string.allow_calendar)) {
+                        requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), CALENDAR_REQUEST)
+                    }
+                }
+
+                event == null -> {
+                    tile(R.string.next_event, "–", getString(R.string.nothing_else_today)) { openCalendar() }
+                }
+
+                else -> {
+                    tile(R.string.next_event, time(event.begin), event.title) { openCalendar() }
+                }
+            }
+        val other =
+            if (alarm != null) {
+                val day = DateFormat.format("EEEE", alarm).toString()
+                tile(R.string.alarm_label, time(alarm), day) { open(Intent(AlarmClock.ACTION_SHOW_ALARMS)) }
+            } else {
+                val level = NumberFormat.getPercentInstance().format(today.battery() / 100.0)
+                tile(R.string.battery_label, level, "") { open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }
+            }
+        return style.row().apply {
+            isBaselineAligned = false
+            addView(next, style.filling(Style.MATCH))
+            addView(other, style.filling(Style.MATCH, gap = 10))
+        }
+    }
+
+    private fun tile(
+        label: Int,
+        value: String,
+        note: String,
+        onClick: () -> Unit,
+    ) = style.column().apply {
+        background = style.glass(TILE_RADIUS)
+        setPadding(style.dp(16), style.dp(14), style.dp(16), style.dp(14))
+        addView(style.text(getString(label), Style.Text.CAPTION, Style.Weight.STRONG, style.muted))
+        addView(style.figure(value))
+        addView(style.text(note, Style.Text.SMALL, tint = style.muted, maxLines = 1))
+        setOnClickListener { onClick() }
+    }
+
+    private fun copied() =
+        style.panelRow().apply {
+            val words = style.column()
+            words.addView(
+                style.text(getString(R.string.copied_title), Style.Text.CAPTION, Style.Weight.STRONG, style.muted),
+            )
+            words.addView(style.text(getString(R.string.copied_note), Style.Text.BODY, Style.Weight.MEDIUM))
+            addView(words, style.filling())
+            val go = style.iconButton(R.drawable.ic_next, getString(R.string.widget_ask), style.accent, style.onAccent)
+            go.setOnClickListener { askCopied() }
+            addView(go, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
+            setOnClickListener { askCopied() }
+        }
+
+    /** One pane at the thumb: the AI apps, a place to ask, the phone's everyday apps. */
+    private fun shelf() =
+        style.column().apply {
+            background = style.glass(SHELF_RADIUS)
+            setPadding(style.dp(12), style.dp(12), style.dp(12), style.dp(12))
+            val row = style.row()
+            val chosen = UserStore(this@HomeActivity).chosenApps
+            apps.shown(apps.targets(false), chosen).take(ASSISTANTS).forEach { packageName ->
+                val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return@forEach
+                val cell = style.appCell(apps.name(packageName), apps.icon(packageName)) { open(launch) }
+                row.addView(cell, style.filling())
+            }
+            addView(row)
+            addView(askBar(), style.below(10))
+            addView(essentials(), style.below(10))
         }
 
     private fun askBar() =
@@ -138,20 +233,48 @@ class HomeActivity : Activity() {
             setOnClickListener { ask(talk = false) }
         }
 
-    private fun dock() =
+    private fun essentials() =
         style.row().apply {
-            background = style.glass(TRAY_RADIUS)
-            setPadding(style.dp(4), style.dp(12), style.dp(4), style.dp(10))
-            val user = UserStore(this@HomeActivity)
-            val assistant = apps.shown(apps.targets(false), user.chosenApps).firstOrNull()
-            listOfNotNull(phone(), messages(), camera(), assistant).distinct().forEach { packageName ->
-                val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return@forEach
-                val cell = style.appCell(apps.name(packageName), apps.icon(packageName)) { open(launch) }
-                addView(cell, style.filling())
+            val web = handler(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")))
+            val everyday =
+                listOf(
+                    R.drawable.ic_phone to phone(),
+                    R.drawable.ic_chat to messages(),
+                    R.drawable.ic_camera to camera(),
+                    R.drawable.ic_globe to web,
+                )
+            everyday.forEach { (glyph, packageName) ->
+                val launch = packageName?.let(packageManager::getLaunchIntentForPackage) ?: return@forEach
+                val square = style.square(glyph, apps.name(packageName)) { open(launch) }
+                addView(square, style.filling(style.dp(52), gap = if (childCount == 0) 0 else 8))
             }
-            val mark = style.tile(R.drawable.ic_apps, R.color.group_other)
-            addView(style.appCell(getString(R.string.all_apps), mark) { openDrawer() }, style.filling())
+            val search = style.square(R.drawable.ic_search, getString(R.string.all_apps)) { openDrawer() }
+            addView(search, style.filling(style.dp(52), gap = 8))
         }
+
+    private fun time(at: Long) = DateFormat.getTimeFormat(this).format(Date(at))
+
+    private fun openCalendar() = open(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR))
+
+    private fun askCopied() {
+        startActivity(
+            Intent(this, PanelActivity::class.java)
+                .setAction(Intent.ACTION_PROCESS_TEXT)
+                .putExtra(Intent.EXTRA_PROCESS_TEXT, today.copiedText()),
+        )
+    }
+
+    /** The clipboard can only be seen once this window has the focus. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) show()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) = show()
 
     private fun phone() = getSystemService(TelecomManager::class.java).defaultDialerPackage
 
@@ -180,9 +303,13 @@ class HomeActivity : Activity() {
     private fun openDrawer() = startActivity(Intent(this, DrawerActivity::class.java))
 
     private companion object {
-        const val CARDS = 3
-        const val SLAB_RADIUS = 30
-        const val TRAY_RADIUS = 34
+        const val TILE_RADIUS = 28
+        const val SHELF_RADIUS = 36
+        const val ASSISTANTS = 5
+        const val CALENDAR_REQUEST = 1
+        val MORNING = 5..11
+        val AFTERNOON = 12..17
+        val EVENING = 18..22
         const val CLOCK_SP = 88f
         const val SWIPE_DP = 96
     }

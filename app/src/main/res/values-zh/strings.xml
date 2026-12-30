@@ -90,9 +90,6 @@
     <string name="app_info">应用信息</string>
     <string name="hide_app">隐藏</string>
     <string name="show_app">显示</string>
-    <plurals name="more_in_today">
-        <item quantity="other">“今天”里还有 %d 条</item>
-    </plurals>
     <string name="widget_ask">提问</string>
     <string name="widget_talk">说话</string>
     <string name="widget_add">添加“今天”小组件</string>
@@ -107,4 +104,23 @@
     <string name="shelf_tools">工具</string>
     <string name="move_to_tab">移到分类</string>
     <string name="home_ask">提问，或点麦克风</string>
+    <string name="good_morning">早上好。</string>
+    <string name="good_afternoon">下午好。</string>
+    <string name="good_evening">晚上好。</string>
+    <string name="good_night">晚安。</string>
+    <string name="next_event">接下来</string>
+    <string name="alarm_label">闹钟</string>
+    <string name="battery_label">电量</string>
+    <string name="allow_calendar">显示我的日历</string>
+    <string name="nothing_else_today">今天没有其他安排</string>
+    <string name="copied_title">你刚复制了内容</string>
+    <string name="copied_note">点按即可提问</string>
+    <string name="all_quiet">没有待处理的事项</string>
+    <string name="event_at">%2$s %1$s</string>
+    <string name="alarm_at">%s 响铃</string>
+    <string name="selected_text">所选文字</string>
+    <string name="who_to_ask">问谁</string>
+    <plurals name="new_notifications">
+        <item quantity="other">%d 条新通知</item>
+    </plurals>
 </resources>

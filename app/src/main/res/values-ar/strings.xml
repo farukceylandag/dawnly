@@ -95,14 +95,6 @@
     <string name="app_info">معلومات التطبيق</string>
     <string name="hide_app">إخفاء</string>
     <string name="show_app">إظهار</string>
-    <plurals name="more_in_today">
-        <item quantity="zero">%d أخرى في «اليوم»</item>
-        <item quantity="one">%d أخرى في «اليوم»</item>
-        <item quantity="two">%d أخرى في «اليوم»</item>
-        <item quantity="few">%d أخرى في «اليوم»</item>
-        <item quantity="many">%d أخرى في «اليوم»</item>
-        <item quantity="other">%d أخرى في «اليوم»</item>
-    </plurals>
     <string name="widget_ask">اسأل</string>
     <string name="widget_talk">تكلّم</string>
     <string name="widget_add">أضف أداة «اليوم»</string>
@@ -122,4 +114,28 @@
     <string name="shelf_tools">الأدوات</string>
     <string name="move_to_tab">انقل إلى تبويب</string>
     <string name="home_ask">اسأل أو المس الميكروفون</string>
+    <string name="good_morning">صباح الخير.</string>
+    <string name="good_afternoon">طاب يومك.</string>
+    <string name="good_evening">مساء الخير.</string>
+    <string name="good_night">تصبح على خير.</string>
+    <string name="next_event">التالي</string>
+    <string name="alarm_label">المنبه</string>
+    <string name="battery_label">البطارية</string>
+    <string name="allow_calendar">اعرض تقويمي</string>
+    <string name="nothing_else_today">لا شيء آخر اليوم</string>
+    <string name="copied_title">نسخت شيئًا للتو</string>
+    <string name="copied_note">اضغط لتسأل عنه</string>
+    <string name="all_quiet">لا شيء ينتظرك</string>
+    <string name="event_at">%1$s الساعة %2$s</string>
+    <string name="alarm_at">المنبه الساعة %s</string>
+    <string name="selected_text">النص المحدد</string>
+    <string name="who_to_ask">من تسأل</string>
+    <plurals name="new_notifications">
+        <item quantity="zero">لا إشعارات جديدة (%d)</item>
+        <item quantity="one">إشعار جديد (%d)</item>
+        <item quantity="two">إشعاران جديدان (%d)</item>
+        <item quantity="few">%d إشعارات جديدة</item>
+        <item quantity="many">%d إشعارًا جديدًا</item>
+        <item quantity="other">%d إشعار جديد</item>
+    </plurals>
 </resources>

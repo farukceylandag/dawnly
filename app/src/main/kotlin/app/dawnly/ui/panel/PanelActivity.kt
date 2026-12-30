@@ -131,15 +131,17 @@ class PanelActivity :
 
     private fun build() {
         val sheet = style.sheetBody()
-        sheet.addView(header())
+        sheet.addView(style.handle())
+        if (shared.isNotEmpty()) sheet.addView(style.caption(getString(R.string.selected_text)), style.below(10))
         if (attached.isNotEmpty()) sheet.addView(thumbnails(), style.below(12))
         input = textField()
-        sheet.addView(input, style.below(12))
+        sheet.addView(input, style.below(8))
         chips = FlowLayout(this)
-        sheet.addView(chips, style.below(14))
+        sheet.addView(chips, style.below(12))
+        sheet.addView(whoToAsk(), style.below(8))
         appRow = style.row()
-        sheet.addView(sideways(appRow), style.below(14))
-        sheet.addView(footer(), style.below(14))
+        sheet.addView(sideways(appRow), style.below(8))
+        sheet.addView(footer(), style.below(12))
 
         showChips()
         showApps()
@@ -161,15 +163,12 @@ class PanelActivity :
             .start()
     }
 
-    private fun header() =
+    private fun whoToAsk() =
         style.row().apply {
-            val name = style.text(getString(R.string.brand), Style.Text.TITLE, Style.Weight.MEDIUM)
-            name.setCompoundDrawablesRelative(style.icon(R.drawable.ic_logo, style.ink, 26), null, null, null)
-            name.compoundDrawablePadding = style.dp(8)
-            addView(name, style.filling())
-            addView(style.chip(getString(R.string.today), R.drawable.ic_summary) { openToday() })
+            minimumHeight = style.dp(32)
+            addView(style.caption(getString(R.string.who_to_ask)), style.filling())
             basket = style.chip("", R.drawable.ic_basket) { showBasket() }
-            addView(basket, style.after(8))
+            addView(basket)
         }
 
     private fun textField(): EditText {
@@ -316,7 +315,9 @@ class PanelActivity :
         addAppCell(style.iconButton(icon, label), label, selected = false) { pickApps() }
 
         send.text =
-            if (target.isEmpty()) getString(R.string.send) else getString(R.string.send_to, apps.name(target))
+            style.onward(
+                if (target.isEmpty()) getString(R.string.send) else getString(R.string.send_to, apps.name(target)),
+            )
     }
 
     private fun addApp(packageName: String) {
@@ -413,6 +414,7 @@ class PanelActivity :
 
     private fun showBasketCount() {
         val count = user.basket.size
+        basket.visibility = if (count == 0) View.GONE else View.VISIBLE
         basket.text = String.format(resources.configuration.locales[0], "%d", count)
         basket.compoundDrawablePadding = style.dp(7)
         basket.contentDescription = "${getString(R.string.basket)} ${basket.text}"

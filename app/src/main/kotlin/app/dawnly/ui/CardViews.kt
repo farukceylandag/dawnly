@@ -29,17 +29,14 @@ class CardViews(
 
     fun hideAgain() = revealed.clear()
 
-    fun view(
-        card: Card,
-        pane: Boolean = true,
-    ): View {
+    fun view(card: Card): View {
         val hidden = isSecret(card) && card.key !in revealed
         val shown = if (hidden) masked(card) else card
         val title = shown.title
         val body = shown.text
 
         val box = style.row()
-        if (pane) box.background = style.glass(PANE_RADIUS)
+        box.background = style.glass(PANE_RADIUS)
         box.setPadding(style.dp(14), style.dp(12), style.dp(10), style.dp(12))
         box.addView(appIcon(card.packageName), LinearLayout.LayoutParams(style.dp(46), style.dp(46)))
 

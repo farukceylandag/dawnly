@@ -90,9 +90,6 @@
     <string name="app_info">アプリ情報</string>
     <string name="hide_app">非表示</string>
     <string name="show_app">表示</string>
-    <plurals name="more_in_today">
-        <item quantity="other">「今日」にあと%d件</item>
-    </plurals>
     <string name="widget_ask">質問する</string>
     <string name="widget_talk">話す</string>
     <string name="widget_add">「今日」ウィジェットを追加</string>
@@ -107,4 +104,23 @@
     <string name="shelf_tools">ツール</string>
     <string name="move_to_tab">タブへ移動</string>
     <string name="home_ask">入力するか、マイクをタップ</string>
+    <string name="good_morning">おはようございます。</string>
+    <string name="good_afternoon">こんにちは。</string>
+    <string name="good_evening">こんばんは。</string>
+    <string name="good_night">おやすみなさい。</string>
+    <string name="next_event">次の予定</string>
+    <string name="alarm_label">アラーム</string>
+    <string name="battery_label">バッテリー</string>
+    <string name="allow_calendar">カレンダーを表示</string>
+    <string name="nothing_else_today">今日の予定はもうありません</string>
+    <string name="copied_title">コピーしたばかりです</string>
+    <string name="copied_note">タップして質問</string>
+    <string name="all_quiet">待っているものはありません</string>
+    <string name="event_at">%2$sから%1$s</string>
+    <string name="alarm_at">%sにアラーム</string>
+    <string name="selected_text">選択したテキスト</string>
+    <string name="who_to_ask">誰に聞く</string>
+    <plurals name="new_notifications">
+        <item quantity="other">新しい通知 %d 件</item>
+    </plurals>
 </resources>

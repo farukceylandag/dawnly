@@ -92,11 +92,6 @@
     <string name="app_info">Info app</string>
     <string name="hide_app">Nascondi</string>
     <string name="show_app">Mostra</string>
-    <plurals name="more_in_today">
-        <item quantity="one">Un’altra in Oggi (%d)</item>
-        <item quantity="many">Altre %d in Oggi</item>
-        <item quantity="other">Altre %d in Oggi</item>
-    </plurals>
     <string name="widget_ask">Chiedi</string>
     <string name="widget_talk">Parla</string>
     <string name="widget_add">Aggiungi il widget Oggi</string>
@@ -113,4 +108,25 @@
     <string name="shelf_tools">Strumenti</string>
     <string name="move_to_tab">Sposta nella scheda</string>
     <string name="home_ask">Chiedi o tocca il microfono</string>
+    <string name="good_morning">Buongiorno.</string>
+    <string name="good_afternoon">Buon pomeriggio.</string>
+    <string name="good_evening">Buonasera.</string>
+    <string name="good_night">Buonanotte.</string>
+    <string name="next_event">Prossimo</string>
+    <string name="alarm_label">Sveglia</string>
+    <string name="battery_label">Batteria</string>
+    <string name="allow_calendar">Mostra il mio calendario</string>
+    <string name="nothing_else_today">Nient’altro per oggi</string>
+    <string name="copied_title">Hai appena copiato qualcosa</string>
+    <string name="copied_note">Tocca per chiedere</string>
+    <string name="all_quiet">Niente in attesa</string>
+    <string name="event_at">%1$s alle %2$s</string>
+    <string name="alarm_at">Sveglia alle %s</string>
+    <string name="selected_text">Testo selezionato</string>
+    <string name="who_to_ask">A chi chiedere</string>
+    <plurals name="new_notifications">
+        <item quantity="one">%d nuova notifica</item>
+        <item quantity="many">%d di notifiche nuove</item>
+        <item quantity="other">%d nuove notifiche</item>
+    </plurals>
 </resources>

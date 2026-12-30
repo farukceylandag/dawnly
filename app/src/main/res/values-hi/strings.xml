@@ -91,10 +91,6 @@
     <string name="app_info">ऐप जानकारी</string>
     <string name="hide_app">छिपाएँ</string>
     <string name="show_app">दिखाएँ</string>
-    <plurals name="more_in_today">
-        <item quantity="one">“आज” में %d और</item>
-        <item quantity="other">“आज” में %d और</item>
-    </plurals>
     <string name="widget_ask">पूछें</string>
     <string name="widget_talk">बोलें</string>
     <string name="widget_add">“आज” विजेट जोड़ें</string>
@@ -110,4 +106,24 @@
     <string name="shelf_tools">टूल</string>
     <string name="move_to_tab">टैब में ले जाएँ</string>
     <string name="home_ask">पूछें या माइक पर टैप करें</string>
+    <string name="good_morning">सुप्रभात।</string>
+    <string name="good_afternoon">नमस्कार।</string>
+    <string name="good_evening">शुभ संध्या।</string>
+    <string name="good_night">शुभ रात्रि।</string>
+    <string name="next_event">अगला</string>
+    <string name="alarm_label">अलार्म</string>
+    <string name="battery_label">बैटरी</string>
+    <string name="allow_calendar">मेरा कैलेंडर दिखाएँ</string>
+    <string name="nothing_else_today">आज और कुछ नहीं</string>
+    <string name="copied_title">आपने अभी कुछ कॉपी किया</string>
+    <string name="copied_note">पूछने के लिए टैप करें</string>
+    <string name="all_quiet">कुछ बाकी नहीं</string>
+    <string name="event_at">%2$s बजे %1$s</string>
+    <string name="alarm_at">अलार्म %s बजे</string>
+    <string name="selected_text">चुना गया टेक्स्ट</string>
+    <string name="who_to_ask">किससे पूछें</string>
+    <plurals name="new_notifications">
+        <item quantity="one">%d नई सूचना</item>
+        <item quantity="other">%d नई सूचनाएँ</item>
+    </plurals>
 </resources>

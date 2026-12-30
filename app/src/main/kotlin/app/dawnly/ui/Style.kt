@@ -45,6 +45,7 @@ class Style(
         val size: Float,
     ) {
         DISPLAY(28f),
+        HEADLINE(24f),
         TITLE(20f),
         BODY(15f),
         SMALL(13f),
@@ -225,12 +226,43 @@ class Style(
         setOnClickListener(onClick)
     }
 
-    /** A hairline between rows that share a pane. */
-    fun divider() =
+    /** A small heading over a part of a sheet. */
+    fun caption(value: CharSequence) =
+        text(value, Text.CAPTION, Weight.STRONG, muted).apply { setPaddingRelative(dp(6), 0, 0, 0) }
+
+    /** The bar at the top of a sheet that shows it can be pushed away. */
+    fun handle() =
         View(context).apply {
-            setBackgroundColor(color(R.color.surface))
-            layoutParams = LinearLayout.LayoutParams(MATCH, dp(1)).apply { setMargins(dp(16), 0, dp(16), 0) }
+            background = rounded(muted, 2)
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(4)).apply { gravity = Gravity.CENTER_HORIZONTAL }
         }
+
+    /** Words followed by the arrow that says they go somewhere. */
+    fun onward(value: CharSequence) =
+        SpannableStringBuilder(value).append("  ").apply {
+            val arrow = icon(R.drawable.ic_next, accent, 18)
+            setSpan(ImageSpan(arrow, ImageSpan.ALIGN_CENTER), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+
+    /** A large figure in thin strokes. */
+    fun figure(value: CharSequence) =
+        text(value, Text.DISPLAY, maxLines = 1).apply {
+            textSize = FIGURE_SP
+            typeface = Typeface.create(Typeface.SANS_SERIF, THIN, false)
+        }
+
+    /** A square of glass with one glyph, for the phone's everyday apps. */
+    fun square(
+        drawable: Int,
+        description: CharSequence,
+        onClick: () -> Unit,
+    ) = ImageView(context).apply {
+        setImageDrawable(icon(drawable, ink, 22))
+        scaleType = ImageView.ScaleType.CENTER
+        background = glass(SQUARE_RADIUS)
+        contentDescription = description
+        setOnClickListener { onClick() }
+    }
 
     /** A round icon-only button. [description] is what a screen reader says. */
     fun iconButton(
@@ -403,6 +435,8 @@ class Style(
         private const val BUTTON_RADIUS = 28
         private const val PILL = 28
         private const val THIN = 300
+        private const val FIGURE_SP = 32f
+        private const val SQUARE_RADIUS = 20
         private const val TILE_DP = 36
         private const val APP_DP = 64
         private const val LABEL_TILE_DP = 24
