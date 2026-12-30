@@ -153,7 +153,7 @@
     <string name="first_page">İlk sayfa</string>
     <string name="part_clock">Saat</string>
     <string name="part_greeting">Selamlama</string>
-    <string name="part_cards">Sıradaki ve pil</string>
+    <string name="part_cards">Kartlar</string>
     <string name="pages">Sayfalar</string>
     <string name="app_names">Simge altında adlar</string>
     <string name="arrange_again">Sayfaları yeniden diz</string>
@@ -254,4 +254,5 @@
     <string name="year">Yıl</string>
     <string name="no_such_day">Böyle bir gün yok</string>
     <string name="todo_hint">Her satıra bir iş</string>
+    <string name="free_space">Boş alan</string>
 </resources>

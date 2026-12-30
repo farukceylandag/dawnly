@@ -1,12 +1,15 @@
 package app.dawnly.ui.home
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.role.RoleManager
 import android.appwidget.AppWidgetHostView
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Rect
+import android.graphics.drawable.AnimationDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -23,11 +26,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.window.OnBackInvokedDispatcher
 import app.dawnly.R
 import app.dawnly.ai.AiApps
+import app.dawnly.core.Sky
 import app.dawnly.data.CardStore
 import app.dawnly.data.HomeGesture
 import app.dawnly.data.HomePart
@@ -35,6 +40,8 @@ import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Background
 import app.dawnly.ui.CardViews
+import app.dawnly.ui.PullScroll
+import app.dawnly.ui.SWIPEABLE
 import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
 import app.dawnly.ui.chats.ChatsActivity
@@ -48,6 +55,7 @@ import app.dawnly.ui.showWallpaperIfChosen
 import app.dawnly.ui.today.TodayActivity
 import app.dawnly.ui.welcome.WelcomeActivity
 import app.dawnly.ui.widget.StatWidgets
+import app.dawnly.ui.widget.frames
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Date
@@ -65,6 +73,9 @@ class HomeActivity : Activity() {
     private val launchables by lazy { Launchables(this) }
     private lateinit var screen: LinearLayout
     private lateinit var first: ScrollView
+    private lateinit var head: LinearLayout
+    private lateinit var feed: LinearLayout
+    private lateinit var foot: LinearLayout
     private val cardViews by lazy { CardViews(this, style, ::show) }
     private lateinit var pager: Pager
     private lateinit var dots: Dots
@@ -116,7 +127,7 @@ class HomeActivity : Activity() {
         when (gesture) {
             HomeGesture.NONE -> return false
             HomeGesture.APPS -> openDrawer()
-            HomeGesture.NEWS -> pager.show(Pager.NEWS)
+            HomeGesture.NEWS -> pager.post { pager.show(Pager.NEWS) }
             HomeGesture.TODAY -> startActivity(Intent(this, TodayActivity::class.java))
             HomeGesture.ASK -> ask(talk = false)
             HomeGesture.TALK -> ask(talk = true)
@@ -231,12 +242,21 @@ class HomeActivity : Activity() {
     private fun build() {
         screen = style.column()
         screen.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(4))
+        head = style.column()
+        feed = style.column()
+        feed.gravity = Gravity.CENTER_VERTICAL
+        foot = style.column()
         first =
-            ScrollView(this).apply {
+            PullScroll(this, screen, ::askAgain).apply {
                 isFillViewport = true
                 isVerticalScrollBarEnabled = false
-                addView(screen)
+                isVerticalFadingEdgeEnabled = true
+                setFadingEdgeLength(style.dp(24))
+                addView(feed)
             }
+        screen.addView(head)
+        screen.addView(first, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
+        screen.addView(foot)
         dots = Dots(this, style.ink, style.icon(R.drawable.ic_home, style.ink, HOUSE_DP))
         pager =
             Pager(this) {
@@ -249,10 +269,12 @@ class HomeActivity : Activity() {
                     pager.pageAt(pager.current - 1)?.redraw()
                 }
             }
-        first.setOnScrollChangeListener { _, _, _, _, _ -> if (onGlass) screen.redraw() }
+        first.setOnScrollChangeListener { _, _, _, _, _ -> if (onGlass) feed.redraw() }
         news = NewsPage(this, style)
         pager.add(news.view)
-        pager.add(first)
+        pager.add(screen)
+        pager.isHeld = ::onCard
+        pager.passEdge = Pager.NEWS
         dock = style.row()
         dock.background = style.glass(SHELF_RADIUS)
         dock.setPadding(style.dp(8), style.dp(4), style.dp(8), style.dp(4))
@@ -283,9 +305,11 @@ class HomeActivity : Activity() {
         showWallpaperIfChosen()
         widgets = Widgets(this, style) { id, width, height -> pages.addWidget(id, width, height) }
         pages = HomePages(this, style, pager, launchables, widgets)
-        screen.setOnLongClickListener {
-            pages.showMenu()
-            true
+        listOf(screen, feed).forEach { view ->
+            view.setOnLongClickListener {
+                pages.showMenu()
+                true
+            }
         }
     }
 
@@ -305,16 +329,40 @@ class HomeActivity : Activity() {
             atEnd =
                 when (page) {
                     Pager.NEWS -> false
-                    Pager.HOME -> !first.canScrollVertically(1)
+                    Pager.HOME -> !inList(event) || !first.canScrollVertically(1)
                     else -> !pages.onWidget(event.x - pager.left, event.y - pager.top)
                 }
             // A widget may scroll, so a pull that starts on one is the widget's own.
-            atStart = if (page == Pager.HOME) !first.canScrollVertically(-1) else atEnd
+            atStart = if (page == Pager.HOME) !inList(event) else atEnd
         }
         // What was a swipe must not also click what it started on.
         if (swipes.onTouchEvent(event)) event.action = MotionEvent.ACTION_CANCEL
         return super.dispatchTouchEvent(event)
     }
+
+    private fun askAgain() {
+        style.refill(screen) {
+            news.refresh(atOnce = true)
+            show()
+            // A newer reading must not rebuild the page while it is still coming down.
+            weather.refresh({ screen.postDelayed(::freshWeather, REBUILD_MILLIS) }, atOnce = true)
+            listOf(head, feed, foot).flatMap { part -> (0 until part.childCount).map(part::getChildAt) }
+        }
+    }
+
+    private fun within(
+        view: View,
+        event: MotionEvent,
+    ) = Rect().let { view.getGlobalVisibleRect(it) && it.contains(event.rawX.toInt(), event.rawY.toInt()) }
+
+    private fun inList(event: MotionEvent) = within(first, event)
+
+    private fun onCard(event: MotionEvent) =
+        pager.current == Pager.HOME &&
+            inList(event) &&
+            (0 until feed.childCount)
+                .map(feed::getChildAt)
+                .any { it.tag == SWIPEABLE && within(it, event) }
 
     /** Below Android 13. */
     @Deprecated("Replaced by the back callback above")
@@ -333,63 +381,66 @@ class HomeActivity : Activity() {
         val user = UserStore(this)
         val hidden = user.hiddenParts
         sky.sky = if (user.skyShown) user.skyChoice ?: weather.last()?.sky else null
-        screen.removeAllViews()
+        listOf(head, feed, foot).forEach { it.removeAllViews() }
         val event = today.nextEvent()
         val alarm = today.alarm()
-        if (HomePart.CLOCK !in hidden) {
-            screen.addView(style.clock(null, CLOCK_SP, thin = true), style.below(20))
-        }
-        val day = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMMM")
-        screen.addView(dateLine(day))
-        screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
-        if (HomePart.GREETING !in hidden) {
-            screen.addView(greeting(event, alarm), style.below(18))
-            latest(user).forEach { screen.addView(cardViews.view(it), style.below(10)) }
-        }
-        if (HomePart.CARDS !in hidden) screen.addView(tiles(event, alarm), style.below(14))
-        if (HomePart.COPIED !in hidden && today.justCopied()) screen.addView(copied(), style.below(10))
-        screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
-        screen.addView(shelf(HomePart.APPS !in hidden), style.below(14))
+        head.addView(skyCard(HomePart.CLOCK !in hidden), style.below(16))
+        val greeted = HomePart.GREETING !in hidden
+        if (greeted) feed.addView(greeting(event, alarm), style.below(18))
+        if (HomePart.CARDS !in hidden) feed.addView(tiles.view(event, alarm), style.below(14))
+        if (HomePart.COPIED !in hidden && today.justCopied()) feed.addView(copied(), style.below(10))
+        if (greeted) latest(user).forEach { feed.addView(cardViews.view(it), style.below(10)) }
+        foot.addView(shelf(HomePart.APPS !in hidden), style.below(10))
         showDock()
     }
 
-    /** The newest notifications, under the line that counts them. */
-    private fun latest(user: UserStore) = store.load().filter(user::shows).take(LATEST)
+    /** The notifications, newest first, under the line that counts them. */
+    private fun latest(user: UserStore) = store.load().filter(user::shows).take(MOST_CARDS)
 
-    private fun dateLine(day: String) =
-        style.flow().apply {
-            val date = style.clock(day, Style.Text.BODY.size)
-            date.minHeight = style.dp(48)
-            date.gravity = Gravity.CENTER_VERTICAL
-            date.setPaddingRelative(0, 0, style.dp(16), 0)
-            addView(date)
+    /** The time and the day, and beside them what the sky is doing. */
+    private fun skyCard(clock: Boolean) =
+        style.row().apply {
+            background = style.glass(SHELF_RADIUS)
+            setPadding(style.dp(20), style.dp(14), style.dp(16), style.dp(14))
+            val moment = style.column()
+            if (clock) moment.addView(style.clock(null, CLOCK_SP, thin = true))
+            val day = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMMM")
+            moment.addView(style.clock(day, Style.Text.BODY.size))
+            addView(moment, style.filling())
             val now = weather.last()
-            val words =
-                when {
-                    now != null -> {
-                        val degrees = NumberFormat.getIntegerInstance().format(now.degrees)
-                        "$degrees°, ${getString(now.sky.label)}"
-                    }
-
-                    !weather.allowed -> {
-                        getString(R.string.show_weather)
-                    }
-
-                    else -> {
-                        ""
-                    }
-                }
-            val sky = style.text(words, Style.Text.BODY, maxLines = 1)
-            sky.minHeight = style.dp(48)
-            sky.gravity = Gravity.CENTER_VERTICAL
-            if (!weather.allowed) {
-                sky.setOnClickListener {
+            if (now != null) {
+                val degrees = NumberFormat.getIntegerInstance().format(now.degrees)
+                val words = getString(now.sky.label).replaceFirstChar(Char::titlecase)
+                addView(sky(now.sky, "$degrees°", words))
+            } else if (!weather.allowed) {
+                val ask = style.text(getString(R.string.show_weather), Style.Text.BODY, maxLines = 2)
+                ask.minHeight = style.dp(48)
+                ask.gravity = Gravity.CENTER_VERTICAL
+                ask.setOnClickListener {
                     requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), WEATHER_REQUEST)
                 }
+                addView(ask)
             }
-            sky.setPaddingRelative(0, 0, style.dp(2), 0)
-            addView(sky)
         }
+
+    /** The sign for the weather, moving as the weather does, over the degrees. */
+    private fun sky(
+        kind: Sky,
+        degrees: String,
+        words: String,
+    ) = style.column().apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        val moving = AnimationDrawable()
+        kind.frames.forEach { moving.addFrame(style.icon(it, style.ink, SKY_DP), FRAME_MILLIS) }
+        val sign = ImageView(context)
+        sign.setImageDrawable(moving)
+        sign.scaleType = ImageView.ScaleType.FIT_CENTER
+        if (ValueAnimator.areAnimatorsEnabled()) sign.post { moving.start() }
+        addView(sign, LinearLayout.LayoutParams(style.dp(SKY_DP), style.dp(SKY_DP)))
+        addView(style.text(degrees, Style.Text.HEADLINE, Style.Weight.STRONG, maxLines = 1))
+        addView(style.text(words, Style.Text.CAPTION, maxLines = 1))
+        contentDescription = "$words, $degrees"
+    }
 
     /** Hello, and under it the one thing worth knowing now. */
     private fun greeting(
@@ -420,56 +471,6 @@ class HomeActivity : Activity() {
     }
 
     /** What is coming, and the battery where there is nothing to say: never an empty card. */
-    private fun tiles(
-        event: Today.Event?,
-        alarm: Long?,
-    ): View {
-        val next =
-            when {
-                !today.calendarAllowed -> {
-                    tile(R.string.next_event, "+", getString(R.string.allow_calendar)) {
-                        requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), CALENDAR_REQUEST)
-                    }
-                }
-
-                event != null -> {
-                    tile(R.string.next_event, time(event.begin), event.title) { openCalendar() }
-                }
-
-                else -> {
-                    null
-                }
-            }
-        val wake =
-            alarm?.let {
-                val day = DateFormat.format("EEEE", it).toString()
-                tile(R.string.alarm_label, time(it), day) { open(Intent(AlarmClock.ACTION_SHOW_ALARMS)) }
-            }
-        val cards = listOfNotNull(next, wake).toMutableList()
-        if (cards.size < 2) {
-            val level = NumberFormat.getPercentInstance().format(today.battery() / 100.0)
-            cards += tile(R.string.battery_label, level, "") { open(Intent(Intent.ACTION_POWER_USAGE_SUMMARY)) }
-        }
-        return style.row().apply {
-            isBaselineAligned = false
-            cards.forEachIndexed { at, card -> addView(card, style.filling(Style.MATCH, gap = if (at == 0) 0 else 10)) }
-        }
-    }
-
-    private fun tile(
-        label: Int,
-        value: String,
-        note: String,
-        onClick: () -> Unit,
-    ) = style.column().apply {
-        background = style.glass(TILE_RADIUS)
-        setPaddingRelative(style.dp(22), style.dp(16), style.dp(18), style.dp(16))
-        addView(style.text(getString(label), Style.Text.CAPTION, Style.Weight.STRONG, style.muted))
-        addView(style.figure(value))
-        addView(style.text(note, Style.Text.SMALL, tint = style.muted, maxLines = 2))
-        setOnClickListener { onClick() }
-    }
-
     private fun copied() =
         style.panelRow().apply {
             val words = style.column()
@@ -541,9 +542,19 @@ class HomeActivity : Activity() {
             addView(search, style.filling(style.dp(56)))
         }
 
-    private fun time(at: Long) = DateFormat.getTimeFormat(this).format(Date(at))
+    private val tiles by lazy {
+        val permissions =
+            object : Tiles.Permissions {
+                override fun calendar() =
+                    requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), CALENDAR_REQUEST)
 
-    private fun openCalendar() = open(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR))
+                override fun location() =
+                    requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), WEATHER_REQUEST)
+            }
+        Tiles(this, style, permissions, ::show)
+    }
+
+    private fun time(at: Long) = DateFormat.getTimeFormat(this).format(Date(at))
 
     private fun askCopied() {
         startActivity(
@@ -601,18 +612,22 @@ class HomeActivity : Activity() {
 
     private companion object {
         const val SETTLE_MILLIS = 500L
-        const val TILE_RADIUS = 28
         const val SHELF_RADIUS = 36
         const val HOUSE_DP = 14
         const val DOTS_DP = 20
-        const val LATEST = 3
+
+        // ponytail: every card is a view; a recycling list if more than these are ever wanted here.
+        const val MOST_CARDS = 50
         const val ASSISTANTS = 5
         const val CALENDAR_REQUEST = 1
         const val WEATHER_REQUEST = 2
         val MORNING = 5..11
         val AFTERNOON = 12..17
         val EVENING = 18..22
-        const val CLOCK_SP = 88f
+        const val CLOCK_SP = 64f
+        const val SKY_DP = 52
+        const val FRAME_MILLIS = 450
+        const val REBUILD_MILLIS = 700L
         const val OVER_PICTURE = 0.25f
         const val SWIPE_DP = 96
     }

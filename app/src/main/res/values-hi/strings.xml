@@ -153,7 +153,7 @@
     <string name="first_page">पहला पेज</string>
     <string name="part_clock">घड़ी</string>
     <string name="part_greeting">अभिवादन</string>
-    <string name="part_cards">अगला और बैटरी</string>
+    <string name="part_cards">कार्ड</string>
     <string name="pages">पेज</string>
     <string name="app_names">आइकन के नीचे नाम</string>
     <string name="arrange_again">पेज फिर से सजाएँ</string>
@@ -254,4 +254,5 @@
     <string name="year">साल</string>
     <string name="no_such_day">ऐसा कोई दिन नहीं</string>
     <string name="todo_hint">हर पंक्ति में एक काम</string>
+    <string name="free_space">खाली जगह</string>
 </resources>

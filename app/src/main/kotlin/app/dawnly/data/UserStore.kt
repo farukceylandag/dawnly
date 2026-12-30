@@ -34,6 +34,19 @@ data class BasketItem(
 /** What the first home page can show or leave out. */
 enum class HomePart { CLOCK, GREETING, CARDS, COPIED, APPS }
 
+/** What one of the two small cards on the home screen shows. */
+enum class HomeTile(
+    val label: Int,
+) {
+    AUTO(R.string.automatic),
+    EVENT(R.string.next_event),
+    ALARM(R.string.alarm_label),
+    BATTERY(R.string.battery_label),
+    WEATHER(R.string.weather),
+    NOTIFICATIONS(R.string.today),
+    STORAGE(R.string.free_space),
+}
+
 /** What a swipe down or a double tap on the home screen can do. */
 enum class HomeGesture(
     val label: Int,
@@ -238,6 +251,13 @@ class UserStore(
     var hiddenApps: Set<String>
         get() = preferences.getStringSet(HIDDEN_APPS, null).orEmpty()
         set(value) = preferences.edit().putStringSet(HIDDEN_APPS, value).apply()
+
+    var homeTiles: List<HomeTile>
+        get() {
+            val names = preferences.getString(HOME_TILES, null).orEmpty().split(',')
+            return List(2) { at -> HomeTile.entries.firstOrNull { it.name == names.getOrNull(at) } ?: HomeTile.AUTO }
+        }
+        set(value) = preferences.edit().putString(HOME_TILES, value.joinToString(",") { it.name }).apply()
 
     fun shows(card: Card) = card.group.name !in hiddenGroups && card.packageName !in hiddenApps
 
@@ -446,6 +466,7 @@ class UserStore(
         const val LAST_QUESTION_AT = "lastQuestionAt"
         const val APPS = "apps"
         const val WELCOMED = "welcomed"
+        const val HOME_TILES = "homeTiles"
         const val HIDDEN_DRAWER = "hiddenFromDrawer"
         const val SHELF_OF = "shelfOf"
         const val FOLDERS = "folders"

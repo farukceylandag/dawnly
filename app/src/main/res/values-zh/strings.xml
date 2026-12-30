@@ -150,7 +150,7 @@
     <string name="first_page">首页</string>
     <string name="part_clock">时钟</string>
     <string name="part_greeting">问候语</string>
-    <string name="part_cards">日程与电量</string>
+    <string name="part_cards">卡片</string>
     <string name="pages">页面</string>
     <string name="app_names">图标下的名称</string>
     <string name="arrange_again">重新排列页面</string>
@@ -251,4 +251,5 @@
     <string name="year">年</string>
     <string name="no_such_day">没有这一天</string>
     <string name="todo_hint">每行一件事</string>
+    <string name="free_space">可用空间</string>
 </resources>

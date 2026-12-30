@@ -28,6 +28,7 @@ import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
@@ -184,6 +185,35 @@ class Style(
             .setStartDelay(minOf(place, LAST_DELAYED) * STEP_MILLIS)
             .setDuration(ARRIVE_MILLIS)
             .start()
+    }
+
+    /** [page] drops out of sight, then what [filled] puts in it comes down from above, one by one. */
+    fun refill(
+        page: View,
+        filled: () -> List<View>,
+    ) {
+        page
+            .animate()
+            .translationY(dp(FALL_DP).toFloat())
+            .alpha(0f)
+            .setStartDelay(0)
+            .setDuration(FALL_MILLIS)
+            .withEndAction {
+                page.translationY = 0f
+                page.alpha = 1f
+                filled().forEachIndexed { place, view ->
+                    view.alpha = 0f
+                    view.translationY = -dp(DROP_DP).toFloat()
+                    view
+                        .animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .setStartDelay(minOf(place, LAST_DELAYED) * STEP_MILLIS)
+                        .setDuration(DROP_MILLIS)
+                        .setInterpolator(OvershootInterpolator())
+                        .start()
+                }
+            }.start()
     }
 
     fun text(
@@ -778,6 +808,10 @@ class Style(
         private const val TILE_PADDING = 5
         private const val LAST_DELAYED = 8
         private const val STEP_MILLIS = 35L
+        private const val FALL_DP = 90
+        private const val FALL_MILLIS = 180L
+        private const val DROP_DP = 48
+        private const val DROP_MILLIS = 340L
         private const val ARRIVE_MILLIS = 260L
         private const val FIELD_LINES = 6
     }

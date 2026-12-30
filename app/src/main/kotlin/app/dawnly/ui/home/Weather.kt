@@ -42,9 +42,12 @@ class Weather(
 
     /** Calls [onNew] on the main thread when a newer reading has arrived. */
     @SuppressLint("MissingPermission")
-    fun refresh(onNew: () -> Unit) {
+    fun refresh(
+        onNew: () -> Unit,
+        atOnce: Boolean = false,
+    ) {
         val now = System.currentTimeMillis()
-        if (!allowed || now - kept.getLong(AT, 0) < FRESH_MILLIS || now - asked < RETRY_MILLIS) return
+        if (!allowed || (!atOnce && now - kept.getLong(AT, 0) < FRESH_MILLIS) || now - asked < RETRY_MILLIS) return
         asked = now
         val places = context.getSystemService(LocationManager::class.java)
         // An old fix may be another city.

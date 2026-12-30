@@ -1,6 +1,5 @@
 package app.dawnly.ui.news
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -8,28 +7,26 @@ import android.content.pm.LauncherApps
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
-import android.os.Bundle
 import android.os.Process
 import android.text.format.DateUtils
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
-import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
 import app.dawnly.R
+import app.dawnly.data.Card
 import app.dawnly.data.CardStore
 import app.dawnly.data.Feeds
 import app.dawnly.data.UserStore
 import app.dawnly.ui.CardViews
+import app.dawnly.ui.PullScroll
 import app.dawnly.ui.Style
 import app.dawnly.ui.open
 import app.dawnly.ui.redraw
 import app.dawnly.ui.showSheet
-import kotlin.math.abs
+import app.dawnly.ui.swipeAway
 
 /**
  * The page before the first home page: stories from the feeds the owner added, and what chosen news apps
@@ -45,20 +42,29 @@ class NewsPage(
     private val list =
         style.column().apply { setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(24)) }
 
-    val view =
-        ScrollView(activity).apply {
+    val view: ScrollView =
+        PullScroll(activity) {
+            style.refill(list) {
+                feeds.refresh(::show, atOnce = true)
+                redrawn()
+                (0 until list.childCount).map(list::getChildAt)
+            }
+        }.apply {
             addView(list)
             setOnScrollChangeListener { _, _, _, _, _ -> list.redraw() }
         }
 
     private var shown = ""
 
-    fun refresh() = feeds.refresh(::show)
+    fun refresh(atOnce: Boolean = false) = feeds.refresh(::show, atOnce)
 
     fun hideAgain() {
         cards.hideAgain()
         shown = ""
     }
+
+    /** An app uses a key again for its next message, which is not the one swiped away. */
+    private fun id(card: Card) = "${card.key} ${card.time}"
 
     private fun redrawn() {
         shown = ""
@@ -66,9 +72,11 @@ class NewsPage(
     }
 
     fun show() {
+        // A rebuild would take a card from under the finger that drags it.
+        if ((0 until list.childCount).any { list.getChildAt(it).translationX != 0f }) return
         val chosen = user.newsApps
         val gone = feeds.gone
-        val sent = CardStore(activity).load().filter { it.packageName in chosen && it.key !in gone }
+        val sent = CardStore(activity).load().filter { it.packageName in chosen && id(it) !in gone }
         val fed =
             feeds.sources
                 .flatMap { source -> feeds.stories(source).filter { it.link !in gone }.map { source to it } }
@@ -90,8 +98,8 @@ class NewsPage(
         list.removeAllViews()
         list.addView(header())
         val news =
-            sent.map { card -> card.time to swipeAway(cards.view(card), card.key) } +
-                fed.map { (source, story) -> story.time to swipeAway(story(story, logos[source]), story.link) }
+            sent.map { card -> card.time to dismissable(cards.view(card), id(card)) } +
+                fed.map { (source, story) -> story.time to dismissable(story(story, logos[source]), story.link) }
         if (chosen.isEmpty() && feeds.sources.isEmpty()) {
             val add =
                 style.button(activity.getString(R.string.news_sources), drawable = R.drawable.ic_add) {
@@ -116,88 +124,16 @@ class NewsPage(
         return top
     }
 
-    private fun dismiss(
-        card: View,
-        id: String,
-    ) {
-        list.removeView(card)
-        feeds.dismiss(id)
-        redrawn()
-    }
-
     /** Swiped toward the side with no further page, a card goes; the other way still turns the page. */
-    @SuppressLint("ClickableViewAccessibility")
-    private fun swipeAway(
+    private fun dismissable(
         card: View,
         id: String,
     ): View {
-        val slop = ViewConfiguration.get(activity).scaledTouchSlop
-        var startX = 0f
-        var startY = 0f
-        var dragging = false
-        card.setOnTouchListener { view, event ->
-            val away = if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
-            val across = (event.rawX - startX) * away
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    startX = event.rawX
-                    startY = event.rawY
-                    dragging = false
-                }
-
-                MotionEvent.ACTION_MOVE -> {
-                    if (!dragging && across > slop && across > abs(event.rawY - startY)) {
-                        dragging = true
-                        view.isPressed = false
-                        view.parent.requestDisallowInterceptTouchEvent(true)
-                    }
-                    if (dragging) {
-                        view.translationX = maxOf(across, 0f) * away
-                        view.alpha = 1f - maxOf(across, 0f) / view.width
-                    }
-                }
-
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    if (dragging && event.actionMasked == MotionEvent.ACTION_UP && across > view.width / AWAY) {
-                        view
-                            .animate()
-                            .translationX(view.width.toFloat() * away)
-                            .alpha(0f)
-                            .withEndAction { dismiss(view, id) }
-                            .start()
-                    } else if (dragging) {
-                        view
-                            .animate()
-                            .translationX(0f)
-                            .alpha(1f)
-                            .start()
-                    }
-                }
-            }
-            dragging
+        card.swipeAway(bothWays = false) {
+            list.removeView(card)
+            feeds.dismiss(id)
+            redrawn()
         }
-        card.accessibilityDelegate =
-            object : View.AccessibilityDelegate() {
-                override fun onInitializeAccessibilityNodeInfo(
-                    host: View,
-                    info: AccessibilityNodeInfo,
-                ) {
-                    super.onInitializeAccessibilityNodeInfo(host, info)
-                    info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS)
-                }
-
-                override fun performAccessibilityAction(
-                    host: View,
-                    action: Int,
-                    args: Bundle?,
-                ): Boolean {
-                    if (action != AccessibilityNodeInfo.ACTION_DISMISS) {
-                        return super.performAccessibilityAction(host, action, args)
-                    }
-                    dismiss(host, id)
-                    return true
-                }
-            }
         return card
     }
 
@@ -358,6 +294,5 @@ class NewsPage(
         const val LOGO_DP = 24
         const val MARK_DP = 22
         const val MOST = 40
-        const val AWAY = 3
     }
 }

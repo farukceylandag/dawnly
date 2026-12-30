@@ -22,6 +22,13 @@ class Pager(
 
     val count get() = row.childCount
 
+    /** Whether a touch starts on something that is dragged sideways itself. */
+    var isHeld: (MotionEvent) -> Boolean = { false }
+    private var held = false
+
+    /** The page whose outer edge leaves a drag to the card under it. */
+    var passEdge = -1
+
     /** The page most in sight. In a right to left layout page 0 is the rightmost one. */
     val current: Int
         get() {
@@ -90,10 +97,12 @@ class Pager(
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             flung = false
             downX = event.x
+            held = isHeld(event)
         } else if (event.actionMasked == MotionEvent.ACTION_MOVE) {
+            if (held) return false
             // With no page that way, the drag is left to what is under the finger.
             val across = event.x - downX
-            if (across != 0f && !canScrollHorizontally(if (across > 0) -1 else 1)) return false
+            if (current == passEdge && across != 0f && !canScrollHorizontally(if (across > 0) -1 else 1)) return false
         }
         return super.onInterceptTouchEvent(event)
     }

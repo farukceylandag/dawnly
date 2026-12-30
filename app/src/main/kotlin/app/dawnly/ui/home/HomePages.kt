@@ -334,7 +334,7 @@ class HomePages(
         if (side == turning) return
         pager.removeCallbacks(turn)
         turning = side
-        // Page 0 is the clock page: nothing is carried onto it.
+        // The page after the news is the clock page: nothing is carried onto it.
         if (side != 0 && pager.current + side >= Pager.OWN) pager.postDelayed(turn, TURN_MILLIS)
     }
 

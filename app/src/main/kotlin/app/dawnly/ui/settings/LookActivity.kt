@@ -67,18 +67,28 @@ class LookActivity : Activity() {
         val box = style.column()
         box.background = style.glass(PREVIEW_RADIUS)
         box.setPadding(style.dp(20), style.dp(14), style.dp(20), style.dp(18))
-        box.addView(style.clock(null, PREVIEW_SP, thin = true))
+        if (HomePart.CLOCK !in user.hiddenParts) box.addView(style.clock(null, PREVIEW_SP, thin = true))
         val apps = AiApps(this)
         val look = IconStyle(this)
         val row = style.row()
-        apps.shown(apps.targets(false), user.chosenApps).take(PREVIEW_APPS).forEach { name ->
-            val app = packageManager.getLaunchIntentForPackage(name)?.component ?: return@forEach
-            val icon = apps.icon(name) ?: return@forEach
-            val face = ImageView(this)
-            face.setImageDrawable(look.apply(app, icon))
-            val size = (style.dp(PREVIEW_ICON_DP) * SCALES[user.iconSize]).toInt()
-            row.addView(face, LinearLayout.LayoutParams(size, size).apply { marginEnd = style.dp(14) })
-        }
+        apps
+            .shown(apps.targets(false), user.chosenApps)
+            .take(
+                if (HomePart.APPS in
+                    user.hiddenParts
+                ) {
+                    0
+                } else {
+                    PREVIEW_APPS
+                },
+            ).forEach { name ->
+                val app = packageManager.getLaunchIntentForPackage(name)?.component ?: return@forEach
+                val icon = apps.icon(name) ?: return@forEach
+                val face = ImageView(this)
+                face.setImageDrawable(look.apply(app, icon))
+                val size = (style.dp(PREVIEW_ICON_DP) * SCALES[user.iconSize]).toInt()
+                row.addView(face, LinearLayout.LayoutParams(size, size).apply { marginEnd = style.dp(14) })
+            }
         row.addView(View(this), style.filling())
         val mic = style.iconButton(R.drawable.ic_mic, "", style.accent, style.onAccent)
         mic.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -196,6 +206,7 @@ class LookActivity : Activity() {
         HomePart.entries.forEach { part ->
             toggle(part.label, part !in user.hiddenParts) { on ->
                 user.hiddenParts = if (on) user.hiddenParts - part else user.hiddenParts + part
+                show()
             }
         }
         section(R.string.gestures)

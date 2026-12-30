@@ -15,6 +15,7 @@ import app.dawnly.ai.AiApps
 import app.dawnly.core.Group
 import app.dawnly.core.Redactor
 import app.dawnly.data.Card
+import app.dawnly.data.CardStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.panel.PanelActivity
 
@@ -22,7 +23,8 @@ import app.dawnly.ui.panel.PanelActivity
 class CardViews(
     private val activity: Activity,
     private val style: Style,
-    private val onReveal: () -> Unit,
+    /** The screen draws itself again: a sum was asked for, or a card was swiped away. */
+    private val onChange: () -> Unit,
 ) {
     private val apps = AiApps(activity)
     private val revealed = HashSet<String>()
@@ -55,10 +57,14 @@ class CardViews(
         box.setOnClickListener {
             if (hidden) {
                 revealed.add(card.key)
-                onReveal()
+                onChange()
             } else {
                 openSource(card)
             }
+        }
+        box.swipeAway(bothWays = true) {
+            CardStore(activity).remove(listOf(card.key))
+            onChange()
         }
         return box
     }

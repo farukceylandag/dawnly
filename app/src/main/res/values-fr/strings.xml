@@ -156,7 +156,7 @@
     <string name="first_page">Première page</string>
     <string name="part_clock">Horloge</string>
     <string name="part_greeting">Salutation</string>
-    <string name="part_cards">À suivre et batterie</string>
+    <string name="part_cards">Cartes</string>
     <string name="pages">Pages</string>
     <string name="app_names">Noms sous les icônes</string>
     <string name="arrange_again">Réorganiser les pages</string>
@@ -257,4 +257,5 @@
     <string name="year">Année</string>
     <string name="no_such_day">Ce jour n’existe pas</string>
     <string name="todo_hint">Une chose par ligne</string>
+    <string name="free_space">Espace libre</string>
 </resources>

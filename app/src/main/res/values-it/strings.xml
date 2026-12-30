@@ -156,7 +156,7 @@
     <string name="first_page">Prima pagina</string>
     <string name="part_clock">Orologio</string>
     <string name="part_greeting">Saluto</string>
-    <string name="part_cards">Prossimo e batteria</string>
+    <string name="part_cards">Schede</string>
     <string name="pages">Pagine</string>
     <string name="app_names">Nomi sotto le icone</string>
     <string name="arrange_again">Riordina le pagine</string>
@@ -257,4 +257,5 @@
     <string name="year">Anno</string>
     <string name="no_such_day">Quel giorno non esiste</string>
     <string name="todo_hint">Una cosa per riga</string>
+    <string name="free_space">Spazio libero</string>
 </resources>

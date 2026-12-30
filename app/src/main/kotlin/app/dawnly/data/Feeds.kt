@@ -166,12 +166,15 @@ class Feeds(
     }
 
     /** Asks again for what is older than a quarter of an hour; [onNew] runs on the main thread. */
-    fun refresh(onNew: () -> Unit) {
+    fun refresh(
+        onNew: () -> Unit,
+        atOnce: Boolean = false,
+    ) {
         val now = System.currentTimeMillis()
         // A feed without its icon is asked again once, however fresh its stories are.
         val old =
             sources.filter {
-                now - kept.getLong(AT + it, 0) > FRESH_MILLIS || (!logoFile(it).exists() && sought.add(it))
+                atOnce || now - kept.getLong(AT + it, 0) > FRESH_MILLIS || (!logoFile(it).exists() && sought.add(it))
             }
         if (old.isEmpty()) return
         // Marked first, so that a redraw while they are on the way asks nothing twice.

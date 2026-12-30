@@ -150,7 +150,7 @@
     <string name="first_page">最初のページ</string>
     <string name="part_clock">時計</string>
     <string name="part_greeting">あいさつ</string>
-    <string name="part_cards">次の予定とバッテリー</string>
+    <string name="part_cards">カード</string>
     <string name="pages">ページ</string>
     <string name="app_names">アイコンの下の名前</string>
     <string name="arrange_again">ページを並べ直す</string>
@@ -251,4 +251,5 @@
     <string name="year">年</string>
     <string name="no_such_day">その日付はありません</string>
     <string name="todo_hint">1行に1件</string>
+    <string name="free_space">空き容量</string>
 </resources>

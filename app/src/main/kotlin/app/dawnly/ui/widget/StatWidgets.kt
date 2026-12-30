@@ -160,18 +160,10 @@ class BatteryWidget : StatWidget() {
     }
 }
 
-class WeatherWidget : StatWidget() {
-    override fun face(context: Context): Face {
-        val name = context.getString(R.string.weather)
-        // The home screen asks for the weather; this shows what it last heard.
-        val now = Weather(context).last() ?: return Face(name, glyph(Sky.CLOUDY), "–", tap = home(context))
-        val degrees = NumberFormat.getIntegerInstance().format(now.degrees)
-        val sky = context.getString(now.sky.label).replaceFirstChar(Char::titlecase)
-        return Face(name, glyph(now.sky), "$degrees°", sky, home(context))
-    }
-
-    private fun glyph(sky: Sky) =
-        when (sky) {
+/** The drawings of each kind of weather, to be shown in turn. */
+val Sky.frames: List<Int>
+    get() =
+        when (this) {
             Sky.CLEAR -> listOf(R.drawable.ic_sun_a, R.drawable.ic_sun_b)
             Sky.CLOUDY -> listOf(R.drawable.ic_cloud_a, R.drawable.ic_cloud_b)
             Sky.FOG -> listOf(R.drawable.ic_fog_a, R.drawable.ic_fog_b)
@@ -179,6 +171,16 @@ class WeatherWidget : StatWidget() {
             Sky.SNOW -> listOf(R.drawable.ic_snow_a, R.drawable.ic_snow_b, R.drawable.ic_snow_c)
             Sky.STORM -> listOf(R.drawable.ic_storm_a, R.drawable.ic_storm_b)
         }
+
+class WeatherWidget : StatWidget() {
+    override fun face(context: Context): Face {
+        val name = context.getString(R.string.weather)
+        // The home screen asks for the weather; this shows what it last heard.
+        val now = Weather(context).last() ?: return Face(name, Sky.CLOUDY.frames, "–", tap = home(context))
+        val degrees = NumberFormat.getIntegerInstance().format(now.degrees)
+        val sky = context.getString(now.sky.label).replaceFirstChar(Char::titlecase)
+        return Face(name, now.sky.frames, "$degrees°", sky, home(context))
+    }
 }
 
 class MusicWidget : StatWidget() {

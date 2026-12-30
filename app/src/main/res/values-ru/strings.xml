@@ -159,7 +159,7 @@
     <string name="first_page">Первая страница</string>
     <string name="part_clock">Часы</string>
     <string name="part_greeting">Приветствие</string>
-    <string name="part_cards">Дальше и батарея</string>
+    <string name="part_cards">Карточки</string>
     <string name="pages">Страницы</string>
     <string name="app_names">Названия под значками</string>
     <string name="arrange_again">Разложить страницы заново</string>
@@ -260,4 +260,5 @@
     <string name="year">Год</string>
     <string name="no_such_day">Такого дня нет</string>
     <string name="todo_hint">По делу в строке</string>
+    <string name="free_space">Свободное место</string>
 </resources>

@@ -165,7 +165,7 @@
     <string name="first_page">الصفحة الأولى</string>
     <string name="part_clock">الساعة</string>
     <string name="part_greeting">التحية</string>
-    <string name="part_cards">التالي والبطارية</string>
+    <string name="part_cards">البطاقات</string>
     <string name="pages">الصفحات</string>
     <string name="app_names">الأسماء تحت الأيقونات</string>
     <string name="arrange_again">إعادة ترتيب الصفحات</string>
@@ -266,4 +266,5 @@
     <string name="year">السنة</string>
     <string name="no_such_day">لا يوجد يوم كهذا</string>
     <string name="todo_hint">أمر في كل سطر</string>
+    <string name="free_space">المساحة الحرة</string>
 </resources>
