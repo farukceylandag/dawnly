@@ -197,4 +197,8 @@
     <string name="link_saved">Ссылка сохранена в чатах</string>
     <string name="sent_pictures">Картинки</string>
     <string name="clear_history">Очистить историю</string>
+    <string name="charging">Заряжается</string>
+    <string name="music">Музыка</string>
+    <string name="nothing_playing">Ничего не играет</string>
+    <string name="play_pause">Играть или пауза</string>
 </resources>

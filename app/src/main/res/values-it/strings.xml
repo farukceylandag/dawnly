@@ -194,4 +194,8 @@
     <string name="link_saved">Link salvato nelle chat</string>
     <string name="sent_pictures">Immagini</string>
     <string name="clear_history">Cancella cronologia</string>
+    <string name="charging">In carica</string>
+    <string name="music">Musica</string>
+    <string name="nothing_playing">Niente in riproduzione</string>
+    <string name="play_pause">Riproduci o metti in pausa</string>
 </resources>

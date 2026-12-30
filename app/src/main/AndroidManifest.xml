@@ -201,5 +201,53 @@
             android:authorities="${applicationId}.images"
             android:exported="false"
             android:grantUriPermissions="true" />
+
+        <receiver
+            android:name=".ui.widget.NextWidget"
+            android:exported="false"
+            android:label="@string/next_event">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/stat_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.BatteryWidget"
+            android:exported="false"
+            android:label="@string/battery_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/stat_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.WeatherWidget"
+            android:exported="false"
+            android:label="@string/weather">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/stat_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.MusicWidget"
+            android:exported="false"
+            android:label="@string/music">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/stat_widget" />
+        </receiver>
     </application>
 </manifest>

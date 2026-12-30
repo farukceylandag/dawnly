@@ -188,4 +188,8 @@
     <string name="link_saved">链接已保存到聊天</string>
     <string name="sent_pictures">图片</string>
     <string name="clear_history">清除历史</string>
+    <string name="charging">充电中</string>
+    <string name="music">音乐</string>
+    <string name="nothing_playing">当前没有播放</string>
+    <string name="play_pause">播放或暂停</string>
 </resources>

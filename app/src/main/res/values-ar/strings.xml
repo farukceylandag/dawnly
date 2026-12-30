@@ -203,4 +203,8 @@
     <string name="link_saved">حُفظ الرابط في المحادثات</string>
     <string name="sent_pictures">صور</string>
     <string name="clear_history">مسح السجل</string>
+    <string name="charging">يشحن</string>
+    <string name="music">الموسيقى</string>
+    <string name="nothing_playing">لا شيء قيد التشغيل</string>
+    <string name="play_pause">تشغيل أو إيقاف</string>
 </resources>

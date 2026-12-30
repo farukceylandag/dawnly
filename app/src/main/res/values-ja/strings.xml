@@ -188,4 +188,8 @@
     <string name="link_saved">リンクをチャットに保存しました</string>
     <string name="sent_pictures">画像</string>
     <string name="clear_history">履歴を消去</string>
+    <string name="charging">充電中</string>
+    <string name="music">音楽</string>
+    <string name="nothing_playing">再生していません</string>
+    <string name="play_pause">再生または一時停止</string>
 </resources>

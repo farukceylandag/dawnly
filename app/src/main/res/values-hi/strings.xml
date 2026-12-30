@@ -191,4 +191,8 @@
     <string name="link_saved">लिंक चैट में सहेजा गया</string>
     <string name="sent_pictures">तस्वीरें</string>
     <string name="clear_history">इतिहास मिटाएँ</string>
+    <string name="charging">चार्ज हो रहा है</string>
+    <string name="music">संगीत</string>
+    <string name="nothing_playing">कुछ नहीं चल रहा</string>
+    <string name="play_pause">चलाएँ या रोकें</string>
 </resources>

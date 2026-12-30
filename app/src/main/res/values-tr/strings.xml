@@ -191,4 +191,8 @@
     <string name="link_saved">Bağlantı sohbetlere kaydedildi</string>
     <string name="sent_pictures">Resimler</string>
     <string name="clear_history">Geçmişi sil</string>
+    <string name="charging">Şarj oluyor</string>
+    <string name="music">Müzik</string>
+    <string name="nothing_playing">Bir şey çalmıyor</string>
+    <string name="play_pause">Oynat veya durdur</string>
 </resources>

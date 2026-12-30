@@ -194,4 +194,8 @@
     <string name="link_saved">Link salvo nas conversas</string>
     <string name="sent_pictures">Imagens</string>
     <string name="clear_history">Apagar histórico</string>
+    <string name="charging">Carregando</string>
+    <string name="music">Música</string>
+    <string name="nothing_playing">Nada tocando</string>
+    <string name="play_pause">Tocar ou pausar</string>
 </resources>

@@ -194,4 +194,8 @@
     <string name="link_saved">Lien enregistré dans les discussions</string>
     <string name="sent_pictures">Images</string>
     <string name="clear_history">Effacer l’historique</string>
+    <string name="charging">En charge</string>
+    <string name="music">Musique</string>
+    <string name="nothing_playing">Rien en lecture</string>
+    <string name="play_pause">Lire ou mettre en pause</string>
 </resources>

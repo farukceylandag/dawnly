@@ -40,6 +40,7 @@ import app.dawnly.ui.photoFile
 import app.dawnly.ui.redraw
 import app.dawnly.ui.showWallpaperIfChosen
 import app.dawnly.ui.today.TodayActivity
+import app.dawnly.ui.widget.StatWidgets
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Date
@@ -121,7 +122,13 @@ class HomeActivity : Activity() {
         data: Intent?,
     ) = widgets.onResult(requestCode, resultCode)
 
+    private fun freshWeather() {
+        StatWidgets.update(this)
+        show()
+    }
+
     override fun onResume() {
+        StatWidgets.update(this)
         super.onResume()
         // The accent is read when a screen is made.
         if (look() != made) return recreate()
@@ -129,7 +136,7 @@ class HomeActivity : Activity() {
         show()
         // The other pages are out of sight: they are built once the first one is on the glass.
         pager.post { pages.show() }
-        weather.refresh(::show)
+        weather.refresh(::freshWeather)
     }
 
     /** Everything a screen reads once, when it is made. */
@@ -468,7 +475,7 @@ class HomeActivity : Activity() {
             open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         }
         show()
-        weather.refresh(::show)
+        weather.refresh(::freshWeather)
     }
 
     private fun phone() = getSystemService(TelecomManager::class.java).defaultDialerPackage
