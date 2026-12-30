@@ -96,8 +96,9 @@ class Style(
             ?.let { paleEnough(it.toArgb()) }
 
     private fun picture(): Drawable {
-        val photo = UserStore(context).background == Background.PHOTO
-        return (if (photo) PhotoDrawable.kept(context) else null) ?: ColorDrawable(WASH)
+        val chosen = UserStore(context).background
+        val photo = if (chosen == Background.PHOTO) PhotoDrawable.kept(context) else null
+        return photo ?: ColorDrawable(if (chosen == Background.GLASS) CLEAR else WASH)
     }
 
     /** The sunrise behind a screen, or with a [radius] the thicker glass of a sheet. */

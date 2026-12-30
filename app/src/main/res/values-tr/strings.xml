@@ -223,4 +223,5 @@
     <string name="feed_address">Site veya RSS adresi</string>
     <string name="feed_add">Ekle</string>
     <string name="feed_failed">Bu adreste akış bulunamadı</string>
+    <string name="background_glass">Cam</string>
 </resources>

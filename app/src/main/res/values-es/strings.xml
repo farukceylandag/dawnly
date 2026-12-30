@@ -226,4 +226,5 @@
     <string name="feed_address">Dirección del sitio o del canal</string>
     <string name="feed_add">Añadir</string>
     <string name="feed_failed">No se encontró ningún canal en esa dirección</string>
+    <string name="background_glass">Cristal</string>
 </resources>

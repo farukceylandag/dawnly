@@ -223,4 +223,5 @@
     <string name="feed_address">Adresse von Feed oder Seite</string>
     <string name="feed_add">Hinzufügen</string>
     <string name="feed_failed">Unter dieser Adresse gibt es keinen Feed</string>
+    <string name="background_glass">Glas</string>
 </resources>

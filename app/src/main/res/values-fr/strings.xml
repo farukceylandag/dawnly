@@ -226,4 +226,5 @@
     <string name="feed_address">Adresse du site ou du flux</string>
     <string name="feed_add">Ajouter</string>
     <string name="feed_failed">Aucun flux à cette adresse</string>
+    <string name="background_glass">Verre</string>
 </resources>

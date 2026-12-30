@@ -24,17 +24,29 @@ import kotlin.concurrent.thread
 import kotlin.math.sqrt
 
 /** What the home screen and the app list stand on, when it is not the sunrise. */
-enum class Background { SUNRISE, WALLPAPER, PHOTO }
+enum class Background { SUNRISE, WALLPAPER, PHOTO, GLASS }
 
 /** A pale wash that keeps dark words readable on any picture. */
 const val WASH = 0x99FFF3EC.toInt()
+
+/** Barely white: with the wallpaper blurred behind it, this reads as a sheet of clear glass. */
+const val CLEAR = 0x73FFFFFF
+
+private const val BLUR_DP = 24
 
 fun photoFile(context: Context) = File(context.filesDir, "background.jpg")
 
 /** The phone's own wallpaper shows through a window that asks for it. */
 fun Activity.showWallpaperIfChosen() {
-    if (UserStore(this).background != Background.WALLPAPER) return
+    val chosen = UserStore(this).background
+    if (chosen != Background.WALLPAPER && chosen != Background.GLASS) return
     window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
+    if (chosen == Background.GLASS) {
+        // Phones that cannot blur show the wallpaper sharp under the same pale glass.
+        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        window.attributes =
+            window.attributes.apply { blurBehindRadius = (BLUR_DP * resources.displayMetrics.density).toInt() }
+    }
     window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 }
 

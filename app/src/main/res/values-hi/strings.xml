@@ -223,4 +223,5 @@
     <string name="feed_address">साइट या फ़ीड का पता</string>
     <string name="feed_add">जोड़ें</string>
     <string name="feed_failed">उस पते पर कोई फ़ीड नहीं मिली</string>
+    <string name="background_glass">काँच</string>
 </resources>

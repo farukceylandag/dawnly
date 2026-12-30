@@ -72,32 +72,31 @@ class LookActivity : Activity() {
         list.addView(swatches, style.below(8))
 
         section(R.string.background)
-        // Each tone of glass is a choice of its own, then the phone's wallpaper and a photo.
-        val names = Tone.entries.map { it.label } + listOf(R.string.background_wallpaper, R.string.background_photo)
-        val chosen =
-            if (user.background == Background.SUNRISE) {
-                user.tone.ordinal
-            } else {
-                Tone.entries.size + user.background.ordinal - 1
-            }
-        choices(names.map(::getString), chosen) { at ->
-            val tone = Tone.entries.getOrNull(at)
-            val choice = if (tone != null) Background.SUNRISE else Background.entries[at - Tone.entries.size + 1]
+        // The tones of glass are dots of colour; what is not a colour has a name.
+        val sunrise = user.background == Background.SUNRISE
+        val tones = style.row()
+        Tone.entries.forEach { tone ->
+            val picked = sunrise && user.tone == tone
+            val swatch =
+                style.swatch(getColor(tone.one), picked, getString(tone.label)) {
+                    user.tone = tone
+                    stand(Background.SUNRISE)
+                }
+            tones.addView(swatch, style.filling(style.dp(SWATCH_DP)))
+        }
+        list.addView(tones, style.below(8))
+        val others =
+            listOf(
+                Background.GLASS to R.string.background_glass,
+                Background.WALLPAPER to R.string.background_wallpaper,
+                Background.PHOTO to R.string.background_photo,
+            )
+        choices(others.map { getString(it.second) }, others.indexOfFirst { it.first == user.background }) { at ->
             // A photo is chosen by picking one, also when it is already the choice.
-            if (choice == Background.PHOTO) {
-                pickPhoto()
-            } else {
-                if (tone != null) user.tone = tone
-                user.background = choice
-                choices++
-                photoFile(this).delete()
-                StatWidgets.update(this)
-                TodayWidget.update(this)
-                recreate()
-            }
+            if (others[at].first == Background.PHOTO) pickPhoto() else stand(others[at].first)
         }
         // The phone's own wallpaper is already wherever the phone puts it.
-        if (user.background != Background.WALLPAPER) {
+        if (user.background == Background.SUNRISE || user.background == Background.PHOTO) {
             val lock = style.chip(getString(R.string.lock_screen), R.drawable.ic_check, false) { confirmLockScreen() }
             list.addView(style.flow().apply { addView(lock) }, style.below(8))
         }
@@ -170,6 +169,15 @@ class LookActivity : Activity() {
             user.home = user.home?.refit()
             show()
         }
+    }
+
+    private fun stand(background: Background) {
+        user.background = background
+        choices++
+        photoFile(this).delete()
+        StatWidgets.update(this)
+        TodayWidget.update(this)
+        recreate()
     }
 
     private fun pickPhoto() {

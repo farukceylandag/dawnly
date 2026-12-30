@@ -229,4 +229,5 @@
     <string name="feed_address">Адрес сайта или ленты</string>
     <string name="feed_add">Добавить</string>
     <string name="feed_failed">По этому адресу ленты нет</string>
+    <string name="background_glass">Стекло</string>
 </resources>

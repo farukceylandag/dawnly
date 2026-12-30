@@ -220,4 +220,5 @@
     <string name="feed_address">网站或订阅源地址</string>
     <string name="feed_add">添加</string>
     <string name="feed_failed">该地址没有找到订阅源</string>
+    <string name="background_glass">玻璃</string>
 </resources>

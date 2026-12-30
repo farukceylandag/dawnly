@@ -235,4 +235,5 @@
     <string name="feed_address">عنوان الموقع أو الخلاصة</string>
     <string name="feed_add">إضافة</string>
     <string name="feed_failed">لم يُعثر على خلاصة في هذا العنوان</string>
+    <string name="background_glass">زجاج</string>
 </resources>
