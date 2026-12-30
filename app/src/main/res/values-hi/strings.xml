@@ -162,4 +162,5 @@
     <string name="app_names">आइकन के नीचे नाम</string>
     <string name="arrange_again">पेज फिर से सजाएँ</string>
     <string name="arrange_warning">पेजों के आपके फ़ोल्डर और विजेट बदल दिए जाएँगे।</string>
+    <string name="part_apps">ऐप शॉर्टकट</string>
 </resources>

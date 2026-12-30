@@ -175,7 +175,7 @@ class Style(
         setBounds(0, 0, dp(size), dp(size))
     }
 
-    /** A button with an icon and, unless the text is empty, a word. */
+    /** A button with a word, an icon (0 for none), or both. */
     fun chip(
         value: CharSequence,
         drawable: Int,
@@ -186,9 +186,11 @@ class Style(
         val tint = if (selected) onAccent else ink
         return text(value, Text.SMALL, if (selected) Weight.STRONG else Weight.MEDIUM, tint).apply {
             // An app's own icon keeps its colours; ours take the text colour.
-            val mark = picture?.apply { setBounds(0, 0, dp(22), dp(22)) } ?: icon(drawable, tint, 17)
+            val mark =
+                picture?.apply { setBounds(0, 0, dp(22), dp(22)) }
+                    ?: if (drawable == 0) null else icon(drawable, tint, 17)
             setCompoundDrawablesRelative(mark, null, null, null)
-            compoundDrawablePadding = if (value.isEmpty()) 0 else dp(7)
+            compoundDrawablePadding = if (value.isEmpty() || mark == null) 0 else dp(7)
             gravity = Gravity.CENTER_VERTICAL
             minHeight = dp(48)
             setPaddingRelative(dp(13), dp(8), dp(14), dp(8))

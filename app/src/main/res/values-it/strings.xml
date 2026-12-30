@@ -165,4 +165,5 @@
     <string name="app_names">Nomi sotto le icone</string>
     <string name="arrange_again">Riordina le pagine</string>
     <string name="arrange_warning">Cartelle e widget sulle pagine verranno sostituiti.</string>
+    <string name="part_apps">Scorciatoie alle app</string>
 </resources>

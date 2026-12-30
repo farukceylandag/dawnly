@@ -79,7 +79,7 @@ class LookActivity : Activity() {
                 HomePart.GREETING -> R.string.part_greeting
                 HomePart.CARDS -> R.string.part_cards
                 HomePart.COPIED -> R.string.copied_title
-                HomePart.APPS -> R.string.your_ai_apps
+                HomePart.APPS -> R.string.part_apps
             }
 
     private fun section(title: Int) = list.addView(style.label(getString(title)), style.below(18))

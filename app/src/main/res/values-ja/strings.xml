@@ -159,4 +159,5 @@
     <string name="app_names">アイコンの下の名前</string>
     <string name="arrange_again">ページを並べ直す</string>
     <string name="arrange_warning">ページのフォルダとウィジェットは置き換えられます。</string>
+    <string name="part_apps">アプリのショートカット</string>
 </resources>

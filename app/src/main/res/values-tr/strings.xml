@@ -162,4 +162,5 @@
     <string name="app_names">Simge altında adlar</string>
     <string name="arrange_again">Sayfaları yeniden diz</string>
     <string name="arrange_warning">Sayfalardaki klasörlerin ve widget’ların yerine yenisi konacak.</string>
+    <string name="part_apps">Uygulama kısayolları</string>
 </resources>

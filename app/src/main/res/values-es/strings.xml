@@ -165,4 +165,5 @@
     <string name="app_names">Nombres bajo los iconos</string>
     <string name="arrange_again">Reordenar las páginas</string>
     <string name="arrange_warning">Se sustituirán tus carpetas y widgets de las páginas.</string>
+    <string name="part_apps">Accesos a apps</string>
 </resources>
