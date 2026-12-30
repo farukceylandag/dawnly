@@ -68,6 +68,8 @@ class UserStore(
             if (!all.has(HOME)) return false
             all.keys().asSequence().filter { it !in NOT_KEPT }.forEach { key ->
                 val one = all.getJSONObject(key)
+                // A file from elsewhere may say anything: a value of another kind would fail at every start.
+                if (one.getString("t") != KINDS[key]) return@forEach
                 when (one.getString("t")) {
                     "s" -> {
                         editor.putString(key, one.getString("v"))
@@ -79,10 +81,6 @@ class UserStore(
 
                     "i" -> {
                         editor.putInt(key, one.getInt("v"))
-                    }
-
-                    "l" -> {
-                        editor.putLong(key, one.getLong("v"))
                     }
 
                     "set" -> {
@@ -102,7 +100,7 @@ class UserStore(
     }
 
     var columns: Int
-        get() = preferences.getInt(COLUMNS, Grid.columns)
+        get() = preferences.getInt(COLUMNS, FEWEST).coerceIn(FEWEST, MOST)
         set(value) {
             preferences.edit().putInt(COLUMNS, value).apply()
             Grid.columns = value
@@ -110,11 +108,11 @@ class UserStore(
 
     /** 0 small, 1 as usual, 2 large. */
     var iconSize: Int
-        get() = preferences.getInt(ICON_SIZE, 1)
+        get() = preferences.getInt(ICON_SIZE, 1).coerceIn(0, 2)
         set(value) = preferences.edit().putInt(ICON_SIZE, value).apply()
 
     var nameSize: Int
-        get() = preferences.getInt(NAME_SIZE, 1)
+        get() = preferences.getInt(NAME_SIZE, 1).coerceIn(0, 2)
         set(value) = preferences.edit().putInt(NAME_SIZE, value).apply()
 
     /** Kept one day: it may quote a notification. */
@@ -209,6 +207,11 @@ class UserStore(
                             json.getInt("width"),
                             json.getInt("height"),
                         )
+                    }.filter {
+                        (it.widget != null || it.apps.isNotEmpty()) &&
+                            it.page in 0 until MOST_PAGES &&
+                            it.width >= 1 && it.height >= 1 && it.x >= 0 && it.y >= 0 &&
+                            it.x + it.width <= MOST && it.y + it.height <= Grid.ROWS
                     }
                 // Pages kept before rows counted from the top of the screen sat against its bottom edge.
                 if (preferences.getBoolean(ANCHORED, false)) kept else kept.toBottom()
@@ -343,6 +346,9 @@ class UserStore(
     }
 
     private companion object {
+        const val FEWEST = 4
+        const val MOST = 5
+        const val MOST_PAGES = 100
         const val LAST_QUESTION = "lastQuestion"
         val NOT_KEPT = setOf("lastQuestion", "lastQuestionAt", "pendingWidget")
         const val LAST_QUESTION_AT = "lastQuestionAt"
@@ -371,5 +377,39 @@ class UserStore(
         const val HIDDEN_APPS = "hiddenApps"
         const val COMMANDS = "commands"
         const val BASKET = "basket"
+
+        /** What each setting is stored as. A backup is held to this. */
+        val KINDS =
+            mapOf(
+                BACKGROUND to "s",
+                TONE to "s",
+                DEGREES to "s",
+                SKY_CHOICE to "s",
+                LAST_SHELF to "s",
+                FOLDERS to "s",
+                HOME to "s",
+                COMMANDS to "s",
+                BASKET to "s",
+                "iconShape" to "s",
+                "iconPack" to "s",
+                SKY to "b",
+                DOTS to "b",
+                APP_NAMES to "b",
+                WELCOMED to "b",
+                ANCHORED to "b",
+                COLUMNS to "i",
+                ICON_SIZE to "i",
+                NAME_SIZE to "i",
+                ACCENT to "i",
+                APPS to "set",
+                HIDDEN_GROUPS to "set",
+                HIDDEN_APPS to "set",
+                HIDDEN_DRAWER to "set",
+                HIDDEN_PARTS to "set",
+                SHELF_OF to "set",
+                "hiddenOnCards" to "set",
+                "feeds" to "set",
+                "newsApps" to "set",
+            )
     }
 }

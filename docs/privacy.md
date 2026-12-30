@@ -13,7 +13,9 @@
 - One-time codes are masked before saving. Money amounts are hidden on screen until tapped.
 - Text or images reach an AI app only when you tap send; that app's own terms then apply.
 - If you allow the calendar, the home screen reads today's next event to show it. It is not stored.
-- "Back up to a file" writes your settings, home layout and saved commands to a file you choose. It holds
-  no notifications, chats or anything you sent.
+- "Back up to a file" writes your settings, home layout, saved commands, basket, feeds and app choices as
+  plain text to the file you choose, which may be a cloud folder. It holds no notifications or chats.
+- The now playing widget shows the track, artist and cover that your player publishes, read through
+  notification access. The next event widget shows your calendar's next entry. Neither is stored.
 - The home screen sees that something was copied, not what, until you tap to ask about it.
 - The microphone is used from your tap until you stop it or stay quiet, through the phone's speech service.

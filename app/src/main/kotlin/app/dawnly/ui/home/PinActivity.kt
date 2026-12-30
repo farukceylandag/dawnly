@@ -36,19 +36,15 @@ class PinActivity : Activity() {
                 }
             }
         if (request == null || name == null || !request.isValid) return finish()
-        showSheet(style, name) { body, close ->
+        // Closing the sheet any way leaves this see-through screen with nothing to do.
+        showSheet(style, name, ::finish) { body, close ->
             val yes =
                 style.button(getString(R.string.add_to_home), drawable = R.drawable.ic_check) {
                     if (!add(request)) Toast.makeText(this, R.string.app_refused, Toast.LENGTH_LONG).show()
                     close()
-                    finish()
                 }
             body.addView(yes, style.below(16))
-            val no =
-                style.button(getString(R.string.cancel), primary = false) {
-                    close()
-                    finish()
-                }
+            val no = style.button(getString(R.string.cancel), primary = false) { close() }
             body.addView(no, style.below(4))
         }
     }

@@ -16,6 +16,7 @@ import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.core.Group
 import app.dawnly.data.UserStore
+import app.dawnly.data.readAtMost
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
 import app.dawnly.ui.label
@@ -163,11 +164,7 @@ class SettingsActivity : Activity() {
         try {
             val text =
                 contentResolver.openInputStream(file)?.use {
-                    it
-                        .readBytes()
-                        .takeIf { read ->
-                            read.size <= LARGEST
-                        }?.decodeToString()
+                    it.readAtMost(LARGEST)?.decodeToString()
                 }
             text != null && user.restore(text)
         } catch (_: IOException) {

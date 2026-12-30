@@ -73,7 +73,8 @@ class IconStyle(
         fun icon(app: ComponentName): Drawable? {
             val drawable = drawables[app] ?: return null
             val id = resources.getIdentifier(drawable, "drawable", name)
-            return if (id == 0) null else resources.getDrawable(id, null)
+            // A broken pack must not take the home screen with it.
+            return if (id == 0) null else runCatching { resources.getDrawable(id, null) }.getOrNull()
         }
     }
 

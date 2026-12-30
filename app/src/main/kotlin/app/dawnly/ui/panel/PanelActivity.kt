@@ -231,6 +231,8 @@ class PanelActivity :
             mic.setOnTouchListener { view, event ->
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
+                        // A finger that drifts while talking must not pull the panel away.
+                        view.parent.requestDisallowInterceptTouchEvent(true)
                         view.isPressed = true
                         listen()
                     }

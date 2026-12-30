@@ -70,10 +70,31 @@ class Feeds(
                 runCatching { URL(base, path).toString() }
                     .getOrNull()
                     ?.let(::fetchBytes)
-                    ?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                    ?.let(::picture)
                     ?.takeIf { it.width >= SMALLEST }
             } ?: return
-        logoFile(source).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // Written aside first, so that a full disk leaves no half picture behind.
+        val aside = File(context.filesDir, "icon.new")
+        try {
+            aside.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            aside.renameTo(logoFile(source))
+        } catch (_: IOException) {
+            aside.delete()
+        }
+    }
+
+    /** An icon scaled down as it is read: a small file can still name an enormous picture. */
+    private fun picture(bytes: ByteArray): Bitmap? {
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, size)
+        val most = maxOf(size.outWidth, size.outHeight)
+        if (most <= 0) return null
+        val options =
+            BitmapFactory.Options().apply {
+                inSampleSize =
+                    Integer.highestOneBit(maxOf(most / WIDEST, 1)) * if (most > WIDEST) 2 else 1
+            }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
     }
 
     private fun iconsNamedBy(page: String): List<String> =
@@ -123,7 +144,7 @@ class Feeds(
                 page = fetch(named)
             }
             val stories = page?.let(::parse).orEmpty()
-            stories.firstOrNull()?.let { keepLogo(found, it.link) }
+            keepLogo(found, siteOf(found, stories))
             context.mainExecutor.execute {
                 if (stories.isNotEmpty()) {
                     user.feeds = user.feeds + found
@@ -144,8 +165,10 @@ class Feeds(
         thread {
             old.forEach { source ->
                 val stories = fetch(source)?.let(::parse).orEmpty()
+                // Nothing came, perhaps without a network: ask again next time.
+                if (stories.isEmpty()) kept.edit().remove(AT + source).apply()
                 if (stories.isNotEmpty()) {
-                    keepLogo(source, stories.first().link)
+                    keepLogo(source, siteOf(source, stories))
                     context.mainExecutor.execute {
                         keep(source, stories)
                         onNew()
@@ -195,12 +218,12 @@ class Feeds(
             link?.connectTimeout = TIMEOUT_MILLIS
             link?.readTimeout = TIMEOUT_MILLIS
             link?.setRequestProperty("User-Agent", "Dawnly")
-            val bytes = link?.inputStream?.use { it.readBytes() }
-            // Feeds and icons are small; anything far larger is something else.
-            bytes?.takeIf { it.size <= LARGEST }
+            val bytes = link?.inputStream?.use { it.readAtMost(LARGEST) }
+            bytes
         } catch (_: IOException) {
             null
-        } catch (_: SecurityException) {
+        } catch (_: RuntimeException) {
+            // A mistyped address or a refused request: either way there is nothing to show.
             null
         }
 
@@ -222,12 +245,21 @@ class Feeds(
         return runCatching { URL(URL(address), href.replace("&amp;", "&")).toString() }.getOrNull()
     }
 
+    /** The page each feed says it belongs to, by the feed's title. */
+    private val sites = HashMap<String, String>()
+
+    private fun siteOf(
+        address: String,
+        stories: List<Story>,
+    ): String = stories.firstOrNull()?.let { sites[it.source] }?.takeIf { it.startsWith("http") } ?: address
+
     private fun parse(text: String): List<Story> {
         val stories = ArrayList<Story>()
         try {
             val parser = XmlPullParserFactory.newInstance().newPullParser()
             parser.setInput(text.reader())
             var source = ""
+            var site = ""
             var title = ""
             var link = ""
             var time = 0L
@@ -235,8 +267,9 @@ class Feeds(
             while (parser.next() != XmlPullParser.END_DOCUMENT) {
                 if (parser.eventType == XmlPullParser.END_TAG && parser.name in ENTRIES) {
                     inside = false
-                    if (title.isNotEmpty() && link.startsWith("http")) {
+                    if (title.isNotEmpty() && (link.startsWith("https://") || link.startsWith("http://"))) {
                         stories.add(Story(title, link, source, time))
+                        sites[source] = site
                     }
                 }
                 if (parser.eventType != XmlPullParser.START_TAG) continue
@@ -262,9 +295,15 @@ class Feeds(
                         val kind = parser.getAttributeValue(null, "rel")
                         if (href == null) {
                             val words = parser.nextText().trim()
-                            if (inside) link = words
+                            if (inside) {
+                                link = words
+                            } else if (site.isEmpty()) {
+                                site = words
+                            }
                         } else if (inside && (kind == null || kind == "alternate")) {
                             link = href
+                        } else if (!inside && kind == "alternate" && site.isEmpty()) {
+                            site = href
                         }
                     }
 
@@ -297,6 +336,7 @@ class Feeds(
         val ENTRIES = setOf("item", "entry")
         const val AT = "seen "
         const val SMALLEST = 32
+        const val WIDEST = 256
         const val TOUCH = 180
         const val TRIES = 4
         val LOGOS = listOf("/apple-touch-icon.png", "/favicon.ico")

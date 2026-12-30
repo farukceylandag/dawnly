@@ -53,7 +53,11 @@ class NewsActivity : Activity() {
         super.onPause()
     }
 
+    /** Kept across redraws, so that a new headline does not throw the reader back to the top. */
+    private var screen: ScrollView? = null
+
     private fun show() {
+        val read = screen?.scrollY ?: 0
         val top = style.row()
         val title = style.text(getString(R.string.news), Style.Text.DISPLAY, Style.Weight.STRONG)
         top.addView(title, style.filling())
@@ -67,8 +71,8 @@ class NewsActivity : Activity() {
         val chosen = user.newsApps
         val sent = CardStore(this).load().filter { it.packageName in chosen }.map { it.time to cards.view(it) }
         val logos = feeds.sources.associateWith(feeds::logo)
-        val read = feeds.sources.flatMap { source -> feeds.stories(source).map { it.time to story(it, logos[source]) } }
-        val news = (sent + read).sortedByDescending { it.first }
+        val fed = feeds.sources.flatMap { source -> feeds.stories(source).map { it.time to story(it, logos[source]) } }
+        val news = (sent + fed).sortedByDescending { it.first }
         if (chosen.isEmpty() && feeds.sources.isEmpty()) {
             val add =
                 style.button(getString(R.string.news_sources), drawable = R.drawable.ic_add) { chooseSources() }
@@ -80,7 +84,7 @@ class NewsActivity : Activity() {
         }
         news.forEach { list.addView(it.second, style.below(8)) }
 
-        val screen =
+        val page =
             ScrollView(this).apply {
                 addView(list)
                 background = style.backdrop()
@@ -91,7 +95,9 @@ class NewsActivity : Activity() {
                     insets
                 }
             }
-        setPullableContent(screen)
+        screen = page
+        setPullableContent(page)
+        page.post { page.scrollTo(0, read) }
         showWallpaperIfChosen()
     }
 

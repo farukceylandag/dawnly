@@ -48,6 +48,7 @@ fun Style.sheetHolder(
 fun Activity.showSheet(
     style: Style,
     title: CharSequence,
+    onClosed: () -> Unit = {},
     content: (body: LinearLayout, close: () -> Unit) -> Unit,
 ) {
     val dialog = Dialog(this, R.style.Theme_Dawnly_Modal)
@@ -56,6 +57,7 @@ fun Activity.showSheet(
     heading.setPaddingRelative(style.dp(6), style.dp(6), style.dp(6), 0)
     body.addView(heading)
     content(body, dialog::dismiss)
+    dialog.setOnDismissListener { onClosed() }
     dialog.setTitle(title)
     dialog.setContentView(style.sheetHolder(body, dialog::dismiss))
     dialog.window?.setLayout(Style.MATCH, Style.MATCH)
