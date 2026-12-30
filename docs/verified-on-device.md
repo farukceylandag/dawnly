@@ -15,6 +15,8 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 - After a restart the notification listener bound by itself once the phone was unlocked.
 
 ## Not checked yet
+- On screen, since 0.1.0: the news page and feeds, clear glass widgets and ground, tones, icon shapes and
+  packs, sizes and columns, pull down to close, backup and restore, "add to home screen" requests.
 - The notification listener after many hours, and what it costs the battery.
 - TalkBack.
 - A release APK installed on a phone; the phone runs the debug build.

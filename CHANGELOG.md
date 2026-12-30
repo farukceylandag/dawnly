@@ -1,5 +1,17 @@
 # Changes
 
+## Unreleased
+- A news page left of the home screen: RSS and Atom feeds with each site's icon, and the notifications of
+  news apps you choose.
+- Four more widgets (next event, battery, weather, now playing), drawn as clear glass, and "add to home
+  screen" requests from other apps.
+- Seven rows a page, widgets you can place anywhere and resize, four or five columns, icon and name size.
+- Icon shapes, icon packs, and an accent taken from the wallpaper.
+- Sea, mint and lilac tones beside sunrise, and a clear glass ground over the wallpaper.
+- Screens and pop-ups close when pulled down.
+- Settings can be saved to a file and restored.
+- The app's icon opens the home screen.
+
 ## 0.1.0, 2026-12-30
 - Share panel for text, images and voice, with saved commands, a basket and a second opinion.
 - Chats: a page of cards for each AI app with what you sent, its notifications and saved chat links.

@@ -1,6 +1,8 @@
 # Privacy
-- The only thing the app itself fetches is the weather, from open-meteo.com, after you allow your rough
-  location. The request holds the location rounded to about 10 km and nothing else. Notifications are never sent.
+- The app itself fetches two things, both only if you turn them on. The weather comes from open-meteo.com
+  after you allow your rough location; the request holds the location rounded to about 10 km and nothing else.
+  The news feeds you add, and each site's icon, come from those sites, which see your IP address as any
+  visit would. Headlines are kept on the phone. Notifications are never sent.
 - Notification cards are kept on the phone for three days, 200 at most, and are not backed up.
 - Shared images are copied so the AI app can read them, and deleted after a day unless in the basket
   (checked when the panel opens).
@@ -11,5 +13,7 @@
 - One-time codes are masked before saving. Money amounts are hidden on screen until tapped.
 - Text or images reach an AI app only when you tap send; that app's own terms then apply.
 - If you allow the calendar, the home screen reads today's next event to show it. It is not stored.
+- "Back up to a file" writes your settings, home layout and saved commands to a file you choose. It holds
+  no notifications, chats or anything you sent.
 - The home screen sees that something was copied, not what, until you tap to ask about it.
 - The microphone is used from your tap until you stop it or stay quiet, through the phone's speech service.

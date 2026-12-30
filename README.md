@@ -21,8 +21,10 @@
 - **Chats.** A page of cards for each AI app: what you sent from Dawnly, its notifications and the shared
   chat links you saved. You choose what goes on a card. It cannot read the other app's own chat list.
 - **Home screen.** Pages, folders, an app list with groups, other apps' widgets and shortcuts, a count of new
-  notifications on each icon, moving weather behind the glass, your wallpaper or photo on every screen.
-- **Widgets and tiles.** Ask bar, clock, Today, and Quick Settings tiles.
+  notifications on each icon, icon shapes and packs, moving weather behind the glass, four tones of glass or
+  your wallpaper or photo on every screen.
+- **News.** Swipe past the first page for the feeds you add (RSS or Atom) and your news apps' headlines.
+- **Widgets and tiles.** Ask bar, clock, Today, next event, battery, weather, now playing, and Quick Settings tiles.
 - **Saved commands** and a basket for collecting several things before asking.
 
 <p align="center">
@@ -32,7 +34,7 @@
 </p>
 
 ## Install
-There is no published build yet. Build it yourself:
+Take the APK from the [releases page](https://github.com/farukceylandag/dawnly/releases), or build it yourself:
 
     python scripts/check.py
     python scripts/device.py install
@@ -48,7 +50,7 @@ You need a JDK 17 or newer and the Android SDK. See `playbooks/build.md`.
 ## What to know first
 - Notification access lets an app read every notification. Dawnly keeps cards on the phone and sends none of them.
 - Text and images reach an AI app only when you tap send. That app's terms then apply.
-- The only request Dawnly makes itself is for the weather, if you allow your rough location.
+- Dawnly itself fetches only the weather, if you allow your rough location, and the news feeds you add.
 
 The details are in [docs/privacy.md](docs/privacy.md).
 
