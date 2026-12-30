@@ -1,6 +1,6 @@
 # Changes
 
-## 0.2.0, not released yet
+## 0.1.0, not released yet
 - Share panel for text, images and voice, with saved commands, a basket and a second opinion.
 - Chats: a page of cards for each AI app with what you sent, its notifications and saved chat links.
 - Lock screen picture from the glass ground and the current sky.
