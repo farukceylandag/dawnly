@@ -14,7 +14,14 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 - Widget placed on the home screen, the Quick Settings tile and dictation by voice, tried by the owner.
 - After a restart the notification listener bound by itself once the phone was unlocked.
 
+## The app list as a page
+- Reached by swiping left, swiping up and the search button, which also opens the keyboard. Typing narrows
+  the list; Back clears it, then goes home.
+- News page with real feeds, the share panel, Chats, Settings and the home screen's cards with test data.
+- A swiped card stays away after the app is stopped. Large text (1.3) on the home screen.
+
 ## Not checked yet
+- On the app list page: dragging an app onto another, "Add to home", contacts in search, hidden apps.
 - On screen, since 0.1.0: the news page and feeds, clear glass widgets and ground, tones, icon shapes and
   packs, sizes and columns, pull down to close, backup and restore, "add to home screen" requests.
 - The notification listener after many hours, and what it costs the battery.

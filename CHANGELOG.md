@@ -1,6 +1,10 @@
 # Changes
 
 ## Unreleased
+- The app list is now the page right of home, with search at its top. It replaces the pages of folders that
+  were laid out by themselves; pages with widgets stay.
+- The home screen shows the time and weather in one card, two cards you pick, and new notifications you can
+  swipe away. Pull down to refresh.
 - A news page left of the home screen: RSS and Atom feeds with each site's icon, and the notifications of
   news apps you choose.
 - Four more widgets (next event, battery, weather, now playing), drawn as clear glass, and "add to home
