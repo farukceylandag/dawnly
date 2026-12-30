@@ -3,6 +3,7 @@ package app.dawnly.ui.home
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -40,6 +41,7 @@ import app.dawnly.ui.photoFile
 import app.dawnly.ui.redraw
 import app.dawnly.ui.showWallpaperIfChosen
 import app.dawnly.ui.today.TodayActivity
+import app.dawnly.ui.welcome.WelcomeActivity
 import app.dawnly.ui.widget.StatWidgets
 import java.text.NumberFormat
 import java.util.Calendar
@@ -99,9 +101,12 @@ class HomeActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-            ) { pager.show(0) }
+            ) { back() }
         }
         DawnlyListener.reconnect(this)
+        if (savedInstanceState == null && !UserStore(this).welcomed) {
+            startActivity(Intent(this, WelcomeActivity::class.java))
+        }
     }
 
     override fun onStart() {
@@ -242,7 +247,13 @@ class HomeActivity : Activity() {
     @Deprecated("Replaced by the back callback above")
     @Suppress("MissingSuperCall")
     @SuppressLint("GestureBackNavigation")
-    override fun onBackPressed() = pager.show(0)
+    override fun onBackPressed() = back()
+
+    /** As the phone's home there is nowhere further back than the first page; opened as an app there is. */
+    private fun back() {
+        val roles = getSystemService(RoleManager::class.java)
+        if (pager.current == 0 && !roles.isRoleHeld(RoleManager.ROLE_HOME)) finish() else pager.show(0)
+    }
 
     private fun show() {
         val user = UserStore(this)

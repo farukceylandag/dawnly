@@ -37,7 +37,6 @@ import app.dawnly.ui.sheetBody
 import app.dawnly.ui.sheetHolder
 import app.dawnly.ui.tint
 import app.dawnly.ui.today.TodayActivity
-import app.dawnly.ui.welcome.WelcomeActivity
 import java.util.Locale
 
 /** The bottom sheet every entry point opens: pick what to do, pick an AI, send. */
@@ -80,10 +79,6 @@ class PanelActivity :
         if (savedInstanceState == null) receive(intent) else restore(savedInstanceState)
         build()
         if (savedInstanceState != null) return
-        // Only when opened from the icon: a share or a tile should not be interrupted.
-        if (intent.action == Intent.ACTION_MAIN && !user.welcomed) {
-            startActivity(Intent(this, WelcomeActivity::class.java))
-        }
         if (intent.getBooleanExtra(EXTRA_TALK, false)) input.post(::listen)
         if (intent.getBooleanExtra(EXTRA_TODAY, false)) openToday()
     }
