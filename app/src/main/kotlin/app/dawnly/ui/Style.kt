@@ -2,10 +2,13 @@ package app.dawnly.ui
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.text.InputType
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -108,6 +111,7 @@ class Style(
             setPaddingRelative(dp(13), dp(8), dp(14), dp(8))
             background = rounded(if (selected) accent else surface, 16)
             setOnClickListener(onClick)
+            isSelected = selected
         }
     }
 
@@ -126,12 +130,80 @@ class Style(
         minimumHeight = dp(56)
     }
 
+    /** A wide button. The primary one is filled, the other is just words. */
+    fun button(
+        value: CharSequence,
+        primary: Boolean = true,
+        onClick: (View) -> Unit,
+    ) = text(value, Text.BODY, Weight.STRONG, if (primary) onPrimary else ink).apply {
+        gravity = Gravity.CENTER
+        if (primary) background = rounded(this@Style.primary, BUTTON_RADIUS)
+        minHeight = dp(48)
+        setOnClickListener(onClick)
+    }
+
+    fun field(
+        hint: CharSequence,
+        value: String = "",
+        minLines: Int = 1,
+        maxLines: Int = FIELD_LINES,
+    ) = EditText(context).apply {
+        setText(value)
+        this.hint = hint
+        setTextColor(ink)
+        setHintTextColor(muted)
+        typeface = regular
+        textSize = Text.BODY.size
+        this.minLines = minLines
+        this.maxLines = maxLines
+        gravity = Gravity.TOP
+        inputType =
+            InputType.TYPE_CLASS_TEXT or
+            InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+            if (maxLines > 1) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        background = rounded(surface, 20)
+        setPadding(dp(16), dp(12), dp(16), dp(12))
+    }
+
+    /** A frosted row that holds other views. */
+    fun panelRow() =
+        row().apply {
+            background = rounded(surface, 20)
+            minimumHeight = dp(56)
+            setPaddingRelative(dp(14), dp(4), dp(6), dp(4))
+        }
+
+    /** A row the user ticks on and off. */
+    fun choice(
+        value: CharSequence,
+        picture: Drawable?,
+        selected: Boolean,
+        onClick: (View) -> Unit,
+    ) = text(value, Text.BODY, if (selected) Weight.STRONG else Weight.REGULAR).apply {
+        picture?.setBounds(0, 0, dp(32), dp(32))
+        val mark = if (selected) icon(R.drawable.ic_check, ink, 22) else null
+        setCompoundDrawablesRelative(picture, null, mark, null)
+        compoundDrawablePadding = dp(12)
+        gravity = Gravity.CENTER_VERTICAL
+        minHeight = dp(56)
+        setPaddingRelative(dp(12), dp(8), dp(16), dp(8))
+        background = rounded(surface, 20).apply { if (selected) setStroke(dp(2), accent) }
+        this.isSelected = selected
+        setOnClickListener(onClick)
+    }
+
+    fun flow() = FlowLayout(context)
+
     fun row() = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
 
     fun column() = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
     /** Full width, with a gap above. */
-    fun below(gap: Int) = LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(gap) }
+    fun below(
+        gap: Int,
+        height: Int = WRAP,
+    ) = LinearLayout.LayoutParams(MATCH, height).apply { topMargin = dp(gap) }
 
     /** Own size, with a gap before. */
     fun after(gap: Int) = LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = dp(gap) }
@@ -147,5 +219,7 @@ class Style(
     companion object {
         const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
+        private const val BUTTON_RADIUS = 26
+        private const val FIELD_LINES = 6
     }
 }

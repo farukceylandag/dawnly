@@ -5,6 +5,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class SorterTest {
+    @Test
+    fun aBankMessageStaysMoney() {
+        val sorter = Sorter(AppCatalog.parse("money com.bank"))
+        assertEquals(Group.MONEY, sorter.sort(NotificationShape("com.bank", category = "msg")))
+    }
+
     private val sorter = Sorter(AppCatalog.bundled())
 
     @Test

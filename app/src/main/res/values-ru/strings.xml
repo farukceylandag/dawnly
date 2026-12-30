@@ -34,7 +34,6 @@
     <string name="basket_is_empty">Корзина пуста. Добавьте через +</string>
     <string name="basket">Корзина</string>
     <string name="empty">Очистить</string>
-    <string name="close">Закрыть</string>
     <string name="no_speech">На телефоне нет распознавания речи</string>
     <string name="listening">Слушаю…</string>
     <string name="voice_failed">Не расслышал, повторите</string>

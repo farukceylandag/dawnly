@@ -1,7 +1,9 @@
 package app.dawnly.ai
 
+import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.webkit.MimeTypeMap
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -14,8 +16,13 @@ class ImageStore(
 
     /** Returns the stored file name, or null when the image cannot be read. */
     fun copy(source: Uri): String? {
+        // A file path or our own provider would let another app make us send our own private files.
+        if (source.scheme != ContentResolver.SCHEME_CONTENT) return null
+        if (source.authority == "${context.packageName}.images") return null
+        val type = context.contentResolver.getType(source)
+        if (type?.startsWith("image/") != true) return null
         folder.mkdirs()
-        val extension = if (context.contentResolver.getType(source)?.contains("png") == true) "png" else "jpg"
+        val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(type) ?: "jpg"
         val name = "${System.nanoTime()}.$extension"
         return try {
             context.contentResolver.openInputStream(source)?.use { input ->

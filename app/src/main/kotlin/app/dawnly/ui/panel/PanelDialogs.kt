@@ -1,57 +1,77 @@
 package app.dawnly.ui.panel
 
 import android.app.Activity
-import android.app.AlertDialog
-import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.data.BasketItem
 import app.dawnly.data.Command
 import app.dawnly.ui.Style
+import app.dawnly.ui.showSheet
 
-/** The panel's pop-ups. Each one reports the user's choice and changes nothing itself. */
+/** The panel's pop-ups. Each one reports the user's choice and changes nothing outside itself. */
 class PanelDialogs(
     private val activity: Activity,
     private val style: Style,
     private val apps: AiApps,
 ) {
-    fun newCommand(onSave: (name: String, prompt: String) -> Unit) {
-        val name = EditText(activity).apply { setHint(R.string.command_name_hint) }
-        val prompt =
-            EditText(activity).apply {
-                setHint(R.string.command_prompt_hint)
-                minLines = 2
+    /** [targets] are the AI apps a command can be tied to; an empty pick means whichever is selected. */
+    fun newCommand(
+        targets: List<String>,
+        current: String,
+        onSave: (Command) -> Unit,
+    ) {
+        activity.showSheet(style, activity.getString(R.string.command_new)) { body, close ->
+            val name = style.field(activity.getString(R.string.command_name_hint), maxLines = 1)
+            val prompt = style.field(activity.getString(R.string.command_prompt_hint), minLines = 3)
+            body.addView(name, style.below(14))
+            body.addView(prompt, style.below(8))
+
+            var app = current
+            val choices = style.flow()
+            body.addView(choices, style.below(12))
+
+            fun showChoices() {
+                choices.removeAllViews()
+                targets.forEach { target ->
+                    choices.addView(
+                        style.chip(apps.name(target), R.drawable.ic_star, selected = target == app) {
+                            app = if (target == app) "" else target
+                            showChoices()
+                        },
+                    )
+                }
             }
-        val form =
-            LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(style.dp(22), style.dp(8), style.dp(22), 0)
-                addView(name)
-                addView(prompt)
-            }
-        AlertDialog
-            .Builder(activity)
-            .setTitle(R.string.command_new)
-            .setView(form)
-            .setPositiveButton(R.string.save) { _, _ ->
-                val typedName = name.text.toString().trim()
-                val typedPrompt = prompt.text.toString().trim()
-                if (typedName.isNotEmpty() && typedPrompt.isNotEmpty()) onSave(typedName, typedPrompt)
-            }.setNegativeButton(R.string.cancel, null)
-            .show()
+            showChoices()
+
+            val save =
+                style.button(activity.getString(R.string.save)) {
+                    val command = Command(name.text.toString().trim(), prompt.text.toString().trim(), app)
+                    if (command.name.isNotEmpty() && command.prompt.isNotEmpty()) {
+                        onSave(command)
+                        close()
+                    }
+                }
+            body.addView(save, style.below(16, height = style.dp(BUTTON_DP)))
+        }
     }
 
     fun deleteCommand(
         command: Command,
         onDelete: () -> Unit,
     ) {
-        AlertDialog
-            .Builder(activity)
-            .setMessage(activity.getString(R.string.command_delete_question, command.name))
-            .setPositiveButton(R.string.delete) { _, _ -> onDelete() }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        val question = activity.getString(R.string.command_delete_question, command.name)
+        activity.showSheet(style, question) { body, close ->
+            val delete =
+                style.button(activity.getString(R.string.delete)) {
+                    onDelete()
+                    close()
+                }
+            body.addView(delete, style.below(16, height = style.dp(BUTTON_DP)))
+            val cancel = style.button(activity.getString(R.string.cancel), primary = false) { close() }
+            body.addView(cancel, style.below(4, height = style.dp(BUTTON_DP)))
+        }
     }
 
     fun pickApps(
@@ -59,39 +79,89 @@ class PanelDialogs(
         chosen: Set<String>,
         onPick: (Set<String>) -> Unit,
     ) {
-        val sorted = targets.sortedBy { apps.name(it).lowercase() }
         val selected = chosen.toMutableSet()
-        AlertDialog
-            .Builder(activity)
-            .setTitle(R.string.your_ai_apps)
-            .setMultiChoiceItems(
-                sorted.map(apps::name).toTypedArray<CharSequence>(),
-                BooleanArray(sorted.size) { sorted[it] in selected },
-            ) { _, index, checked ->
-                if (checked) selected.add(sorted[index]) else selected.remove(sorted[index])
-            }.setPositiveButton(android.R.string.ok) { _, _ -> onPick(selected) }
-            .show()
+        activity.showSheet(style, activity.getString(R.string.your_ai_apps)) { body, close ->
+            val list = style.column()
+            val height = activity.resources.displayMetrics.heightPixels / 2
+            body.addView(ScrollView(activity).apply { addView(list) }, style.below(10, height = height))
+            val ordered = targets.sortedWith(compareBy({ it !in chosen }, { apps.name(it).lowercase() }))
+
+            fun showApps() {
+                list.removeAllViews()
+                ordered.forEach { target ->
+                    val row =
+                        style.choice(apps.name(target), apps.icon(target), target in selected) {
+                            if (!selected.remove(target)) selected.add(target)
+                            showApps()
+                        }
+                    list.addView(row, style.below(8))
+                }
+            }
+            showApps()
+
+            val save =
+                style.button(activity.getString(R.string.save)) {
+                    onPick(selected)
+                    close()
+                }
+            body.addView(save, style.below(16, height = style.dp(BUTTON_DP)))
+        }
     }
 
     fun basket(
         items: List<BasketItem>,
-        onSend: () -> Unit,
-        onEmpty: () -> Unit,
+        sendLabel: String,
+        onChange: (List<BasketItem>) -> Unit,
+        onSend: (List<BasketItem>) -> Unit,
     ) {
-        val images = items.count { it.image.isNotEmpty() }
-        val texts = items.map { it.text }.filter { it.isNotEmpty() }
-        val summary =
-            buildList {
-                if (images > 0) add(activity.resources.getQuantityString(R.plurals.images, images, images))
-                addAll(texts)
-            }.joinToString("\n\n")
-        AlertDialog
-            .Builder(activity)
-            .setTitle(R.string.basket)
-            .setMessage(summary)
-            .setPositiveButton(R.string.send) { _, _ -> onSend() }
-            .setNeutralButton(R.string.empty) { _, _ -> onEmpty() }
-            .setNegativeButton(R.string.close, null)
-            .show()
+        val kept = items.toMutableList()
+        activity.showSheet(style, activity.getString(R.string.basket)) { body, close ->
+            val list = style.column()
+            body.addView(list, style.below(10))
+
+            fun showItems() {
+                list.removeAllViews()
+                kept.forEach { item ->
+                    val row =
+                        itemRow(item) {
+                            kept.remove(item)
+                            onChange(kept.toList())
+                            if (kept.isEmpty()) close() else showItems()
+                        }
+                    list.addView(row, style.below(8))
+                }
+            }
+            showItems()
+
+            val send =
+                style.button(sendLabel) {
+                    close()
+                    onSend(kept)
+                }
+            body.addView(send, style.below(16, height = style.dp(BUTTON_DP)))
+            val empty =
+                style.button(activity.getString(R.string.empty), primary = false) {
+                    onChange(emptyList())
+                    close()
+                }
+            body.addView(empty, style.below(4, height = style.dp(BUTTON_DP)))
+        }
+    }
+
+    private fun itemRow(
+        item: BasketItem,
+        onRemove: () -> Unit,
+    ): LinearLayout {
+        val label = item.text.ifEmpty { activity.resources.getQuantityString(R.plurals.images, 1, 1) }
+        val row = style.panelRow()
+        row.addView(style.text(label, Style.Text.BODY, maxLines = 2), style.filling())
+        val remove = style.iconButton(R.drawable.ic_close, activity.getString(R.string.delete), fill = 0)
+        remove.setOnClickListener { onRemove() }
+        row.addView(remove, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
+        return row
+    }
+
+    private companion object {
+        const val BUTTON_DP = 56
     }
 }

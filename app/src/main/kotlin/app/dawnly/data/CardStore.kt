@@ -12,15 +12,24 @@ class CardStore(
 ) {
     private val preferences = context.getSharedPreferences("cards", Context.MODE_PRIVATE)
 
-    fun put(card: Card) {
-        preferences.edit().putString(card.key, card.toJson()).apply()
+    /** False when nothing changed, so that screens are not redrawn for a repeated update. */
+    fun put(card: Card): Boolean {
+        val json = card.toJson()
+        if (preferences.getString(card.key, null) == json) return false
+        preferences.edit().putString(card.key, json).apply()
         load() // the limits hold even if Today is never opened
+        return true
     }
 
     /** A live card ends with its notification, the others stay until they expire. */
     fun onNotificationRemoved(key: String) {
         val card = preferences.getString(key, null)?.let { fromJson(key, it) }
         if (card?.group == Group.LIVE) preferences.edit().remove(key).apply()
+    }
+
+    /** Removals that happened while the listener was not bound are never reported, so catch up. */
+    fun keepLive(active: Set<String>) {
+        load().filter { it.group == Group.LIVE && it.key !in active }.forEach { onNotificationRemoved(it.key) }
     }
 
     /** Newest first. Expired, broken and surplus cards are deleted on the way. */

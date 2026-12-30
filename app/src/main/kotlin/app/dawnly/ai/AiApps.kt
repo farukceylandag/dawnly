@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 
 /** The AI apps on the phone, reached through their share targets. */
 class AiApps(
@@ -39,6 +40,13 @@ class AiApps(
             context.packageManager.getApplicationLabel(info).toString()
         } catch (_: PackageManager.NameNotFoundException) {
             packageName
+        }
+
+    fun icon(packageName: String): Drawable? =
+        try {
+            context.packageManager.getApplicationIcon(packageName)
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
         }
 
     fun send(

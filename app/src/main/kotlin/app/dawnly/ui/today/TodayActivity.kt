@@ -23,6 +23,7 @@ import app.dawnly.core.Group
 import app.dawnly.core.Redactor
 import app.dawnly.data.Card
 import app.dawnly.data.CardStore
+import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
@@ -37,6 +38,11 @@ class TodayActivity : Activity() {
     private val expanded = HashSet<String>()
     private var hintDue = false
     private lateinit var list: LinearLayout
+    private val showHint =
+        Runnable {
+            hintDue = true
+            show()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,15 +67,13 @@ class TodayActivity : Activity() {
         hintDue = false
         show()
         // Binding takes a moment after a cold start: only then is a missing listener worth reporting.
-        list.postDelayed({
-            hintDue = true
-            show()
-        }, BIND_GRACE_MILLIS)
+        list.postDelayed(showHint, BIND_GRACE_MILLIS)
     }
 
     override fun onPause() {
         DawnlyListener.onChange = null
-        list.removeCallbacks(null)
+        list.removeCallbacks(showHint)
+        revealed.clear()
         super.onPause()
     }
 
@@ -95,6 +99,7 @@ class TodayActivity : Activity() {
             addView(
                 style.chip(getString(R.string.clear_all), R.drawable.ic_check) {
                     store.clear()
+                    UserStore(this@TodayActivity).lastQuestion = ""
                     show()
                 },
             )
@@ -126,8 +131,10 @@ class TodayActivity : Activity() {
         }
     }
 
+    private fun isSecret(card: Card) = card.group == Group.MONEY || Redactor.hasAmount("${card.title}\n${card.text}")
+
     private fun addCard(card: Card) {
-        val hidden = card.group == Group.MONEY && card.key !in revealed
+        val hidden = isSecret(card) && card.key !in revealed
         val title = if (hidden) Redactor.hideAmounts(card.title) else card.title
         val body = if (hidden) Redactor.hideAmounts(card.text) else card.text
 
@@ -145,7 +152,7 @@ class TodayActivity : Activity() {
         box.addView(words, style.filling(gap = 12))
 
         val ask = style.iconButton(R.drawable.ic_second, getString(R.string.ask_ai))
-        ask.setOnClickListener { askAbout(card) }
+        ask.setOnClickListener { askAbout(title, body) }
         box.addView(ask, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
 
         box.setOnClickListener {
@@ -170,11 +177,14 @@ class TodayActivity : Activity() {
         }
 
     /** Opens the panel filled in. Nothing is sent until the user taps send there. */
-    private fun askAbout(card: Card) {
+    private fun askAbout(
+        title: String,
+        body: String,
+    ) {
         val intent =
             Intent(this, PanelActivity::class.java)
                 .setAction(Intent.ACTION_PROCESS_TEXT)
-                .putExtra(Intent.EXTRA_PROCESS_TEXT, "${card.title}\n${card.text}")
+                .putExtra(Intent.EXTRA_PROCESS_TEXT, "$title\n$body")
         startActivity(intent)
     }
 

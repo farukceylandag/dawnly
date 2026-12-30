@@ -34,7 +34,6 @@
     <string name="basket_is_empty">Sepet boş. + ile ekle</string>
     <string name="basket">Sepet</string>
     <string name="empty">Boşalt</string>
-    <string name="close">Kapat</string>
     <string name="no_speech">Telefonda ses tanıma bulunamadı</string>
     <string name="listening">Dinliyor…</string>
     <string name="voice_failed">Anlaşılmadı, tekrar dene</string>

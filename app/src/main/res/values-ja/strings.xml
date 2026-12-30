@@ -34,7 +34,6 @@
     <string name="basket_is_empty">空です。+ で追加</string>
     <string name="basket">まとめ</string>
     <string name="empty">空にする</string>
-    <string name="close">閉じる</string>
     <string name="no_speech">この端末は音声認識に非対応</string>
     <string name="listening">聞いています…</string>
     <string name="voice_failed">聞き取れません。もう一度</string>

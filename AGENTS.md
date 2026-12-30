@@ -17,6 +17,7 @@ Changes to anything visible are also checked on a device (`playbooks/test-on-dev
 - UI text reads like a person wrote it: short and plain, no "AI" labels, no headings that repeat what the
   controls already show, natural wording in each language rather than a literal translation.
 - Colours, type, shapes and controls come from `ui/Style.kt`. Screens do not style views themselves.
+  Pop-ups use `showSheet` in `ui/Sheet.kt`, never `AlertDialog` or other system widgets.
 - Sorting rules and data belong in `core/`, with a test. Adding an app is a line in `DefaultApps.kt`.
 - Notification content never leaves the phone by itself. Nothing is sent to an AI without the user tapping send.
 - No new dependency without saying why the platform cannot do it.

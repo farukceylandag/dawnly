@@ -2,8 +2,29 @@ package app.dawnly.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class RedactorTest {
+    @Test
+    fun masksGroupedCodes() {
+        assertEquals("Code ••••", Redactor.hideCodes("Code 123-456"))
+        assertEquals("Code ••••", Redactor.hideCodes("Code 123 456"))
+    }
+
+    @Test
+    fun keepsMoneyForTheTapToShow() {
+        assertEquals("Paid 1500 TL", Redactor.hideCodes("Paid 1500 TL"))
+        assertEquals("Paid $2500", Redactor.hideCodes("Paid $2500"))
+    }
+
+    @Test
+    fun findsSumsOfMoney() {
+        assertTrue(Redactor.hasAmount("₺250 spent"))
+        assertTrue(Redactor.hasAmount("1.250,00 TL"))
+        assertFalse(Redactor.hasAmount("Meet at 5"))
+    }
+
     @Test
     fun `one-time codes are hidden`() {
         assertEquals("Kodunuz •••• paylasmayin", Redactor.hideCodes("Kodunuz 482913 paylasmayin"))

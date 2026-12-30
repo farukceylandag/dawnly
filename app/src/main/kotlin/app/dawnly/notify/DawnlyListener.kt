@@ -15,7 +15,10 @@ class DawnlyListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         isConnected = true
-        activeNotifications?.forEach(::keep)
+        activeNotifications?.let { active ->
+            store.keepLive(active.mapTo(HashSet()) { it.key })
+            active.forEach(::keep)
+        }
         onChange?.invoke()
     }
 
@@ -24,18 +27,19 @@ class DawnlyListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(notification: StatusBarNotification) {
-        keep(notification)
-        onChange?.invoke()
+        if (keep(notification)) onChange?.invoke()
     }
 
     override fun onNotificationRemoved(notification: StatusBarNotification) {
+        openIntents.remove(notification.key)
         store.onNotificationRemoved(notification.key)
+        onChange?.invoke()
     }
 
-    private fun keep(notification: StatusBarNotification) {
-        val card = reader.read(notification) ?: return
+    private fun keep(notification: StatusBarNotification): Boolean {
+        val card = reader.read(notification) ?: return false
         notification.notification.contentIntent?.let { openIntents[card.key] = it }
-        store.put(card)
+        return store.put(card)
     }
 
     companion object {

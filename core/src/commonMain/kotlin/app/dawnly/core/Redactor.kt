@@ -2,11 +2,25 @@ package app.dawnly.core
 
 /** Hides what must not be readable on a home screen. */
 object Redactor {
-    private val code = Regex("""(?<![\d.,])\d{4,8}(?!\d|[.,]\d)""")
+    private const val CURRENCY = "(?:TL|TRY|USD|EUR|GBP|₺|\\$|€|£)"
+    private val amount = Regex("(?:$CURRENCY\\s?\\d|\\d\\s?$CURRENCY(?![A-Za-z]))")
+
+    /** True when the text states a sum of money. */
+    fun hasAmount(text: String): Boolean = amount.containsMatchIn(text)
+
+    private val code = Regex("""(?<![\d.,])(?:\d{3}[ -]\d{3}|\d{4,8})(?!\d|[.,]\d)""")
+    private val currencyBefore = Regex("$CURRENCY\\s?$")
+    private val currencyAfter = Regex("^\\s?$CURRENCY(?![A-Za-z])")
     private val digit = Regex("""\d""")
 
-    /** Masks standalone 4 to 8 digit runs, which covers one-time codes. */
-    fun hideCodes(text: String): String = code.replace(text, "••••")
+    /** Masks one-time codes: 4 to 8 digits, or 3 and 3. Sums of money are left for [hideAmounts]. */
+    fun hideCodes(text: String): String =
+        code.replace(text) { match ->
+            val money =
+                currencyBefore.containsMatchIn(text.substring(0, match.range.first)) ||
+                    currencyAfter.containsMatchIn(text.substring(match.range.last + 1))
+            if (money) match.value else "••••"
+        }
 
     /** Masks every digit, used for money until the card is tapped. */
     fun hideAmounts(text: String): String = digit.replace(text, "•")

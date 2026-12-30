@@ -34,7 +34,6 @@
     <string name="basket_is_empty">Cesto vuoto. Aggiungi con +</string>
     <string name="basket">Cesto</string>
     <string name="empty">Svuota</string>
-    <string name="close">Chiudi</string>
     <string name="no_speech">Nessun riconoscimento vocale sul telefono</string>
     <string name="listening">In ascolto…</string>
     <string name="voice_failed">Non ho capito, riprova</string>

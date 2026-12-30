@@ -34,7 +34,6 @@
     <string name="basket_is_empty">Panier vide. Ajoutez avec +</string>
     <string name="basket">Panier</string>
     <string name="empty">Vider</string>
-    <string name="close">Fermer</string>
     <string name="no_speech">Aucune reconnaissance vocale sur ce téléphone</string>
     <string name="listening">Écoute…</string>
     <string name="voice_failed">Pas compris, réessayez</string>

@@ -34,7 +34,6 @@
     <string name="basket_is_empty">Korb ist leer. Mit + hinzufügen</string>
     <string name="basket">Korb</string>
     <string name="empty">Leeren</string>
-    <string name="close">Schließen</string>
     <string name="no_speech">Keine Spracherkennung auf diesem Gerät</string>
     <string name="listening">Ich höre zu…</string>
     <string name="voice_failed">Nicht verstanden, erneut versuchen</string>

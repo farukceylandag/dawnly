@@ -34,7 +34,6 @@
     <string name="basket_is_empty">टोकरी खाली है। + से जोड़ें</string>
     <string name="basket">टोकरी</string>
     <string name="empty">खाली करें</string>
-    <string name="close">बंद करें</string>
     <string name="no_speech">इस फ़ोन में स्पीच पहचान नहीं है</string>
     <string name="listening">सुन रहा हूँ…</string>
     <string name="voice_failed">समझ नहीं आया, फिर कोशिश करें</string>

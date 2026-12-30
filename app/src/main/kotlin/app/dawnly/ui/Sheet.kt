@@ -1,0 +1,58 @@
+package app.dawnly.ui
+
+import android.app.Activity
+import android.app.Dialog
+import android.graphics.Insets
+import android.view.Gravity
+import android.view.View
+import android.view.WindowInsets
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import app.dawnly.R
+
+/** The card at the bottom of the screen that the panel and every pop-up are drawn on. */
+fun Style.sheetBody(): LinearLayout =
+    column().apply {
+        setPadding(dp(16), dp(14), dp(16), dp(18))
+        background = glow(SHEET_RADIUS)
+        isClickable = true
+    }
+
+/** Full screen holder that keeps [body] at the bottom, above the keyboard. A tap outside closes it. */
+fun Style.sheetHolder(
+    body: View,
+    onOutside: () -> Unit,
+): View {
+    val scroll =
+        ScrollView(body.context).apply {
+            clipToOutline = true
+            addView(body)
+        }
+    return FrameLayout(body.context).apply {
+        setOnClickListener { onOutside() }
+        addView(scroll, FrameLayout.LayoutParams(Style.MATCH, Style.WRAP, Gravity.BOTTOM))
+        setOnApplyWindowInsetsListener { view, insets ->
+            val bars: Insets = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+            view.setPadding(dp(8), bars.top + dp(8), dp(8), bars.bottom + dp(8))
+            insets
+        }
+    }
+}
+
+/** A pop-up in the app's own look. [content] fills it and gets the way to close it. */
+fun Activity.showSheet(
+    style: Style,
+    title: CharSequence,
+    content: (body: LinearLayout, close: () -> Unit) -> Unit,
+) {
+    val dialog = Dialog(this, R.style.Theme_Dawnly_Modal)
+    val body = style.sheetBody()
+    body.addView(style.text(title, Style.Text.TITLE, Style.Weight.STRONG))
+    content(body, dialog::dismiss)
+    dialog.setContentView(style.sheetHolder(body, dialog::dismiss))
+    dialog.window?.setLayout(Style.MATCH, Style.MATCH)
+    dialog.show()
+}
+
+private const val SHEET_RADIUS = 36

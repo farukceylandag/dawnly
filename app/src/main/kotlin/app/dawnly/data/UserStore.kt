@@ -3,6 +3,7 @@ package app.dawnly.data
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.TimeUnit
 
 /** A prompt the user saved, optionally tied to one AI app. */
 data class Command(
@@ -23,9 +24,18 @@ class UserStore(
 ) {
     private val preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE)
 
+    /** Kept one day: it may quote a notification. */
     var lastQuestion: String
-        get() = preferences.getString(LAST_QUESTION, "").orEmpty()
-        set(value) = preferences.edit().putString(LAST_QUESTION, value).apply()
+        get() {
+            val age = System.currentTimeMillis() - preferences.getLong(LAST_QUESTION_AT, 0)
+            return if (age > TimeUnit.DAYS.toMillis(1)) "" else preferences.getString(LAST_QUESTION, "").orEmpty()
+        }
+        set(value) =
+            preferences
+                .edit()
+                .putString(LAST_QUESTION, value)
+                .putLong(LAST_QUESTION_AT, System.currentTimeMillis())
+                .apply()
 
     /** Null until the user picks, so that the known AI apps are shown. */
     var chosenApps: Set<String>?
@@ -61,6 +71,7 @@ class UserStore(
 
     private companion object {
         const val LAST_QUESTION = "lastQuestion"
+        const val LAST_QUESTION_AT = "lastQuestionAt"
         const val APPS = "apps"
         const val COMMANDS = "commands"
         const val BASKET = "basket"

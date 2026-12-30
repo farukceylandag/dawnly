@@ -7,6 +7,7 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
 
 /** Read-only access to stored images, granted to one AI app per send. */
 class ImageProvider : ContentProvider() {
@@ -30,7 +31,10 @@ class ImageProvider : ContentProvider() {
         }
     }
 
-    override fun getType(uri: Uri) = if (uri.path.orEmpty().endsWith(".png")) "image/png" else "image/jpeg"
+    override fun getType(uri: Uri): String {
+        val extension = uri.path.orEmpty().substringAfterLast('.')
+        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "image/jpeg"
+    }
 
     override fun insert(
         uri: Uri,

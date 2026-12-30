@@ -34,7 +34,6 @@
     <string name="basket_is_empty">السلة فارغة. أضف عبر +</string>
     <string name="basket">السلة</string>
     <string name="empty">إفراغ</string>
-    <string name="close">إغلاق</string>
     <string name="no_speech">لا يتوفر التعرف على الكلام في هذا الهاتف</string>
     <string name="listening">أستمع…</string>
     <string name="voice_failed">لم ألتقط ذلك، حاول ثانية</string>

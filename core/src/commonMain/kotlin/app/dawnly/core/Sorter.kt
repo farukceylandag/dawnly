@@ -14,6 +14,9 @@ class Sorter(
             // Background helpers pin an ongoing notification that is not worth a card.
             shape.isOngoing -> null
 
+            // Bank alerts often look like messages; their amounts must still be hidden.
+            catalog.groupOf(shape.packageName) == Group.MONEY -> Group.MONEY
+
             shape.style == "MessagingStyle" || shape.category == "msg" -> Group.MESSAGES
 
             else -> byCategory(shape.category) ?: catalog.groupOf(shape.packageName) ?: byAppType(shape)

@@ -36,7 +36,6 @@
     <string name="basket_is_empty">Basket is empty. Add with +</string>
     <string name="basket">Basket</string>
     <string name="empty">Empty</string>
-    <string name="close">Close</string>
     <string name="no_speech">No speech recognition on this phone</string>
     <string name="listening">Listening…</string>
     <string name="voice_failed">Did not catch that, try again</string>

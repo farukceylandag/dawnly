@@ -6,20 +6,15 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
-import android.graphics.Insets
 import android.os.Bundle
-import android.text.InputType
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import app.dawnly.R
@@ -34,6 +29,8 @@ import app.dawnly.ui.FlowLayout
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
 import app.dawnly.ui.label
+import app.dawnly.ui.sheetBody
+import app.dawnly.ui.sheetHolder
 import app.dawnly.ui.today.TodayActivity
 import java.util.Locale
 
@@ -72,10 +69,28 @@ class PanelActivity :
         super.onCreate(savedInstanceState)
         DawnlyListener.reconnect(this)
         images.prune(user.basket.map { it.image }.toSet())
-        receive(intent)
+        if (savedInstanceState == null) receive(intent) else restore(savedInstanceState)
         build()
+        if (savedInstanceState != null) return
         if (intent.getBooleanExtra(EXTRA_TALK, false)) input.post(::listen)
         if (intent.getBooleanExtra(EXTRA_TODAY, false)) openToday()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_TEXT, input.text.toString())
+        outState.putString(STATE_ACTION, actionName)
+        outState.putString(STATE_PROMPT, prompt)
+        outState.putString(STATE_TARGET, target)
+        outState.putStringArrayList(STATE_IMAGES, attached)
+    }
+
+    private fun restore(state: Bundle) {
+        shared = state.getString(STATE_TEXT).orEmpty()
+        actionName = state.getString(STATE_ACTION).orEmpty()
+        prompt = state.getString(STATE_PROMPT).orEmpty()
+        target = state.getString(STATE_TARGET).orEmpty()
+        attached.addAll(state.getStringArrayList(STATE_IMAGES).orEmpty())
     }
 
     override fun onDestroy() {
@@ -94,12 +109,7 @@ class PanelActivity :
     // region Layout
 
     private fun build() {
-        val sheet =
-            style.column().apply {
-                setPadding(style.dp(16), style.dp(10), style.dp(16), style.dp(18))
-                background = style.glow(SHEET_RADIUS)
-                isClickable = true
-            }
+        val sheet = style.sheetBody()
         sheet.addView(header())
         if (attached.isNotEmpty()) sheet.addView(thumbnails(), style.below(12))
         input = textField()
@@ -117,26 +127,11 @@ class PanelActivity :
     }
 
     private fun present(sheet: View) {
-        val scroll =
-            ScrollView(this).apply {
-                clipToOutline = true
-                addView(sheet)
-            }
-        val root =
-            FrameLayout(this).apply {
-                setOnClickListener { finish() }
-                addView(scroll, FrameLayout.LayoutParams(Style.MATCH, Style.WRAP, Gravity.BOTTOM))
-                setOnApplyWindowInsetsListener { view, insets ->
-                    val bars: Insets = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
-                    view.setPadding(style.dp(8), bars.top + style.dp(8), style.dp(8), bars.bottom + style.dp(8))
-                    insets
-                }
-            }
         if (windowManager.isCrossWindowBlurEnabled) {
             window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             window.attributes = window.attributes.apply { blurBehindRadius = style.dp(18) }
         }
-        setContentView(root)
+        setContentView(style.sheetHolder(sheet, ::finish))
         sheet.translationY = style.dp(220).toFloat()
         sheet
             .animate()
@@ -154,22 +149,10 @@ class PanelActivity :
             addView(basket, style.after(8))
         }
 
-    private fun textField() =
-        EditText(this).apply {
-            setText(shared)
-            setHint(if (attached.isEmpty()) R.string.ask_hint else R.string.note_hint)
-            setTextColor(style.ink)
-            setHintTextColor(style.muted)
-            textSize = Style.Text.BODY.size
-            maxLines = MAX_INPUT_LINES
-            inputType =
-                InputType.TYPE_CLASS_TEXT or
-                InputType.TYPE_TEXT_FLAG_MULTI_LINE or
-                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-            background = style.rounded(style.surface, 20)
-            setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(12))
-        }
+    private fun textField(): EditText {
+        val hint = if (attached.isEmpty()) R.string.ask_hint else R.string.note_hint
+        return style.field(getString(hint), shared, maxLines = MAX_INPUT_LINES)
+    }
 
     private fun thumbnails(): View {
         val row = style.row()
@@ -197,10 +180,7 @@ class PanelActivity :
     @SuppressLint("ClickableViewAccessibility") // press-and-hold; a screen reader click starts listening
     private fun footer() =
         style.row().apply {
-            send = style.text("", Style.Text.BODY, Style.Weight.STRONG, style.onPrimary)
-            send.gravity = Gravity.CENTER
-            send.background = style.rounded(style.primary, 26)
-            send.setOnClickListener { deliver() }
+            send = style.button("") { deliver() }
             addView(send, style.filling(height = style.dp(56)))
 
             val add = style.iconButton(R.drawable.ic_add, getString(R.string.basket_add))
@@ -272,7 +252,7 @@ class PanelActivity :
         addAction(command.name, R.drawable.ic_star, command.prompt, command.app).setOnLongClickListener {
             dialogs.deleteCommand(command) {
                 user.commands -= command
-                showChips()
+                if (actionName == command.name) select("", "") else showChips()
             }
             true
         }
@@ -291,8 +271,9 @@ class PanelActivity :
     }
 
     private fun newCommand() {
-        dialogs.newCommand { name, request ->
-            user.commands += Command(name, request, target)
+        val shown = apps.shown(apps.targets(attached.isNotEmpty()), user.chosenApps)
+        dialogs.newCommand(shown, target) {
+            user.commands += it
             showChips()
         }
     }
@@ -345,15 +326,19 @@ class PanelActivity :
         val caption = style.text(name, Style.Text.CAPTION, weight, tint, maxLines = 1)
         caption.gravity = Gravity.CENTER
         cell.addView(caption, LinearLayout.LayoutParams(style.dp(68), Style.WRAP))
-        icon.setOnClickListener { onClick() }
+        // One target per app, read out with its name and whether it is picked.
+        cell.contentDescription = name
+        cell.isSelected = selected
         cell.setOnClickListener { onClick() }
+        icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        caption.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         appRow.addView(cell, LinearLayout.LayoutParams(style.dp(70), Style.WRAP))
     }
 
     private fun pickApps() {
         val targets = apps.targets(attached.isNotEmpty())
         dialogs.pickApps(targets, apps.shown(targets, user.chosenApps).toSet()) {
-            user.chosenApps = it
+            user.chosenApps = it + user.chosenApps.orEmpty().filterNot { app -> app in targets }
             showApps()
         }
     }
@@ -405,19 +390,21 @@ class PanelActivity :
         val count = user.basket.size
         basket.text = String.format(resources.configuration.locales[0], "%d", count)
         basket.compoundDrawablePadding = style.dp(7)
-        basket.contentDescription = getString(R.string.basket)
+        basket.contentDescription = "${getString(R.string.basket)} ${basket.text}"
     }
 
     private fun showBasket() {
         val items = user.basket
         if (items.isEmpty()) return toast(R.string.basket_is_empty)
+        val label = if (target.isEmpty()) getString(R.string.send) else getString(R.string.send_to, apps.name(target))
         dialogs.basket(
             items,
-            onSend = { sendBasket(items) },
-            onEmpty = {
-                user.basket = emptyList()
+            label,
+            onChange = {
+                user.basket = it
                 showBasketCount()
             },
+            onSend = ::sendBasket,
         )
     }
 
@@ -425,7 +412,11 @@ class PanelActivity :
         if (target.isEmpty()) return pickApps()
         val texts = items.map { it.text }.filter { it.isNotEmpty() }.joinToString("\n\n") { "- $it" }
         val text = listOf(prompt, texts).filter { it.isNotEmpty() }.joinToString("\n\n")
-        if (sendTo(text, items.map { it.image }.filter { it.isNotEmpty() })) finish()
+        val pictures = items.map { it.image }.filter { it.isNotEmpty() }
+        if (pictures.isNotEmpty() && target !in apps.targets(true)) return pickApps()
+        if (!sendTo(text, pictures)) return
+        user.basket -= items.toSet()
+        finish()
     }
 
     // endregion
@@ -455,7 +446,7 @@ class PanelActivity :
         }
         if (final) {
             input.setHint(R.string.ask_hint)
-            matchCommand()
+            matchCommand(words)
         }
     }
 
@@ -465,10 +456,14 @@ class PanelActivity :
     }
 
     /** Saying a saved command's name first picks that command. */
-    private fun matchCommand() {
-        val said = input.text.toString()
-        val command = user.commands.firstOrNull { said.startsWith(it.name, ignoreCase = true) } ?: return
-        input.setText(said.drop(command.name.length).trimStart(' ', ',', '.', ':', '\n'))
+    private fun matchCommand(words: String) {
+        val command =
+            user.commands.firstOrNull {
+                words.startsWith(it.name, ignoreCase = true) &&
+                    words.getOrNull(it.name.length)?.isLetterOrDigit() != true
+            } ?: return
+        val rest = words.drop(command.name.length).trimStart(' ', ',', '.', ':')
+        input.setText(listOf(textBeforeSpeaking, rest).filter { it.isNotEmpty() }.joinToString("\n"))
         select(command.name, command.prompt, command.app)
     }
 
@@ -490,8 +485,12 @@ class PanelActivity :
     companion object {
         const val EXTRA_TALK = "talk"
         const val EXTRA_TODAY = "today"
+        private const val STATE_TEXT = "text"
+        private const val STATE_ACTION = "action"
+        private const val STATE_PROMPT = "prompt"
+        private const val STATE_TARGET = "target"
+        private const val STATE_IMAGES = "images"
         private const val MICROPHONE_REQUEST = 1
-        private const val SHEET_RADIUS = 36
         private const val SLIDE_MILLIS = 320L
         private const val MAX_INPUT_LINES = 5
         private const val THUMBNAIL_SAMPLE = 8
