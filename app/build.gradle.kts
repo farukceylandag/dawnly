@@ -14,6 +14,18 @@ android {
         versionName = "0.1.0"
     }
 
+    // The owner's key is named in ~/.gradle/gradle.properties. Without it the release APK is unsigned.
+    val keyFile = providers.gradleProperty("dawnly.keyFile").orNull
+    if (keyFile != null) {
+        signingConfigs.create("release") {
+            storeFile = file(keyFile)
+            storePassword = providers.gradleProperty("dawnly.keyPassword").get()
+            keyAlias = "dawnly"
+            keyPassword = providers.gradleProperty("dawnly.keyPassword").get()
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
