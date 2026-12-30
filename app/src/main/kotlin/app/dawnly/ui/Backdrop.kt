@@ -23,7 +23,7 @@ import java.io.IOException
 enum class Background { SUNRISE, WALLPAPER, PHOTO }
 
 /** A pale wash that keeps dark words readable on any picture. */
-const val WASH = 0x80FFF3EC.toInt()
+const val WASH = 0x99FFF3EC.toInt()
 
 fun photoFile(context: Context) = File(context.filesDir, "background.jpg")
 

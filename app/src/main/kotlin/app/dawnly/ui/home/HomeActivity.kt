@@ -91,7 +91,6 @@ class HomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showWallpaperIfChosen()
         made = look()
         build()
         // Back leads to the first page, and no further.
@@ -187,6 +186,8 @@ class HomeActivity : Activity() {
         all.addView(sky)
         all.addView(root)
         setContentView(all)
+        // After the content: a screen made again keeps its old window background otherwise.
+        showWallpaperIfChosen()
         widgets = Widgets(this, style) { id, width, height -> pages.addWidget(id, width, height) }
         pages = HomePages(this, style, pager, launchables, widgets)
         screen.setOnLongClickListener {
