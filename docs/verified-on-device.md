@@ -38,6 +38,8 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
   switching back.
 
 ## Not checked yet
+If you try one of these, an issue or a pull request with what you saw is welcome.
+
 - Icon packs (none installed), clear glass ground, five columns with widgets.
 - Listening through the screens with TalkBack; only the labels were checked.
 - "Add to home screen" again, since the last change to how it asks for permission.
