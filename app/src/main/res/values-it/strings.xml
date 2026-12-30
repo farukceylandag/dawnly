@@ -246,4 +246,16 @@
     <string name="private_space">Spazio privato</string>
     <string name="work_apps">App di lavoro</string>
     <string name="search_contacts">Cerca anche i contatti</string>
+    <string name="widget_photo">Immagine</string>
+    <string name="widget_countdown">Conto alla rovescia</string>
+    <string name="widget_todo">Da fare</string>
+    <string name="choose_picture">Scegli un’immagine</string>
+    <string name="days_left">giorni mancanti</string>
+    <string name="days_since">giorni fa</string>
+    <string name="countdown_name">Per cosa</string>
+    <string name="day">Giorno</string>
+    <string name="month">Mese</string>
+    <string name="year">Anno</string>
+    <string name="no_such_day">Quel giorno non esiste</string>
+    <string name="todo_hint">Una cosa per riga</string>
 </resources>

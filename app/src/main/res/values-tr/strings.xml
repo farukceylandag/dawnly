@@ -243,4 +243,16 @@
     <string name="private_space">Özel alan</string>
     <string name="work_apps">İş uygulamaları</string>
     <string name="search_contacts">Kişilerde de ara</string>
+    <string name="widget_photo">Resim</string>
+    <string name="widget_countdown">Geri sayım</string>
+    <string name="widget_todo">Yapılacaklar</string>
+    <string name="choose_picture">Resim seç</string>
+    <string name="days_left">gün kaldı</string>
+    <string name="days_since">gün geçti</string>
+    <string name="countdown_name">Ne için</string>
+    <string name="day">Gün</string>
+    <string name="month">Ay</string>
+    <string name="year">Yıl</string>
+    <string name="no_such_day">Böyle bir gün yok</string>
+    <string name="todo_hint">Her satıra bir iş</string>
 </resources>

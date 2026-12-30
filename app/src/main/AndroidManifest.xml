@@ -93,6 +93,51 @@
         </receiver>
 
         <receiver
+            android:name=".ui.widget.PhotoWidget"
+            android:exported="false"
+            android:label="@string/widget_photo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/photo_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.CountdownWidget"
+            android:exported="false"
+            android:label="@string/widget_countdown">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/countdown_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.TodoWidget"
+            android:exported="false"
+            android:label="@string/widget_todo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/todo_widget" />
+        </receiver>
+
+        <activity
+            android:name=".ui.widget.WidgetSetupActivity"
+            android:exported="true"
+            tools:ignore="ExportedActivity">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
             android:name=".ui.widget.AskWidget"
             android:exported="false"
             android:label="@string/ask_ai">

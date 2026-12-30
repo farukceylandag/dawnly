@@ -243,4 +243,16 @@
     <string name="private_space">निजी स्पेस</string>
     <string name="work_apps">काम के ऐप</string>
     <string name="search_contacts">संपर्क भी खोजें</string>
+    <string name="widget_photo">तस्वीर</string>
+    <string name="widget_countdown">उलटी गिनती</string>
+    <string name="widget_todo">करने के काम</string>
+    <string name="choose_picture">तस्वीर चुनें</string>
+    <string name="days_left">दिन बाकी</string>
+    <string name="days_since">दिन पहले</string>
+    <string name="countdown_name">किसके लिए</string>
+    <string name="day">दिन</string>
+    <string name="month">महीना</string>
+    <string name="year">साल</string>
+    <string name="no_such_day">ऐसा कोई दिन नहीं</string>
+    <string name="todo_hint">हर पंक्ति में एक काम</string>
 </resources>

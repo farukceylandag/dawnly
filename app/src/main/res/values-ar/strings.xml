@@ -255,4 +255,16 @@
     <string name="private_space">المساحة الخاصة</string>
     <string name="work_apps">تطبيقات العمل</string>
     <string name="search_contacts">البحث في جهات الاتصال أيضًا</string>
+    <string name="widget_photo">صورة</string>
+    <string name="widget_countdown">العد التنازلي</string>
+    <string name="widget_todo">المهام</string>
+    <string name="choose_picture">اختر صورة</string>
+    <string name="days_left">يوم متبقٍ</string>
+    <string name="days_since">يوم مضى</string>
+    <string name="countdown_name">ما المناسبة</string>
+    <string name="day">اليوم</string>
+    <string name="month">الشهر</string>
+    <string name="year">السنة</string>
+    <string name="no_such_day">لا يوجد يوم كهذا</string>
+    <string name="todo_hint">أمر في كل سطر</string>
 </resources>

@@ -231,6 +231,7 @@ object StatWidgets {
         all.forEach { widget ->
             val ids = manager.getAppWidgetIds(ComponentName(context, widget.javaClass))
             if (ids.isNotEmpty()) widget.onUpdate(context, manager, ids)
+            OwnWidget.update(context)
         }
     }
 }

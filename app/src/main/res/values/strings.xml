@@ -245,4 +245,16 @@
     <string name="private_space">Private space</string>
     <string name="work_apps">Work apps</string>
     <string name="search_contacts">Search contacts too</string>
+    <string name="widget_photo">Picture</string>
+    <string name="widget_countdown">Countdown</string>
+    <string name="widget_todo">To do</string>
+    <string name="choose_picture">Choose a picture</string>
+    <string name="days_left">days left</string>
+    <string name="days_since">days ago</string>
+    <string name="countdown_name">What is it for</string>
+    <string name="day">Day</string>
+    <string name="month">Month</string>
+    <string name="year">Year</string>
+    <string name="no_such_day">There is no such day</string>
+    <string name="todo_hint">One thing a line</string>
 </resources>
