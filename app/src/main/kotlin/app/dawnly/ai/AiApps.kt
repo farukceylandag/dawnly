@@ -34,6 +34,13 @@ class AiApps(
         return targets.filter { it in wanted }.sortedBy { KNOWN.indexOf(it).takeIf { at -> at >= 0 } ?: KNOWN.size }
     }
 
+    /** A pick made from [offered] must not forget the apps that were not on that list. */
+    fun merged(
+        picked: Set<String>,
+        offered: List<String>,
+        chosen: Set<String>?,
+    ): Set<String> = picked + (chosen ?: shown(targets(false), null).toSet()).filterNot { it in offered }
+
     fun name(packageName: String): String =
         try {
             val info = context.packageManager.getApplicationInfo(packageName, 0)

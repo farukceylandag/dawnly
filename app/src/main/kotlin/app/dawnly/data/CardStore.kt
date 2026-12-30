@@ -50,8 +50,10 @@ class CardStore(
         return fresh
     }
 
-    fun clear() {
-        preferences.edit().clear().apply()
+    fun remove(keys: List<String>) {
+        val editor = preferences.edit()
+        keys.forEach(editor::remove)
+        editor.apply()
     }
 
     private fun Card.toJson() =

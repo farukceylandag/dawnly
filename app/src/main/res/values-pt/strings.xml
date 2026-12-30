@@ -68,7 +68,7 @@
     <string name="search_apps">Buscar apps</string>
     <string name="commands">Comandos</string>
     <string name="privacy">Privacidade</string>
-    <string name="privacy_body">As notificações são lidas e ficam neste telefone. O Dawnly não tem acesso à internet. O texto só sai quando você toca em enviar, para o app escolhido.</string>
+    <string name="privacy_body">As notificações são lidas e ficam neste telefone. O Dawnly não tem acesso à internet. Texto e imagens só saem quando você toca em enviar, para o app escolhido. A voz é transcrita pelo serviço de voz do telefone, que pode usar a internet.</string>
     <string name="money_hidden">Os valores ficam ocultos até você tocar</string>
     <string name="welcome_see_title">Tudo o que chega, em um lugar</string>
     <string name="welcome_see_body">O Dawnly lê suas notificações neste telefone e as organiza. Não tem acesso à internet.</string>
@@ -80,4 +80,5 @@
     <string name="skip">Pular</string>
     <string name="welcome_apps_title">Para quais apps você pergunta?</string>
     <string name="done">Concluído</string>
+    <string name="all_hidden">Tudo aqui está desativado nas configurações</string>
 </resources>

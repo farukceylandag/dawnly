@@ -71,7 +71,7 @@
     <string name="search_apps">ابحث في التطبيقات</string>
     <string name="commands">الأوامر</string>
     <string name="privacy">الخصوصية</string>
-    <string name="privacy_body">تُقرأ الإشعارات على هذا الهاتف وتبقى فيه. لا يتصل Dawnly بالإنترنت. لا يخرج النص إلا حين تضغط إرسال، إلى التطبيق الذي اخترته.</string>
+    <string name="privacy_body">تُقرأ الإشعارات على هذا الهاتف وتبقى فيه. لا يتصل Dawnly بالإنترنت. لا يخرج النص والصور إلا حين تضغط إرسال، إلى التطبيق الذي اخترته. تحوّل خدمة الصوت في الهاتف كلامك إلى نص، وقد تستخدم الإنترنت.</string>
     <string name="money_hidden">تبقى المبالغ مخفية حتى تضغط</string>
     <string name="welcome_see_title">كل ما يصل في مكان واحد</string>
     <string name="welcome_see_body">يقرأ Dawnly إشعاراتك على هذا الهاتف ويرتبها. ولا يتصل بالإنترنت.</string>
@@ -83,4 +83,5 @@
     <string name="skip">تخطٍّ</string>
     <string name="welcome_apps_title">أي التطبيقات تسأل؟</string>
     <string name="done">تم</string>
+    <string name="all_hidden">كل ما هنا متوقف في الإعدادات</string>
 </resources>

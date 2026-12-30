@@ -70,7 +70,7 @@ class SettingsActivity : Activity() {
     private fun pickApps() {
         val targets = apps.targets(false)
         dialogs.pickApps(targets, apps.shown(targets, user.chosenApps).toSet()) {
-            user.chosenApps = it
+            user.chosenApps = apps.merged(it, targets, user.chosenApps)
             show()
         }
     }
@@ -78,9 +78,11 @@ class SettingsActivity : Activity() {
     private fun showCommands() {
         dialogs.commands(
             user.commands,
-            onDelete = {
-                user.commands -= it
-                show()
+            onDelete = { command ->
+                dialogs.deleteCommand(command) {
+                    user.commands -= command
+                    show()
+                }
             },
             onAdd = ::addCommand,
         )

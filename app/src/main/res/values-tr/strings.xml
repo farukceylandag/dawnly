@@ -62,12 +62,12 @@
     </plurals>
     <string name="settings">Ayarlar</string>
     <string name="settings_groups">Bugün ekranındaki gruplar</string>
-    <string name="settings_more">Diğer</string>
+    <string name="settings_more">Daha fazla</string>
     <string name="apps_in_today">Bugün ekranındaki uygulamalar</string>
     <string name="search_apps">Uygulama ara</string>
     <string name="commands">Komutlar</string>
     <string name="privacy">Gizlilik</string>
-    <string name="privacy_body">Bildirimler bu telefonda okunur ve burada kalır. Dawnly\'nin internet erişimi yok. Metin yalnızca gönder dediğinde, seçtiğin uygulamaya gider.</string>
+    <string name="privacy_body">Bildirimler bu telefonda okunur ve burada kalır. Dawnly\'nin internet erişimi yok. Metin ve görseller yalnızca gönder dediğinde, seçtiğin uygulamaya gider. Sesi yazıya telefonun konuşma hizmeti çevirir; o hizmet interneti kullanabilir.</string>
     <string name="money_hidden">Tutarlar dokunana kadar gizli kalır</string>
     <string name="welcome_see_title">Gelen her şey tek yerde</string>
     <string name="welcome_see_body">Dawnly bildirimlerini bu telefonda okuyup sıralar. İnternet erişimi yoktur.</string>
@@ -79,4 +79,5 @@
     <string name="skip">Geç</string>
     <string name="welcome_apps_title">Hangi uygulamalara soruyorsun?</string>
     <string name="done">Tamam</string>
+    <string name="all_hidden">Buradakilerin hepsi Ayarlar\'da kapalı</string>
 </resources>

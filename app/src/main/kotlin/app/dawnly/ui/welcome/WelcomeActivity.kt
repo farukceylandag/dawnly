@@ -120,7 +120,7 @@ class WelcomeActivity : Activity() {
         val others =
             style.link(getString(R.string.choose_apps)) {
                 PanelDialogs(this, style, apps).pickApps(targets, apps.shown(targets, user.chosenApps).toSet()) {
-                    user.chosenApps = it
+                    user.chosenApps = apps.merged(it, targets, user.chosenApps)
                     show()
                 }
             }

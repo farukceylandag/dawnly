@@ -66,7 +66,7 @@
     <string name="search_apps">搜索应用</string>
     <string name="commands">指令</string>
     <string name="privacy">隐私</string>
-    <string name="privacy_body">通知只在本机读取和保存。Dawnly 不联网。只有当你点发送时，文字才会发给你选的应用。</string>
+    <string name="privacy_body">通知只在本机读取和保存。Dawnly 不联网。只有当你点发送时，文字和图片才会发给你选的应用。语音由手机的语音识别服务转成文字，该服务可能会联网。</string>
     <string name="money_hidden">金额会隐藏，点按后显示</string>
     <string name="welcome_see_title">新消息都在一处</string>
     <string name="welcome_see_body">Dawnly 在本机读取并整理你的通知。它不联网。</string>
@@ -78,4 +78,5 @@
     <string name="skip">跳过</string>
     <string name="welcome_apps_title">你会问哪些应用？</string>
     <string name="done">完成</string>
+    <string name="all_hidden">这里的内容都在设置里关闭了</string>
 </resources>

@@ -70,9 +70,11 @@ class TodayActivity : Activity() {
         list.addView(header())
         addAccessHint()
         val user = UserStore(this)
-        val cards = store.load().filter(user::shows)
+        val all = store.load()
+        val cards = all.filter(user::shows)
         if (cards.isEmpty()) {
-            list.addView(style.text(getString(R.string.no_cards), Style.Text.BODY, tint = style.muted), style.below(24))
+            val why = getString(if (all.isEmpty()) R.string.no_cards else R.string.all_hidden)
+            list.addView(style.text(why, Style.Text.BODY, tint = style.muted), style.below(24))
         }
         val byGroup = cards.groupBy { it.group }
         Group.entries.forEach { group ->
@@ -87,7 +89,8 @@ class TodayActivity : Activity() {
             addView(style.text(getString(R.string.today), Style.Text.DISPLAY, Style.Weight.STRONG), style.filling())
             addView(
                 style.chip(getString(R.string.clear_all), R.drawable.ic_check) {
-                    store.clear()
+                    // Cards of switched-off groups and apps are not on screen, so they stay.
+                    store.remove(store.load().filter(UserStore(this@TodayActivity)::shows).map { it.key })
                     UserStore(this@TodayActivity).lastQuestion = ""
                     show()
                 },

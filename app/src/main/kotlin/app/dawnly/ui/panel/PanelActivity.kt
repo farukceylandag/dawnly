@@ -104,6 +104,11 @@ class PanelActivity :
     /** Commands and apps may have changed in Settings. */
     override fun onRestart() {
         super.onRestart()
+        val builtIn = QuickAction.entries.map { getString(it.label) } + getString(R.string.second_opinion)
+        if (actionName.isNotEmpty() && actionName !in builtIn && user.commands.none { it.name == actionName }) {
+            actionName = ""
+            prompt = ""
+        }
         showChips()
         showApps()
     }
@@ -353,9 +358,8 @@ class PanelActivity :
 
     private fun pickApps(withImage: Boolean = attached.isNotEmpty()) {
         val targets = apps.targets(withImage)
-        val before = user.chosenApps ?: apps.shown(apps.targets(false), null).toSet()
         dialogs.pickApps(targets, apps.shown(targets, user.chosenApps).toSet()) {
-            user.chosenApps = it + before.filterNot { app -> app in targets }
+            user.chosenApps = apps.merged(it, targets, user.chosenApps)
             if (target !in targets) target = apps.shown(targets, user.chosenApps).firstOrNull().orEmpty()
             showApps()
         }
