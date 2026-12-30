@@ -301,6 +301,8 @@ class DrawerActivity : Activity() {
         val index =
             AlphabeticIndex<Unit>(resources.configuration.locales[0])
                 .addLabels(Locale.ENGLISH)
+                // Names that start with a digit or a sign.
+                .setUnderflowLabel("#")
                 .buildImmutableIndex()
         val firsts = names.map { index.getBucket(index.getBucketIndex(it.trim())).label }
         val distinct = firsts.distinct()
