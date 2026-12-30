@@ -43,9 +43,17 @@ class Weather(
     /** Calls [onNew] on the main thread when a newer reading has arrived. */
     @SuppressLint("MissingPermission")
     fun refresh(onNew: () -> Unit) {
-        if (!allowed || System.currentTimeMillis() - kept.getLong(AT, 0) < FRESH_MILLIS) return
+        val now = System.currentTimeMillis()
+        if (!allowed || now - kept.getLong(AT, 0) < FRESH_MILLIS || now - asked < RETRY_MILLIS) return
+        asked = now
         val places = context.getSystemService(LocationManager::class.java)
-        val known = places.getProviders(true).firstNotNullOfOrNull(places::getLastKnownLocation)
+        // An old fix may be another city.
+        val known =
+            places
+                .getProviders(true)
+                .mapNotNull(places::getLastKnownLocation)
+                .maxByOrNull { it.time }
+                ?.takeIf { now - it.time < STALE_MILLIS }
         if (known != null) return fetch(known, onNew)
         if (!places.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) return
         places.getCurrentLocation(LocationManager.NETWORK_PROVIDER, null, context.mainExecutor) { place ->
@@ -103,6 +111,10 @@ class Weather(
         const val FRESH_MILLIS = 30 * 60 * 1000L
         const val STALE_MILLIS = 3 * 60 * 60 * 1000L
         const val TIMEOUT_MILLIS = 8000
+
+        /** Without a network every return home would otherwise ask again. */
+        const val RETRY_MILLIS = 60 * 1000L
+        var asked = 0L
         val FAHRENHEIT = setOf("US", "LR", "MM")
     }
 }

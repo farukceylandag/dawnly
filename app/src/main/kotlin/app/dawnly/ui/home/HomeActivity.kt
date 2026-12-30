@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.AlarmClock
 import android.provider.MediaStore
+import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
 import android.text.format.DateFormat
@@ -435,6 +436,11 @@ class HomeActivity : Activity() {
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
+        // Refused for good, the phone no longer asks: only its settings page can change that.
+        val refused = grantResults.firstOrNull() == PackageManager.PERMISSION_DENIED
+        if (refused && permissions.none(::shouldShowRequestPermissionRationale)) {
+            open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        }
         show()
         weather.refresh(::show)
     }
