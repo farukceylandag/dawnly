@@ -12,26 +12,17 @@ import app.dawnly.core.PAGE_ROWS
 import kotlin.math.roundToInt
 
 /**
- * One home page: each child carries its [Item] as its tag and fills that item's cells. The rows in
- * use sit close together at the bottom, within reach of a thumb, on one [pane].
+ * One home page: each child carries its [Item] as its tag and fills that item's cells. Rows count
+ * from the top of a full page, which stands on the bottom edge; one [pane] lies behind what is used.
  */
 @SuppressLint("ViewConstructor")
 class CellGrid(
     context: Context,
     private val pane: Drawable,
 ) : ViewGroup(context) {
-    /** One empty row more, while something is carried over the page. */
-    var roomy = false
-        set(value) {
-            if (field == value) return
-            field = value
-            requestLayout()
-            invalidate()
-        }
-
     private val wide get() = (width - paddingLeft - paddingRight) / PAGE_COLUMNS
     private val high get() = high(height)
-    private val start get() = height - paddingBottom - rows() * high
+    private val start get() = height - paddingBottom - PAGE_ROWS * high
     private val mirrored get() = layoutDirection == LAYOUT_DIRECTION_RTL
     private val edge = dp(PANE_EDGE_DP)
 
@@ -43,11 +34,6 @@ class CellGrid(
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
 
     private fun high(height: Int) = minOf((height - paddingTop - paddingBottom) / PAGE_ROWS, dp(CELL_DP))
-
-    private fun rows(): Int {
-        val used = children().maxOfOrNull { (it.tag as Item).run { y + this.height } } ?: 0
-        return (used + if (roomy) 1 else 0).coerceIn(1, PAGE_ROWS)
-    }
 
     /** The column and row under a point of this page. */
     fun cellAt(
@@ -63,8 +49,11 @@ class CellGrid(
         // A widget brings its own ground, and glass on glass reads as a mistake.
         if (childCount == 0 || children().any { (it.tag as Item).widget != null }) return
         canvas.save()
-        canvas.translate((paddingLeft - edge).toFloat(), (start - edge).toFloat())
-        pane.setBounds(0, 0, width - paddingLeft - paddingRight + 2 * edge, rows() * high + 2 * edge)
+        val items = children().map { it.tag as Item }
+        val first = items.minOf { it.y }
+        val rows = items.maxOf { it.y + it.height } - first
+        canvas.translate((paddingLeft - edge).toFloat(), (start + first * high - edge).toFloat())
+        pane.setBounds(0, 0, width - paddingLeft - paddingRight + 2 * edge, rows * high + 2 * edge)
         pane.draw(canvas)
         canvas.restore()
     }

@@ -24,7 +24,7 @@ data class Item(
         row: Int,
     ) = page == onPage && column in x until x + width && row in y until y + height
 
-    private fun overlaps(other: Item) =
+    internal fun overlaps(other: Item) =
         page == other.page &&
             x < other.x + other.width &&
             other.x < x + width &&
@@ -66,7 +66,8 @@ fun List<Item>.place(
 
 /**
  * [item] let go over a cell. It moves there if it has room; an app or folder let go over an app
- * or folder joins it. Anything else leaves everything where it was.
+ * or folder joins it; a widget makes what is in its way move aside. Anything else leaves everything
+ * where it was.
  */
 fun List<Item>.drop(
     item: Item,
@@ -77,8 +78,13 @@ fun List<Item>.drop(
     val rest = this - item
     val moved = item.copy(page = page, x = x, y = y)
     if (moved.fits(rest)) return rest + moved
+    if (item.widget != null) {
+        if (!moved.fits(emptyList())) return this
+        val inTheWay = rest.filter(moved::overlaps)
+        return inTheWay.fold(rest - inTheWay.toSet() + moved) { items, other -> items.place(other, page) }
+    }
     val target = rest.at(page, x, y) ?: return this
-    if (target.widget != null || item.widget != null) return this
+    if (target.widget != null) return this
     return rest.map { if (it == target) it.copy(apps = (it.apps + item.apps).distinct()) else it }
 }
 
@@ -114,6 +120,12 @@ fun List<Item>.spread(folder: Item): List<Item> {
     return folder.apps.drop(1).fold(first) { items, app -> items.place(Item(0, 0, 0, listOf(app)), folder.page) }
 }
 
+/** Every page's block moved down to the bottom edge, within a thumb's reach. */
+fun List<Item>.toBottom(): List<Item> {
+    val below = groupBy { it.page }.mapValues { page -> PAGE_ROWS - page.value.maxOf { it.y + it.height } }
+    return map { it.copy(y = it.y + maxOf(below.getValue(it.page), 0)) }
+}
+
 /** Empty pages close up, so that the ones left are numbered from 0 without gaps. */
 fun List<Item>.compact(): List<Item> {
     val used = map { it.page }.distinct().sorted()
@@ -126,7 +138,8 @@ fun List<Item>.compact(): List<Item> {
  */
 fun arrangeHome(groups: List<Pair<String, List<String>>>): List<Item> {
     val (folders, singles) = groups.filter { it.second.isNotEmpty() }.partition { it.second.size > 1 }
-    return (folders + singles).fold(emptyList()) { items, (name, apps) ->
-        items.place(Item(0, 0, 0, apps, if (apps.size > 1) name else ""))
-    }
+    return (folders + singles)
+        .fold(emptyList<Item>()) { items, (name, apps) ->
+            items.place(Item(0, 0, 0, apps, if (apps.size > 1) name else ""))
+        }.toBottom()
 }

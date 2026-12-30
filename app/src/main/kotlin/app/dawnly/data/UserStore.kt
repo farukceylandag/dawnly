@@ -5,6 +5,7 @@ import app.dawnly.core.Folder
 import app.dawnly.core.Item
 import app.dawnly.core.Shelf
 import app.dawnly.core.Sky
+import app.dawnly.core.toBottom
 import app.dawnly.ui.Background
 import org.json.JSONArray
 import org.json.JSONObject
@@ -111,24 +112,28 @@ class UserStore(
             if (!preferences.contains(HOME) || stored(HOME) == null) {
                 null
             } else {
-                read(HOME) { json ->
-                    val apps = json.getJSONArray("apps")
-                    Item(
-                        json.getInt("page"),
-                        json.getInt("x"),
-                        json.getInt("y"),
-                        List(apps.length()) { apps.getString(it) },
-                        json.getString("name"),
-                        if (json.has("widget")) json.getInt("widget") else null,
-                        json.getInt("width"),
-                        json.getInt("height"),
-                    )
-                }
+                val kept =
+                    read(HOME) { json ->
+                        val apps = json.getJSONArray("apps")
+                        Item(
+                            json.getInt("page"),
+                            json.getInt("x"),
+                            json.getInt("y"),
+                            List(apps.length()) { apps.getString(it) },
+                            json.getString("name"),
+                            if (json.has("widget")) json.getInt("widget") else null,
+                            json.getInt("width"),
+                            json.getInt("height"),
+                        )
+                    }
+                // Pages kept before rows counted from the top of the screen sat against its bottom edge.
+                if (preferences.getBoolean(ANCHORED, false)) kept else kept.toBottom()
             }
         set(value) =
             if (value == null) {
                 preferences.edit().remove(HOME).apply()
             } else {
+                preferences.edit().putBoolean(ANCHORED, true).apply()
                 write(HOME, value) {
                     JSONObject()
                         .put("page", it.page)
@@ -240,6 +245,7 @@ class UserStore(
         const val PENDING_WIDGET = "pendingWidget"
         const val ACCENT = "accent"
         const val BACKGROUND = "background"
+        const val ANCHORED = "anchored"
         const val DEGREES = "degrees"
         const val SKY = "sky"
         const val APP_NAMES = "appNames"

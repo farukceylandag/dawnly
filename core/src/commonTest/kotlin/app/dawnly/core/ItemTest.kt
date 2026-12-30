@@ -73,6 +73,20 @@ class ItemTest {
     @Test
     fun theFirstHomeHasFoldersFirstAndNoFolderOfOne() {
         val home = arrangeHome(listOf("One" to listOf("a"), "Two" to listOf("b", "c"), "None" to emptyList()))
-        assertEquals(listOf(Item(0, 0, 0, listOf("b", "c"), "Two"), app("a", 1)), home)
+        val last = PAGE_ROWS - 1
+        assertEquals(listOf(Item(0, 0, last, listOf("b", "c"), "Two"), app("a", 1, y = last)), home)
+    }
+
+    @Test
+    fun aWidgetMovesWhatIsInItsWay() {
+        val widget = Item(0, 0, 3, widget = 1, width = 2, height = 2)
+        val moved = (two + widget).drop(widget, 0, 0, 0)
+        assertEquals(widget.copy(y = 0), moved.at(0, 0, 0))
+        assertEquals(listOf(2, 3), moved.filter { it.widget == null }.map { it.x }.sorted())
+    }
+
+    @Test
+    fun pagesSitAgainstTheBottom() {
+        assertEquals(List(2) { PAGE_ROWS - 1 }, two.toBottom().map { it.y })
     }
 }

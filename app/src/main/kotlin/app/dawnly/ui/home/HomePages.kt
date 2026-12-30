@@ -29,7 +29,6 @@ import app.dawnly.ui.Style
 import app.dawnly.ui.label
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showSheet
-import kotlin.math.hypot
 
 /**
  * The user's own pages, after the first one: apps and folders on a grid. Held and dragged they move
@@ -56,7 +55,6 @@ class HomePages(
     private var drawn: Any? = null
     private var marked: Map<String, Int> = emptyMap()
     private var grabbed = 0 to 0
-    private var lifted = 0f to 0f
     private val launcher = activity.getSystemService(LauncherApps::class.java)
     private val changes =
         object : LauncherApps.Callback() {
@@ -282,14 +280,9 @@ class HomePages(
             DragEvent.ACTION_DRAG_STARTED -> {
                 carrying = true
                 grabbed = cell?.let { item.grabbedAt(it.first, it.second) } ?: (0 to 0)
-                lifted = event.x to event.y
             }
 
             DragEvent.ACTION_DRAG_LOCATION -> {
-                // Room opens only once it is carried: letting go in place must still mean "in place".
-                if (hypot(event.x - lifted.first, event.y - lifted.second) > style.dp(CARRIED_DP)) {
-                    (0 until pager.count).forEach { (pager.pageAt(it) as? CellGrid)?.roomy = true }
-                }
                 hover(grid?.let { under(it, cell!!, item) })
                 val edge = style.dp(EDGE_DP)
                 val rtl = pager.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -511,7 +504,6 @@ class HomePages(
 
     private companion object {
         const val PANE_RADIUS = 28
-        const val CARRIED_DP = 24
         const val FACES = 4
         const val EDGE_DP = 32
         const val TURN_MILLIS = 500L
