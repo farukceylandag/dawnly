@@ -576,7 +576,7 @@ class Style(
         private const val PANE_RADIUS = 28
         private const val HAIRLINE_ALPHA = 0x33FFFFFF
         private const val MOST_SHOWN = 99
-        private const val FROST = 0xB3F6F8FF.toInt()
+        private const val FROST = 0xB3FFF8F3.toInt()
 
         /** Lime, amber, sky, rose, violet: all light enough for dark words on them. */
         val ACCENTS =

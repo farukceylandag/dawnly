@@ -8,5 +8,5 @@
 - Home screen with pages, folders, app list, widgets, shortcuts and notification counts.
 - Weather drawn behind the glass: sun, stars, cloud, fog, rain, snow and storm, live or chosen by hand.
 - Ask, clock and Today widgets, and Quick Settings tiles.
-- One light glass look with a choice of accent; a wallpaper or photo shows on every screen.
+- One light sunrise glass look with a choice of accent; a wallpaper or photo shows on every screen.
 - 12 languages.
