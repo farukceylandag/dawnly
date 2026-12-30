@@ -18,6 +18,8 @@
 - **Ask.** Select text, share an image or hold the mic. Pick an action, pick the app, send.
 - **Today.** Notifications sorted into live, messages, mail, calendar, money, shopping, developer and social.
   One-time codes are masked, amounts stay hidden until tapped.
+- **Chats.** A page of cards for each AI app: what you sent from Dawnly, its notifications and the shared
+  chat links you saved. You choose what goes on a card. It cannot read the other app's own chat list.
 - **Home screen.** Pages, folders, an app list with groups, other apps' widgets and shortcuts, a count of new
   notifications on each icon, moving weather behind the glass, your wallpaper or photo on every screen.
 - **Widgets and tiles.** Ask bar, clock, Today, and Quick Settings tiles.
