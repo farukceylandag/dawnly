@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import app.dawnly.ui.welcome.WelcomeActivity
 
 /**
  * A full screen: the glow behind, a column that scrolls, clear of the system bars.
@@ -42,7 +43,8 @@ fun Activity.showScreen(
         list.setPadding(style.dp(16), style.dp(12), style.dp(16), below)
         insets
     }
-    setContentView(page)
+    // The first run is left by its buttons, not by a stray pull.
+    if (this is WelcomeActivity) setContentView(page) else setPullableContent(page)
     showWallpaperIfChosen()
     return list
 }

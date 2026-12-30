@@ -22,6 +22,7 @@ import app.dawnly.ui.Style
 import app.dawnly.ui.home.Pager
 import app.dawnly.ui.open
 import app.dawnly.ui.redraw
+import app.dawnly.ui.setPullableContent
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.showWallpaperIfChosen
 
@@ -98,7 +99,7 @@ class ChatsActivity : Activity() {
             view.setPadding(0, bars.top, 0, bars.bottom)
             insets
         }
-        setContentView(screen)
+        setPullableContent(screen)
         showWallpaperIfChosen()
     }
 

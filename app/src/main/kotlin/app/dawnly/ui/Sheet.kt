@@ -29,7 +29,8 @@ fun Style.sheetHolder(
             clipToOutline = true
             addView(body)
         }
-    return FrameLayout(body.context).apply {
+    val holder = FrameLayout(body.context)
+    holder.apply {
         setOnClickListener { onOutside() }
         // Back closes it too; a reader need not stop on an unnamed area.
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -40,6 +41,7 @@ fun Style.sheetHolder(
             insets
         }
     }
+    return PullDown(body.context, holder, onOutside)
 }
 
 /** A pop-up in the app's own look. [content] fills it and gets the way to close it. */

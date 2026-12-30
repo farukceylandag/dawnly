@@ -15,6 +15,7 @@ import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.CardViews
 import app.dawnly.ui.Style
 import app.dawnly.ui.redraw
+import app.dawnly.ui.setPullableContent
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.showWallpaperIfChosen
 
@@ -73,7 +74,7 @@ class NewsActivity : Activity() {
                     insets
                 }
             }
-        setContentView(screen)
+        setPullableContent(screen)
         showWallpaperIfChosen()
     }
 
