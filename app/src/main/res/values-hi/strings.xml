@@ -156,8 +156,6 @@
     <string name="part_cards">कार्ड</string>
     <string name="pages">पेज</string>
     <string name="app_names">आइकन के नीचे नाम</string>
-    <string name="arrange_again">पेज फिर से सजाएँ</string>
-    <string name="arrange_warning">पेजों के आपके फ़ोल्डर और विजेट बदल दिए जाएँगे।</string>
     <string name="part_apps">ऐप शॉर्टकट</string>
     <string name="group_with">इसके साथ समूह बनाएँ</string>
     <string name="stop">रोकें</string>

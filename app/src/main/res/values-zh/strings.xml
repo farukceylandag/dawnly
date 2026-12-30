@@ -153,8 +153,6 @@
     <string name="part_cards">卡片</string>
     <string name="pages">页面</string>
     <string name="app_names">图标下的名称</string>
-    <string name="arrange_again">重新排列页面</string>
-    <string name="arrange_warning">页面上的文件夹和小组件将被替换。</string>
     <string name="part_apps">应用快捷方式</string>
     <string name="group_with">与其他项编组</string>
     <string name="stop">停止</string>

@@ -70,9 +70,9 @@ class PinActivity : Activity() {
                 val height = info.targetCellHeight.coerceIn(1, Grid.ROWS)
                 Item(0, 0, 0, widget = id, width = width, height = height)
             }
-        // Pages not laid out yet would be replaced by the first arrangement, so there is nothing to add to.
-        val pages = user.home ?: return false
-        user.home = pages.place(item)
+        // Old pages are cleared first, or the move to the app list would take this with them.
+        user.dropArranged()
+        user.home = user.home.orEmpty().place(item)
         return true
     }
 }

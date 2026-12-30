@@ -159,8 +159,6 @@
     <string name="part_cards">Cartes</string>
     <string name="pages">Pages</string>
     <string name="app_names">Noms sous les icônes</string>
-    <string name="arrange_again">Réorganiser les pages</string>
-    <string name="arrange_warning">Vos dossiers et widgets des pages seront remplacés.</string>
     <string name="part_apps">Raccourcis d’applis</string>
     <string name="group_with">Grouper avec</string>
     <string name="stop">Arrêter</string>

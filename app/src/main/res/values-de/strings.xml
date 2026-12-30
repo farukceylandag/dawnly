@@ -156,8 +156,6 @@
     <string name="part_cards">Karten</string>
     <string name="pages">Seiten</string>
     <string name="app_names">Namen unter Symbolen</string>
-    <string name="arrange_again">Seiten neu anordnen</string>
-    <string name="arrange_warning">Deine Ordner und Widgets auf den Seiten werden ersetzt.</string>
     <string name="part_apps">App-Verknüpfungen</string>
     <string name="group_with">Gruppieren mit</string>
     <string name="stop">Stopp</string>

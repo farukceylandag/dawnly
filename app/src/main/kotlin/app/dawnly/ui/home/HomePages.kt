@@ -37,6 +37,7 @@ class HomePages(
     private val pager: Pager,
     private val apps: Launchables,
     private val widgets: Widgets,
+    private val onAppsChanged: () -> Unit,
 ) {
     private val user = UserStore(activity)
     private var hovered: View? = null
@@ -57,6 +58,7 @@ class HomePages(
         object : LauncherApps.Callback() {
             private fun changed() {
                 stale = true
+                onAppsChanged()
                 pager.post(::show)
             }
 
@@ -106,6 +108,8 @@ class HomePages(
         }
         user.dropArranged()
         val stored = user.home.orEmpty()
+        // A shortcut pinned since the apps were read is not to be taken for one that is gone.
+        if (stored.any { item -> item.apps.any { !apps.installed(apps.current(it)) } }) apps.load()
         val items =
             stored
                 .map { item ->

@@ -175,6 +175,8 @@ class HomeActivity : Activity() {
 
     override fun onStop() {
         widgets.stop()
+        // Unlocked hidden apps are not left open behind whatever comes next.
+        appList.closeHidden()
         super.onStop()
     }
 
@@ -199,8 +201,8 @@ class HomeActivity : Activity() {
         DawnlyListener.onChange = ::showSoon
         show()
         // The other pages are out of sight: they are built once the first one is on the glass.
+        pager.post(startList)
         pager.post {
-            appList.start()
             pages.show()
             news.show()
             news.refresh()
@@ -254,8 +256,11 @@ class HomeActivity : Activity() {
     /** The Home button, pressed here, goes back to the first page. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        appList.closeHidden()
         pager.show(Pager.HOME)
     }
+
+    private val startList = Runnable { appList.start() }
 
     private val onGlass by lazy { UserStore(this).background == Background.SUNRISE }
 
@@ -336,7 +341,7 @@ class HomeActivity : Activity() {
         // After the content: a screen made again keeps its old window background otherwise.
         showWallpaperIfChosen()
         widgets = Widgets(this, style) { id, width, height -> pages.addWidget(id, width, height) }
-        pages = HomePages(this, style, pager, launchables, widgets)
+        pages = HomePages(this, style, pager, launchables, widgets) { appList.appsChanged() }
         listOf(screen, feed).forEach { view ->
             view.setOnLongClickListener {
                 pages.showMenu()
@@ -348,6 +353,7 @@ class HomeActivity : Activity() {
     override fun onPause() {
         DawnlyListener.onChange = null
         screen.removeCallbacks(redraw)
+        pager.removeCallbacks(startList)
         appList.stop()
         news.hideAgain()
         cardViews.hideAgain()

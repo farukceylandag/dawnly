@@ -168,8 +168,6 @@
     <string name="part_cards">البطاقات</string>
     <string name="pages">الصفحات</string>
     <string name="app_names">الأسماء تحت الأيقونات</string>
-    <string name="arrange_again">إعادة ترتيب الصفحات</string>
-    <string name="arrange_warning">ستُستبدل المجلدات والأدوات على الصفحات.</string>
     <string name="part_apps">اختصارات التطبيقات</string>
     <string name="group_with">تجميع مع</string>
     <string name="stop">إيقاف</string>

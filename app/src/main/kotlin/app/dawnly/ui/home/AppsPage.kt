@@ -19,6 +19,7 @@ import android.view.DragEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.HorizontalScrollView
@@ -46,6 +47,7 @@ import app.dawnly.ui.icon
 import app.dawnly.ui.label
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
+import app.dawnly.ui.redraw
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.unlockThen
 import java.util.Locale
@@ -68,6 +70,19 @@ class AppsPage(
     private lateinit var scroll: ScrollView
     private var watching = false
     private var shownFor = ""
+    private var unread = true
+    private var hidden: (() -> Unit)? = null
+
+    fun appsChanged() {
+        unread = true
+        if (watching) load()
+    }
+
+    fun closeHidden() {
+        hidden?.invoke()
+        hidden = null
+    }
+
     private var marked = emptyMap<String, Int>()
     private lateinit var assistants: LinearLayout
     private lateinit var grid: LinearLayout
@@ -86,7 +101,17 @@ class AppsPage(
     private var shelf: Shelf? = null
 
     /** The page itself. It is empty until [start] has read the apps. */
-    val view: View = build()
+    val view: View = build().also(::clearKeyboard)
+
+    /** The page reaches down to the dock, so the keyboard covers its lower part unless it makes room. */
+    private fun clearKeyboard(page: View) =
+        page.setOnApplyWindowInsetsListener { view, insets ->
+            val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
+            val at = IntArray(2).also(view::getLocationInWindow)
+            val below = view.rootView.height - at[1] - view.height
+            view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, maxOf(0, keyboard - below))
+            insets
+        }
 
     private fun build(): View {
         tabs = style.row()
@@ -110,6 +135,8 @@ class AppsPage(
                 isVerticalFadingEdgeEnabled = true
                 setFadingEdgeLength(style.dp(24))
                 addView(list)
+                // Glass shows what is behind it, so it is drawn again as it moves.
+                setOnScrollChangeListener { _, _, _, _, _ -> list.redraw() }
             }
         page.addView(scroll, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
         page.addView(letters)
@@ -152,7 +179,8 @@ class AppsPage(
     /** What is dragged sideways itself, so that the home pages stay put under it. */
     fun holds(event: MotionEvent) =
         listOf(tabScroll, letters).any {
-            Rect().let { at -> it.getGlobalVisibleRect(at) && at.contains(event.rawX.toInt(), event.rawY.toInt()) }
+            it.isShown &&
+                Rect().let { at -> it.getGlobalVisibleRect(at) && at.contains(event.rawX.toInt(), event.rawY.toInt()) }
         }
 
     /** Ready to type the name of an app. */
@@ -173,7 +201,7 @@ class AppsPage(
         return typed
     }
 
-    /** At the thumb: type to find an app, or tap the mic to ask something instead. */
+    /** Type to find an app, or tap the mic to ask something instead. */
     private fun searchBar() =
         style.panelRow().apply {
             search.background = null
@@ -251,7 +279,9 @@ class AppsPage(
 
     /** The list is made again only when the apps or the way they are sorted have changed. */
     private fun load(anyway: Boolean = false) {
-        launchables.load()
+        // Reading every app takes long enough to be felt on the way home, so only when something changed.
+        if (unread || anyway) launchables.load()
+        unread = false
         val now =
             listOf(
                 launchables.all.keys,
@@ -395,6 +425,7 @@ class AppsPage(
 
     private fun showHidden() =
         activity.showSheet(style, activity.getString(R.string.hidden_apps)) { body, close ->
+            hidden = close
             installed.filter { id(it.first) in user.hiddenFromDrawer }.forEach { (app, name) ->
                 val row =
                     style.link(name, picture = launchables.freshIcon(id(app))) {

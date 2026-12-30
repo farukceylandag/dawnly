@@ -82,9 +82,12 @@ class Pager(
         bottom: Int,
     ) {
         super.onLayout(changed, left, top, right, bottom)
-        show(resting, smooth = false)
+        // A page that changes under a dragging finger must not throw the drag back.
+        if (!dragging) show(resting, smooth = false)
         onMoved()
     }
+
+    private var dragging = false
 
     override fun fling(velocityX: Int) {
         flung = true
@@ -127,6 +130,7 @@ class Pager(
         val handled = super.onTouchEvent(event)
         val lifted =
             event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
+        dragging = !lifted
         if (lifted && !flung) show(current)
         return handled
     }

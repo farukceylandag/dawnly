@@ -198,7 +198,6 @@ class LookActivity : Activity() {
                 }
             }
         }
-        with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
     }
 
     private fun firstPage(style: Style) {
@@ -400,12 +399,6 @@ class LookActivity : Activity() {
         // A fresh one: the accent may have been changed on this very screen.
         pane.row(toggle(getString(title), checked = checked, onChange = onChange))
     }
-
-    /** Lays the pages out afresh, which throws away what was arranged by hand: so it asks. */
-    private fun confirmArrange() =
-        confirm(R.string.arrange_again, R.string.arrange_warning) {
-            user.home = null
-        }
 
     /** The old picture cannot be read back, so this asks too. */
     private fun confirmLockScreen() =

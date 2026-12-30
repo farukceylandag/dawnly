@@ -162,8 +162,6 @@
     <string name="part_cards">Карточки</string>
     <string name="pages">Страницы</string>
     <string name="app_names">Названия под значками</string>
-    <string name="arrange_again">Разложить страницы заново</string>
-    <string name="arrange_warning">Папки и виджеты на страницах будут заменены.</string>
     <string name="part_apps">Ярлыки приложений</string>
     <string name="group_with">Объединить с</string>
     <string name="stop">Стоп</string>

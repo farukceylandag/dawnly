@@ -103,6 +103,8 @@ class UserStore(
             return false
         }
         editor.apply()
+        // An older backup still has the pages that laid themselves out; this goes before the widgets do.
+        dropArranged()
         // A widget's number means nothing on another phone, or after it was removed here.
         home = home?.filter { it.widget == null }
         Grid.columns = columns
@@ -540,6 +542,7 @@ class UserStore(
                 "font" to "s",
                 "looks" to "s",
                 "oneColour" to "b",
+                LISTED to "b",
                 "lockHidden" to "b",
                 SKY to "b",
                 DOTS to "b",

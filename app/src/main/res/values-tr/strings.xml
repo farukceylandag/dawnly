@@ -156,8 +156,6 @@
     <string name="part_cards">Kartlar</string>
     <string name="pages">Sayfalar</string>
     <string name="app_names">Simge altında adlar</string>
-    <string name="arrange_again">Sayfaları yeniden diz</string>
-    <string name="arrange_warning">Sayfalardaki klasörlerin ve widget’ların yerine yenisi konacak.</string>
     <string name="part_apps">Uygulama kısayolları</string>
     <string name="group_with">Şununla grupla</string>
     <string name="stop">Durdur</string>
