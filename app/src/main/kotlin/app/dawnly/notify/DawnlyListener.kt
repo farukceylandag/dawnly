@@ -59,7 +59,9 @@ class DawnlyListener : NotificationListenerService() {
     private fun note(notification: StatusBarNotification): Boolean {
         // A group's summary stands for the others; counting it too would be one more than there is.
         val summary = notification.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
-        if (notification.isClearable && !summary && notification.user == Process.myUserHandle()) {
+        val ranking = Ranking()
+        val badged = !currentRanking.getRanking(notification.key, ranking) || ranking.canShowBadge()
+        if (notification.isClearable && !summary && badged && notification.user == Process.myUserHandle()) {
             dottable[notification.key] = notification.packageName
         } else {
             dottable.remove(notification.key)

@@ -380,7 +380,7 @@ class HomePages(
             } else {
                 style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
             }
-        val count = if (user.dots) present.sumOf(apps::waiting) else 0
+        val count = if (user.dots) apps.waiting(present) else 0
         style.picture(cell, if (count > 0) face?.let { style.dotted(it, count) } else face)
         cell.contentDescription = apps.spoken(nameOf(item), count > 0)
     }

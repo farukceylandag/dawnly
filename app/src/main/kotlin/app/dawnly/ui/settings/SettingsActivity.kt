@@ -19,6 +19,7 @@ import app.dawnly.ui.icon
 import app.dawnly.ui.label
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelDialogs
+import app.dawnly.ui.photoFile
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.tint
@@ -26,7 +27,10 @@ import app.dawnly.ui.widget.TodayWidget
 
 class SettingsActivity : Activity() {
     private val style by lazy { Style(this) }
-    private val shownOn by lazy { user.background }
+    private val shownOn by lazy { ground() }
+
+    private fun ground() = "${user.background} ${photoFile(this).lastModified()}"
+
     private val apps by lazy { AiApps(this) }
     private val user by lazy { UserStore(this) }
     private val dialogs by lazy { PanelDialogs(this, style, apps) }
@@ -41,7 +45,7 @@ class SettingsActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (Style(this).accent != style.accent || user.background != shownOn) return recreate()
+        if (Style(this).accent != style.accent || ground() != shownOn) return recreate()
         show()
     }
 

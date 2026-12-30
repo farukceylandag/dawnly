@@ -50,6 +50,9 @@ class Launchables(
     /** How many notifications of this app wait. */
     fun waiting(id: String) = DawnlyListener.waiting[id.substringBefore('/')] ?: 0
 
+    /** Waiting in any of these, each app counted once however many icons it has. */
+    fun waiting(ids: Iterable<String>) = ids.distinctBy { it.substringBefore('/') }.sumOf(::waiting)
+
     /** A fresh icon, dotted when something is waiting and dots are wanted. */
     fun face(
         id: String,

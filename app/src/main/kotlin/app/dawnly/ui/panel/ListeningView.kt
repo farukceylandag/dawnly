@@ -31,7 +31,7 @@ class ListeningView(
 
     init {
         orientation = VERTICAL
-        background = style.backdrop()
+        background = style.backdrop(opaque = true)
         isClickable = true
         setOnApplyWindowInsetsListener { view, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars())

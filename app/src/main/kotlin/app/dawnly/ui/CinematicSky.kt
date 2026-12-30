@@ -36,8 +36,8 @@ class CinematicSky {
         height: Int,
     ) {
         // Worked out at a quarter of the size and scaled up: sixteen times less to do, and cloud is soft anyway.
-        val smallWidth = width / SHRINK
-        val smallHeight = height / SHRINK
+        val smallWidth = (width + SHRINK - 1) / SHRINK
+        val smallHeight = (height + SHRINK - 1) / SHRINK
         node.setPosition(0, 0, smallWidth, smallHeight)
         shader.setFloatUniform("size", smallWidth.toFloat(), smallHeight.toFloat())
         shader.setFloatUniform("time", seconds % TIME_WRAP)
@@ -130,7 +130,8 @@ class CinematicSky {
                     float2 sun = float2(0.84, 0.16);
                     float2 v = uv - sun;
                     float d = length(v);
-                    float angle = atan(v.y, v.x);
+                    // Measured from straight up, where the join of the angle is off the screen.
+                    float angle = atan(v.x, v.y);
                     float rays = noise(float2(angle * 7.0 + time * 0.12, time * 0.05)) *
                                  noise(float2(angle * 17.0 - time * 0.09, 4.0));
                     c = over(c, float3(1.0, 0.78, 0.36), rays * 1.4 * exp(-d * 1.5));
@@ -163,7 +164,8 @@ class CinematicSky {
                     for (int i = 0; i < 3; i++) {
                         float k = float(i);
                         float band = fbm(float2(uv.x * (1.4 + k) + time * (0.05 - 0.035 * k), uv.y * (4.0 + k) + k * 5.0));
-                        float where_ = exp(-pow((down - (0.22 + 0.27 * k)) * 4.2, 2.0));
+                        float off = (down - (0.22 + 0.27 * k)) * 4.2;
+                        float where_ = exp(-off * off);
                         c = over(c, float3(0.99, 0.98, 0.98), smoothstep(0.3, 0.75, band) * where_ * 0.95);
                     }
                 }
@@ -172,7 +174,7 @@ class CinematicSky {
                     float period = 7.0;
                     float n = floor(time / period);
                     float t = time - n * period - hash(float2(n, 5.0)) * 4.0;
-                    float flash = t > 0.0 ? exp(-t * 7.0) + 0.7 * exp(-pow((t - 0.35) * 9.0, 2.0)) : 0.0;
+                    float flash = t > 0.0 ? exp(-t * 7.0) + 0.7 * exp(-(t - 0.35) * (t - 0.35) * 81.0) : 0.0;
                     if (flash > 0.01) {
                         float from = 0.2 + 0.6 * hash(float2(n, 8.0));
                         float path = from + (fbm(float2(uv.y * 7.0, n)) - 0.5) * 0.35;

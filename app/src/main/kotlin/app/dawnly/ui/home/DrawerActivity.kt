@@ -285,7 +285,7 @@ class DrawerActivity : Activity() {
         style.appCell(nameOf(folder), null) { showFolder(folder, members) }.apply {
             wearDots(this) {
                 val face = style.folderPicture(members.take(FACES).mapNotNull { launchables.freshIcon(id(it.first)) })
-                val count = if (user.dots) members.sumOf { launchables.waiting(id(it.first)) } else 0
+                val count = if (user.dots) launchables.waiting(members.map { id(it.first) }) else 0
                 style.picture(this, if (count > 0) style.dotted(face, count) else face)
                 contentDescription = launchables.spoken(nameOf(folder), count > 0)
             }

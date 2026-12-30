@@ -91,8 +91,12 @@ class Style(
     }
 
     /** The sunrise behind a screen, or with a [radius] the thicker glass of a sheet. */
-    fun backdrop(radius: Int = 0): Drawable {
-        if (onPicture && radius == 0) return picture()
+    fun backdrop(
+        radius: Int = 0,
+        opaque: Boolean = false,
+    ): Drawable {
+        // A screen laid over another needs a ground of its own, whatever was chosen.
+        if (onPicture && radius == 0 && !opaque) return picture()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val kind = if (radius == 0) Glass.Kind.SKY else Glass.Kind.SHEET
             return Glass(context, dp(radius).toFloat(), kind)

@@ -151,6 +151,8 @@ class HomeActivity : Activity() {
         pager.show(0)
     }
 
+    private val onGlass by lazy { UserStore(this).background == Background.SUNRISE }
+
     private fun build() {
         screen = style.column()
         screen.setPadding(style.dp(16), style.dp(12), style.dp(16), style.dp(4))
@@ -164,10 +166,14 @@ class HomeActivity : Activity() {
             Pager(this) {
                 dots.show(pager.count, pager.current)
                 // Glass shows what is behind it, so what is in sight is drawn again when it moves.
-                first.redraw()
-                (1 until pager.count).forEach { pager.pageAt(it)?.invalidate() }
+                // Over a picture the panes are plain frost, the same wherever they are.
+                if (onGlass) {
+                    pager.pageAt(pager.current)?.redraw()
+                    pager.pageAt(pager.current + 1)?.redraw()
+                    pager.pageAt(pager.current - 1)?.redraw()
+                }
             }
-        first.setOnScrollChangeListener { _, _, _, _, _ -> screen.redraw() }
+        first.setOnScrollChangeListener { _, _, _, _, _ -> if (onGlass) screen.redraw() }
         pager.add(first)
         dock = style.row()
         dock.setPadding(style.dp(16), 0, style.dp(16), 0)
@@ -384,6 +390,7 @@ class HomeActivity : Activity() {
                 val icon = apps.icon(packageName)
                 val picture = if (count > 0) icon?.let { style.dotted(it, count) } else icon
                 val cell = style.appCell(apps.name(packageName), picture) { open(launch) }
+                if (count > 0) cell.contentDescription = getString(R.string.new_in, apps.name(packageName))
                 row.addView(cell, style.filling())
             }
             if (row.childCount > 0) addView(row)

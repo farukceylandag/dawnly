@@ -40,9 +40,20 @@ class SkyView(
     // The same drops and flakes each time, so that nothing jumps when a screen returns.
     private val seeds = Random(1).let { random -> FloatArray(DROPS * 3) { random.nextFloat() } }
 
+    private var seconds = 0f
+    private var waiting = false
+    private val next =
+        Runnable {
+            waiting = false
+            invalidate()
+        }
+
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
+
+    // Nothing here overlaps in a way that matters, so fading it needs no second pass.
+    override fun hasOverlappingRendering() = false
 
     override fun onDraw(canvas: Canvas) {
         val now = sky ?: return
@@ -50,7 +61,8 @@ class SkyView(
             ValueAnimator.areAnimatorsEnabled() &&
                 !context.getSystemService(PowerManager::class.java).isPowerSaveMode &&
                 hasWindowFocus()
-        val seconds = if (moving) (SystemClock.uptimeMillis() % HOUR_MILLIS) / 1000f else 0f
+        // Held still, the sky keeps the moment it had, so nothing jumps when a sheet opens.
+        if (moving) seconds = (SystemClock.uptimeMillis() % HOUR_MILLIS) / 1000f
         if (Build.VERSION.SDK_INT >= 33) {
             cinematic?.draw(canvas, now, !isDaytime(), seconds, width, height)
             // Drops and flakes are drawn at full size, or they blur away.
@@ -60,7 +72,10 @@ class SkyView(
         } else {
             plain(canvas, now, seconds)
         }
-        if (moving) postInvalidateDelayed(FRAME_MILLIS)
+        if (moving && !waiting) {
+            waiting = true
+            postOnAnimationDelayed(next, FRAME_MILLIS)
+        }
     }
 
     private fun plain(
@@ -212,7 +227,7 @@ class SkyView(
         const val DROPS = 110
         const val STARS = 40
         const val CLOUDS = 4
-        const val FRAME_MILLIS = 33L
+        const val FRAME_MILLIS = 22L
         const val HOUR_MILLIS = 3_600_000L
         const val TURN = 6.28f
         const val SLANT = 0.18f
