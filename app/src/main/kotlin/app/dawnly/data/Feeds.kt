@@ -39,21 +39,64 @@ class Feeds(
     /** The site's own icon, once it has been fetched. */
     fun logo(source: String): Bitmap? = BitmapFactory.decodeFile(logoFile(source).path)
 
-    private fun logoFile(source: String) = File(context.filesDir, "feed-${source.hashCode()}.png")
+    private fun logoFile(source: String) = File(context.filesDir, "icon-${source.hashCode()}.png")
 
-    /** Asked for where the stories point, since a feed often lives on a host of its own. Slow. */
+    /** Icons for feeds not added yet, so that the list to choose from can show them. */
+    fun fetchLogos(
+        sites: Map<String, String>,
+        onNew: (String, Bitmap) -> Unit,
+    ) {
+        thread {
+            sites.filterKeys { !logoFile(it).exists() }.forEach { (source, site) ->
+                keepLogo(source, site)
+                logo(source)?.let { context.mainExecutor.execute { onNew(source, it) } }
+            }
+        }
+    }
+
+    /**
+     * The icon a page of the site names for itself, the largest first; the usual addresses only after
+     * that, since some sites leave a blank picture there. Slow.
+     */
     private fun keepLogo(
         source: String,
-        stories: List<Story>,
+        page: String,
     ) {
         if (logoFile(source).exists()) return
-        val host = stories.firstOrNull()?.let { runCatching { URL(it.link).host }.getOrNull() } ?: return
+        val base = runCatching { URL(page) }.getOrNull() ?: return
+        val named = fetch(page)?.let { iconsNamedBy(it) }.orEmpty()
         val picture =
-            LOGOS.firstNotNullOfOrNull { path ->
-                fetchBytes("https://$host/$path")?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+            (named + LOGOS).firstNotNullOfOrNull { path ->
+                runCatching { URL(base, path).toString() }
+                    .getOrNull()
+                    ?.let(::fetchBytes)
+                    ?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+                    ?.takeIf { it.width >= SMALLEST }
             } ?: return
         logoFile(source).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    private fun iconsNamedBy(page: String): List<String> =
+        Regex("""<link\b[^>]*>""", RegexOption.IGNORE_CASE)
+            .findAll(page)
+            .map { it.value }
+            .filter { Regex("""rel=["'](apple-touch-icon|icon|shortcut icon)""").containsMatchIn(it) }
+            .mapNotNull { tag ->
+                val href = Regex("""href=["']([^"']+)""").find(tag)?.groupValues?.get(1) ?: return@mapNotNull null
+                val size =
+                    Regex("""sizes=["'](\d+)""")
+                        .find(tag)
+                        ?.groupValues
+                        ?.get(1)
+                        ?.toIntOrNull()
+                // A touch icon that does not say its size is still a large one.
+                val guess = if ("apple-touch-icon" in tag) TOUCH else 0
+                (size ?: guess) to href.replace("&amp;", "&")
+            }.filterNot { it.second.substringBefore('?').endsWith(".svg") }
+            .sortedByDescending { it.first }
+            .map { it.second }
+            .take(TRIES)
+            .toList()
 
     fun remove(source: String) {
         logoFile(source).delete()
@@ -80,7 +123,7 @@ class Feeds(
                 page = fetch(named)
             }
             val stories = page?.let(::parse).orEmpty()
-            keepLogo(found, stories)
+            stories.firstOrNull()?.let { keepLogo(found, it.link) }
             context.mainExecutor.execute {
                 if (stories.isNotEmpty()) {
                     user.feeds = user.feeds + found
@@ -102,7 +145,7 @@ class Feeds(
             old.forEach { source ->
                 val stories = fetch(source)?.let(::parse).orEmpty()
                 if (stories.isNotEmpty()) {
-                    keepLogo(source, stories)
+                    keepLogo(source, stories.first().link)
                     context.mainExecutor.execute {
                         keep(source, stories)
                         onNew()
@@ -252,8 +295,11 @@ class Feeds(
 
     private companion object {
         val ENTRIES = setOf("item", "entry")
-        const val AT = "at "
-        val LOGOS = listOf("apple-touch-icon.png", "favicon.ico")
+        const val AT = "seen "
+        const val SMALLEST = 32
+        const val TOUCH = 180
+        const val TRIES = 4
+        val LOGOS = listOf("/apple-touch-icon.png", "/favicon.ico")
         const val PER_FEED = 20
         const val HEAD = 100
         const val LARGEST = 3_000_000

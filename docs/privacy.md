@@ -1,7 +1,7 @@
 # Privacy
 - The app itself fetches two things, both only if you turn them on. The weather comes from open-meteo.com
   after you allow your rough location; the request holds the location rounded to about 10 km and nothing else.
-  The news feeds you add, and each site's icon, come from those sites, which see your IP address as any
+  The news feeds you add, and each site's icon (also of the suggested sites, when you open the list), come from those sites, which see your IP address as any
   visit would. Headlines are kept on the phone. Notifications are never sent.
 - Notification cards are kept on the phone for three days, 200 at most, and are not backed up.
 - Shared images are copied so the AI app can read them, and deleted after a day unless in the basket

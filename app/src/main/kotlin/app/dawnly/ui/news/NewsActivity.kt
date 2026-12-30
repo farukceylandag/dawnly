@@ -169,11 +169,23 @@ class NewsActivity : Activity() {
             val save = getString(R.string.feed_add)
             body.addView(style.button(save, drawable = R.drawable.ic_add) { add("${field.text}") }, style.below(8))
             val flow = style.flow()
-            suggestions()
-                .filter { it.second !in feeds.sources }
-                .forEach { (name, address) ->
-                    flow.addView(style.chip(name, R.drawable.ic_add, false) { add(address) })
+            val offered = suggestions().filter { it.second !in feeds.sources }
+            val chips =
+                offered.associate { (name, address) ->
+                    val icon = feeds.logo(address)?.let { BitmapDrawable(resources, it) }
+                    val chip = style.chip(name, R.drawable.ic_add, false, icon) { add(address) }
+                    flow.addView(chip)
+                    address to chip
                 }
+            val sites = offered.associate { it.second to it.third }
+            feeds.fetchLogos(sites) { address, icon ->
+                val mark =
+                    BitmapDrawable(
+                        resources,
+                        icon,
+                    ).apply { setBounds(0, 0, style.dp(MARK_DP), style.dp(MARK_DP)) }
+                chips[address]?.setCompoundDrawablesRelative(mark, null, null, null)
+            }
             body.addView(flow, style.below(8))
             val fromApps =
                 style.link(getString(R.string.news_choose)) {
@@ -186,16 +198,16 @@ class NewsActivity : Activity() {
     private fun suggestions() =
         if (resources.configuration.locales[0].language == "tr") {
             listOf(
-                "BBC Türkçe" to "https://feeds.bbci.co.uk/turkce/rss.xml",
-                "NTV" to "https://www.ntv.com.tr/gundem.rss",
-                "Anadolu Ajansı" to "https://www.aa.com.tr/tr/rss/default?cat=guncel",
-                "Webtekno" to "https://www.webtekno.com/rss.xml",
+                Triple("BBC Türkçe", "https://feeds.bbci.co.uk/turkce/rss.xml", "https://www.bbc.com/turkce"),
+                Triple("NTV", "https://www.ntv.com.tr/gundem.rss", "https://www.ntv.com.tr"),
+                Triple("Anadolu Ajansı", "https://www.aa.com.tr/tr/rss/default?cat=guncel", "https://www.aa.com.tr/tr"),
+                Triple("Webtekno", "https://www.webtekno.com/rss.xml", "https://www.webtekno.com"),
             )
         } else {
             listOf(
-                "BBC News" to "https://feeds.bbci.co.uk/news/rss.xml",
-                "The Verge" to "https://www.theverge.com/rss/index.xml",
-                "Hacker News" to "https://hnrss.org/frontpage",
+                Triple("BBC News", "https://feeds.bbci.co.uk/news/rss.xml", "https://www.bbc.com/news"),
+                Triple("The Verge", "https://www.theverge.com/rss/index.xml", "https://www.theverge.com"),
+                Triple("Hacker News", "https://hnrss.org/frontpage", "https://news.ycombinator.com"),
             )
         }
 
@@ -228,5 +240,6 @@ class NewsActivity : Activity() {
     private companion object {
         const val CARD_RADIUS = 26
         const val LOGO_DP = 24
+        const val MARK_DP = 22
     }
 }
