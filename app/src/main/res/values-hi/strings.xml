@@ -175,4 +175,8 @@
     <string name="icon_dots">नई सूचनाओं के लिए बिंदु</string>
     <string name="new_in">%1$s, नई सूचना</string>
     <string name="photo_failed">वह फ़ोटो नहीं खुल सकी</string>
+    <string name="lock_screen">लॉक स्क्रीन पर लगाएँ</string>
+    <string name="lock_screen_warning">इससे आपकी लॉक स्क्रीन की तस्वीर बदल जाएगी। Dawnly पुरानी वापस नहीं ला सकता।</string>
+    <string name="lock_screen_done">लॉक स्क्रीन बदल गई</string>
+    <string name="lock_screen_failed">लॉक स्क्रीन नहीं बदली जा सकी</string>
 </resources>

@@ -172,4 +172,8 @@
     <string name="icon_dots">通知圆点</string>
     <string name="new_in">%1$s，有新通知</string>
     <string name="photo_failed">无法打开该照片</string>
+    <string name="lock_screen">用作锁屏壁纸</string>
+    <string name="lock_screen_warning">这会替换锁屏图片，Dawnly 无法恢复原来的图片。</string>
+    <string name="lock_screen_done">锁屏已更换</string>
+    <string name="lock_screen_failed">无法更换锁屏</string>
 </resources>

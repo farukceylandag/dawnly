@@ -176,4 +176,8 @@
     <string name="icon_dots">Dots for new notifications</string>
     <string name="new_in">%1$s, new notification</string>
     <string name="photo_failed">Could not open that photo</string>
+    <string name="lock_screen">Use on lock screen</string>
+    <string name="lock_screen_warning">This replaces your lock screen picture. Dawnly cannot bring the old one back.</string>
+    <string name="lock_screen_done">Lock screen changed</string>
+    <string name="lock_screen_failed">Could not change the lock screen</string>
 </resources>

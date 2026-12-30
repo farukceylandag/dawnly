@@ -181,4 +181,8 @@
     <string name="icon_dots">Точки уведомлений</string>
     <string name="new_in">%1$s, новое уведомление</string>
     <string name="photo_failed">Не удалось открыть фото</string>
+    <string name="lock_screen">На экран блокировки</string>
+    <string name="lock_screen_warning">Картинка на экране блокировки заменится. Вернуть прежнюю Dawnly не сможет.</string>
+    <string name="lock_screen_done">Экран блокировки изменён</string>
+    <string name="lock_screen_failed">Не удалось изменить экран блокировки</string>
 </resources>

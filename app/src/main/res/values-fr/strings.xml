@@ -178,4 +178,8 @@
     <string name="icon_dots">Pastilles de notification</string>
     <string name="new_in">%1$s, nouvelle notification</string>
     <string name="photo_failed">Impossible d’ouvrir cette photo</string>
+    <string name="lock_screen">Mettre sur l’écran de verrouillage</string>
+    <string name="lock_screen_warning">Remplace l’image de votre écran de verrouillage. Dawnly ne pourra pas rétablir l’ancienne.</string>
+    <string name="lock_screen_done">Écran de verrouillage changé</string>
+    <string name="lock_screen_failed">Impossible de changer l’écran de verrouillage</string>
 </resources>

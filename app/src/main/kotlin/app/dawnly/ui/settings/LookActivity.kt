@@ -14,9 +14,11 @@ import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Background
 import app.dawnly.ui.Style
+import app.dawnly.ui.home.Weather
 import app.dawnly.ui.keepPhoto
 import app.dawnly.ui.label
 import app.dawnly.ui.photoFile
+import app.dawnly.ui.setLockScreen
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import kotlin.concurrent.thread
@@ -66,6 +68,11 @@ class LookActivity : Activity() {
                 photoFile(this).delete()
                 recreate()
             }
+        }
+        // The phone's own wallpaper is already wherever the phone puts it.
+        if (user.background != Background.WALLPAPER) {
+            val lock = style.chip(getString(R.string.lock_screen), R.drawable.ic_check, false) { confirmLockScreen() }
+            list.addView(style.flow().apply { addView(lock) }, style.below(8))
         }
 
         section(R.string.weather)
@@ -185,19 +192,34 @@ class LookActivity : Activity() {
 
     /** Lays the pages out afresh, which throws away what was arranged by hand: so it asks. */
     private fun confirmArrange() =
-        showSheet(style, getString(R.string.arrange_again)) { body, close ->
-            body.addView(style.text(getString(R.string.arrange_warning), Style.Text.BODY), style.below(12))
-            val yes =
-                style.button(getString(R.string.arrange_again), drawable = R.drawable.ic_check) {
-                    user.home = null
-                    close()
-                }
-            body.addView(yes, style.below(16))
-            body.addView(
-                style.button(getString(R.string.cancel), primary = false) { close() },
-                style.below(4),
-            )
+        confirm(R.string.arrange_again, R.string.arrange_warning) {
+            user.home = null
         }
+
+    /** The old picture cannot be read back, so this asks too. */
+    private fun confirmLockScreen() =
+        confirm(R.string.lock_screen, R.string.lock_screen_warning) {
+            val sky = if (user.skyShown) user.skyChoice ?: Weather(this).last()?.sky else null
+            setLockScreen(sky) { set ->
+                val said = if (set) R.string.lock_screen_done else R.string.lock_screen_failed
+                Toast.makeText(applicationContext, said, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private fun confirm(
+        title: Int,
+        warning: Int,
+        action: () -> Unit,
+    ) = showSheet(style, getString(title)) { body, close ->
+        body.addView(style.text(getString(warning), Style.Text.BODY), style.below(12))
+        val yes =
+            style.button(getString(title), drawable = R.drawable.ic_check) {
+                action()
+                close()
+            }
+        body.addView(yes, style.below(16))
+        body.addView(style.button(getString(R.string.cancel), primary = false) { close() }, style.below(4))
+    }
 
     private companion object {
         const val SWATCH_DP = 48

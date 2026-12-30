@@ -178,4 +178,8 @@
     <string name="icon_dots">Pallini per le notifiche</string>
     <string name="new_in">%1$s, nuova notifica</string>
     <string name="photo_failed">Impossibile aprire la foto</string>
+    <string name="lock_screen">Usa per la schermata di blocco</string>
+    <string name="lock_screen_warning">Sostituisce l’immagine della schermata di blocco. Dawnly non può ripristinare quella di prima.</string>
+    <string name="lock_screen_done">Schermata di blocco cambiata</string>
+    <string name="lock_screen_failed">Impossibile cambiare la schermata di blocco</string>
 </resources>

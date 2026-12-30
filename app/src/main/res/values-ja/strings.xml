@@ -172,4 +172,8 @@
     <string name="icon_dots">通知ドット</string>
     <string name="new_in">%1$s、新しい通知</string>
     <string name="photo_failed">写真を開けませんでした</string>
+    <string name="lock_screen">ロック画面に設定</string>
+    <string name="lock_screen_warning">ロック画面の画像が置き換わります。Dawnly は元の画像に戻せません。</string>
+    <string name="lock_screen_done">ロック画面を変更しました</string>
+    <string name="lock_screen_failed">ロック画面を変更できませんでした</string>
 </resources>

@@ -178,4 +178,8 @@
     <string name="icon_dots">Pontos de notificação</string>
     <string name="new_in">%1$s, nova notificação</string>
     <string name="photo_failed">Não foi possível abrir a foto</string>
+    <string name="lock_screen">Usar na tela de bloqueio</string>
+    <string name="lock_screen_warning">Substitui a imagem da sua tela de bloqueio. O Dawnly não consegue recuperar a anterior.</string>
+    <string name="lock_screen_done">Tela de bloqueio alterada</string>
+    <string name="lock_screen_failed">Não foi possível alterar a tela de bloqueio</string>
 </resources>

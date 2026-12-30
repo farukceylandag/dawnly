@@ -187,4 +187,8 @@
     <string name="icon_dots">نقاط للإشعارات الجديدة</string>
     <string name="new_in">%1$s، إشعار جديد</string>
     <string name="photo_failed">تعذر فتح هذه الصورة</string>
+    <string name="lock_screen">استخدمه لشاشة القفل</string>
+    <string name="lock_screen_warning">سيحل محل صورة شاشة القفل. لا يستطيع Dawnly استعادة القديمة.</string>
+    <string name="lock_screen_done">تغيرت شاشة القفل</string>
+    <string name="lock_screen_failed">تعذر تغيير شاشة القفل</string>
 </resources>

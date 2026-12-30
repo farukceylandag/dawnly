@@ -175,4 +175,8 @@
     <string name="icon_dots">Punkte bei neuen Benachrichtigungen</string>
     <string name="new_in">%1$s, neue Benachrichtigung</string>
     <string name="photo_failed">Das Foto ließ sich nicht öffnen</string>
+    <string name="lock_screen">Als Sperrbildschirm</string>
+    <string name="lock_screen_warning">Ersetzt das Bild deines Sperrbildschirms. Das alte kann Dawnly nicht zurückholen.</string>
+    <string name="lock_screen_done">Sperrbildschirm geändert</string>
+    <string name="lock_screen_failed">Sperrbildschirm ließ sich nicht ändern</string>
 </resources>

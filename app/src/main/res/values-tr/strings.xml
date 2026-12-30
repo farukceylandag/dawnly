@@ -175,4 +175,8 @@
     <string name="icon_dots">Yeni bildirimde nokta</string>
     <string name="new_in">%1$s, yeni bildirim</string>
     <string name="photo_failed">Fotoğraf açılamadı</string>
+    <string name="lock_screen">Kilit ekranına koy</string>
+    <string name="lock_screen_warning">Kilit ekranınızdaki resmin yerine geçer. Dawnly eskisini geri getiremez.</string>
+    <string name="lock_screen_done">Kilit ekranı değişti</string>
+    <string name="lock_screen_failed">Kilit ekranı değiştirilemedi</string>
 </resources>
