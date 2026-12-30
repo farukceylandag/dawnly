@@ -18,10 +18,12 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 - Reached by swiping left, swiping up and the search button, which also opens the keyboard. Typing narrows
   the list; Back clears it, then goes home.
 - News page with real feeds, the share panel, Chats, Settings and the home screen's cards with test data.
+- With the keyboard up the list scrolls above it. A slow swipe home with text typed goes home.
 - A swiped card stays away after the app is stopped. Large text (1.3) on the home screen.
 
 ## Not checked yet
 - On the app list page: dragging an app onto another, "Add to home", contacts in search, hidden apps.
+- Restoring a backup since the app list became a page.
 - On screen, since 0.1.0: the news page and feeds, clear glass widgets and ground, tones, icon shapes and
   packs, sizes and columns, pull down to close, backup and restore, "add to home screen" requests.
 - The notification listener after many hours, and what it costs the battery.
