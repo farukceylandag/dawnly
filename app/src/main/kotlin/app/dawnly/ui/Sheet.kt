@@ -71,7 +71,6 @@ fun Activity.showSheet(
     heading.setPaddingRelative(style.dp(6), style.dp(6), style.dp(6), 0)
     body.addView(heading)
     content(body, dialog::dismiss)
-    dialog.setOnDismissListener { onClosed() }
     dialog.setTitle(title)
     dialog.setContentView(style.sheetHolder(body, dialog::dismiss, full = from != null))
     dialog.window?.setLayout(Style.MATCH, Style.MATCH)
@@ -82,13 +81,17 @@ fun Activity.showSheet(
     }
     dialog.show()
     from?.let { grow(body, it) }
-    window.decorView.addOnAttachStateChangeListener(
+    val leaving =
         object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(view: View) = Unit
 
             override fun onViewDetachedFromWindow(view: View) = dialog.dismiss()
-        },
-    )
+        }
+    window.decorView.addOnAttachStateChangeListener(leaving)
+    dialog.setOnDismissListener {
+        window.decorView.removeOnAttachStateChangeListener(leaving)
+        onClosed()
+    }
 }
 
 /** [card] starts where [box] is, at its size, and spreads to its own. */

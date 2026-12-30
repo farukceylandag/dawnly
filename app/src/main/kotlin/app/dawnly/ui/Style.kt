@@ -41,6 +41,9 @@ import app.dawnly.core.paleEnough
 import app.dawnly.data.UserStore
 import kotlin.math.roundToInt
 
+/** The swatch that stands for the clear glass ground. */
+val CLEAR_SAMPLE = intArrayOf(0xF2FFFFFF.toInt(), 0x80D9D2FF.toInt())
+
 /** The one place for colours, type, shapes and controls. Screens do not style views themselves. */
 class Style(
     private val context: Context,
@@ -363,7 +366,14 @@ class Style(
         count: Int,
     ): Drawable {
         val mosaic =
-            Mosaic(apps, dp(GROUP_HEAD_DP), dp(GROUP_SIDE_DP), dp(FOLDER_GAP_DP), dp(APP_DP * 3 / 4), dp(GROUP_ICON_DP))
+            Mosaic(
+                apps,
+                (dp(GROUP_HEAD_DP) * context.resources.configuration.fontScale).toInt(),
+                dp(GROUP_SIDE_DP),
+                dp(FOLDER_GAP_DP),
+                dp(APP_DP * 3 / 4),
+                dp(GROUP_ICON_DP),
+            )
         val layers = listOfNotNull(glass(GROUP_RADIUS), mosaic, count.takeIf { it > 0 }?.let(::countBadge))
         return LayerDrawable(layers.toTypedArray()).apply {
             if (count > 0) {

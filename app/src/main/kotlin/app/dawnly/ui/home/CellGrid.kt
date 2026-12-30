@@ -39,8 +39,11 @@ class CellGrid(
         height: Int,
     ): List<Rect> {
         val count = children().size
+        // Lying down there is little height, so the boxes stand in two rows.
+        val lying = width > height
         val across =
             when {
+                lying -> (count + 1) / 2
                 count <= ONE_ACROSS -> 1
                 count <= TWO_ACROSS -> 2
                 count <= THREE_ACROSS -> 3
@@ -51,7 +54,8 @@ class CellGrid(
         val wide = width - left - (paddingRight - dp(EDGE_DP))
         val top = paddingTop + heading.measuredHeight + gap
         val rows = (count + across - 1) / across
-        val high = (height - paddingBottom - top - (maxOf(rows, MIN_ROWS) - 1) * gap) / maxOf(rows, MIN_ROWS)
+        val room = maxOf(rows, if (lying) 1 else MIN_ROWS)
+        val high = (height - paddingBottom - top - (room - 1) * gap) / room
         return (0 until count).map { place ->
             val row = place / across
             val inRow = minOf(across, count - row * across)
@@ -78,13 +82,17 @@ class CellGrid(
         return (if (mirrored) Grid.columns - 1 - column else column) to row
     }
 
-    /** The cell of the box at a point of the apps screen, or else a free one. */
+    /** The cell of the box at a point of the apps screen, or [NOWHERE] between and above the boxes. */
     private fun boxAt(
         x: Int,
         y: Int,
     ): Pair<Int, Int> {
         val there = shown().getOrNull(boxes(width, height).indexOfFirst { it.contains(x, y) })?.tag as Item?
-        if (there != null) return there.x to there.y
+        return if (there != null) there.x to there.y else NOWHERE
+    }
+
+    /** A cell nothing stands on, for what is carried here from another page. */
+    fun free(): Pair<Int, Int> {
         val cells = (0 until Grid.ROWS).flatMap { row -> (0 until Grid.columns).map { it to row } }
         return cells.lastOrNull { (column, row) -> items.none { it.covers(it.page, column, row) } } ?: (0 to 0)
     }
@@ -153,6 +161,7 @@ class CellGrid(
     companion object {
         /** A row of apps: the icon, its name and a little air. */
         const val CELL_DP = 104
+        val NOWHERE = -1 to -1
         private const val EDGE_DP = 4
         private const val GAP_DP = 10
         private const val MIN_ROWS = 3

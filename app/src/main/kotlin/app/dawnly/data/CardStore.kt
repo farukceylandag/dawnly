@@ -12,8 +12,12 @@ class CardStore(
 ) {
     private val preferences = context.getSharedPreferences("cards", Context.MODE_PRIVATE)
 
+    /** When each card removed by hand was posted, by key. */
+    private val removed = context.getSharedPreferences("removed", Context.MODE_PRIVATE)
+
     /** False when nothing changed, so that screens are not redrawn for a repeated update. */
     fun put(card: Card): Boolean {
+        if (card.group != Group.LIVE && removed.getLong(card.key, 0) >= card.time) return false
         val json = card.toJson()
         if (preferences.getString(card.key, null) == json) return false
         preferences.edit().putString(card.key, json).apply()
@@ -52,8 +56,19 @@ class CardStore(
 
     fun remove(keys: List<String>) {
         val editor = preferences.edit()
-        keys.forEach(editor::remove)
+        val gone = removed.edit()
+        val old = System.currentTimeMillis() - KEEP_MILLIS
+        removed.all
+            .filterValues { it as Long <= old }
+            .keys
+            .forEach { gone.remove(it) }
+        keys.forEach { key ->
+            val card = preferences.getString(key, null)?.let { fromJson(key, it) }
+            if (card != null) gone.putLong(key, card.time)
+            editor.remove(key)
+        }
         editor.apply()
+        gone.apply()
     }
 
     private fun Card.toJson() =

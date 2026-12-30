@@ -41,8 +41,13 @@ class Feeds(
     val gone: Set<String> get() = kept.getStringSet(GONE, emptySet()).orEmpty()
 
     fun dismiss(id: String) {
-        // ponytail: the oldest are not tracked, so past the limit the list just starts over.
-        val before = gone.takeIf { it.size < MOST_GONE }.orEmpty()
+        val before =
+            gone.takeIf { it.size < MOST_GONE } ?: run {
+                // Keep what could still come back: stories the feeds still carry and cards still kept.
+                val links = sources.flatMapTo(HashSet()) { source -> stories(source).map { it.link } }
+                val cards = CardStore(context).load().mapTo(HashSet()) { "${it.key} ${it.time}" }
+                gone.filter { it in links || it in cards }.toSet()
+            }
         kept.edit().putStringSet(GONE, before + id).apply()
     }
 

@@ -23,6 +23,7 @@ import app.dawnly.data.UserStore
 import app.dawnly.ui.CardViews
 import app.dawnly.ui.PullScroll
 import app.dawnly.ui.Style
+import app.dawnly.ui.moving
 import app.dawnly.ui.open
 import app.dawnly.ui.redraw
 import app.dawnly.ui.showSheet
@@ -66,14 +67,19 @@ class NewsPage(
     /** An app uses a key again for its next message, which is not the one swiped away. */
     private fun id(card: Card) = "${card.key} ${card.time}"
 
+    private val again = Runnable { show() }
+
     private fun redrawn() {
         shown = ""
         show()
     }
 
     fun show() {
-        // A rebuild would take a card from under the finger that drags it.
-        if ((0 until list.childCount).any { list.getChildAt(it).translationX != 0f }) return
+        if (list.moving()) {
+            list.removeCallbacks(again)
+            list.postDelayed(again, AGAIN_MILLIS)
+            return
+        }
         val chosen = user.newsApps
         val gone = feeds.gone
         val sent = CardStore(activity).load().filter { it.packageName in chosen && id(it) !in gone }
@@ -290,6 +296,7 @@ class NewsPage(
         }
 
     private companion object {
+        const val AGAIN_MILLIS = 400L
         const val CARD_RADIUS = 26
         const val LOGO_DP = 24
         const val MARK_DP = 22

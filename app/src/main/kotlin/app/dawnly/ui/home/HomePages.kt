@@ -345,7 +345,9 @@ class HomePages(
             }
 
             DragEvent.ACTION_DROP -> {
-                if (cell != null) dropped(item, pager.current - Pager.OWN, cell.first, cell.second)
+                val page = pager.current - Pager.OWN
+                val to = if (cell == CellGrid.NOWHERE && page != item.page) grid.free() else cell
+                if (to != null && to != CellGrid.NOWHERE) dropped(item, page, to.first, to.second)
             }
 
             DragEvent.ACTION_DRAG_ENDED -> {

@@ -46,6 +46,7 @@ import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
 import app.dawnly.ui.chats.ChatsActivity
 import app.dawnly.ui.label
+import app.dawnly.ui.moving
 import app.dawnly.ui.news.NewsPage
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
@@ -91,8 +92,9 @@ class HomeActivity : Activity() {
         Runnable {
             show()
             pages.show()
-            news.show()
+            if (pager.current == Pager.NEWS) news.show()
         }
+    private var seen = Pager.HOME
     private val swipes by lazy {
         GestureDetector(
             this,
@@ -226,6 +228,20 @@ class HomeActivity : Activity() {
         screen.postDelayed(redraw, SETTLE_MILLIS)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(PAGE, pager.current)
+    }
+
+    /** A new look makes the screen again; it comes back to the page it was on. */
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        val page = savedInstanceState.getInt(PAGE, Pager.HOME)
+        pager.post {
+            pager.post { pager.show(page, smooth = false) }
+        }
+    }
+
     override fun onDestroy() {
         pages.close()
         super.onDestroy()
@@ -261,6 +277,13 @@ class HomeActivity : Activity() {
         pager =
             Pager(this) {
                 dots.show(pager.count, pager.current)
+                if (pager.current != seen) {
+                    seen = pager.current
+                    if (seen == Pager.NEWS) {
+                        news.show()
+                        news.refresh()
+                    }
+                }
                 // Glass shows what is behind it, so what is in sight is drawn again when it moves.
                 // Over a picture the panes are plain frost, the same wherever they are.
                 if (onGlass) {
@@ -378,6 +401,7 @@ class HomeActivity : Activity() {
     }
 
     private fun show() {
+        if (feed.moving() || foot.moving()) return showSoon()
         val user = UserStore(this)
         val hidden = user.hiddenParts
         sky.sky = if (user.skyShown) user.skyChoice ?: weather.last()?.sky else null
@@ -611,6 +635,7 @@ class HomeActivity : Activity() {
     private fun openDrawer() = startActivity(Intent(this, DrawerActivity::class.java))
 
     private companion object {
+        const val PAGE = "page"
         const val SETTLE_MILLIS = 500L
         const val SHELF_RADIUS = 36
         const val HOUSE_DP = 14

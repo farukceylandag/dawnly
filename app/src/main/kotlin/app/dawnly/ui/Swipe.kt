@@ -5,11 +5,19 @@ import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.animation.DecelerateInterpolator
 import kotlin.math.abs
 
 /** What [swipeAway] marks its cards with, so that the pages do not turn under a drag that starts on one. */
 const val SWIPEABLE = "swipeable"
+
+/** A card is under the finger or on its way somewhere: a rebuild now would take it away. */
+fun ViewGroup.moving() =
+    (0 until childCount).map(::getChildAt).any {
+        it.translationY != 0f || (it.translationX != 0f && it.alpha > 0f)
+    }
 
 /**
  * A card dragged aside goes. With [bothWays] off only a drag toward the start side takes it, and the
@@ -54,14 +62,14 @@ fun View.swipeAway(
                 if (dragging && far) {
                     val off = if (across > 0) view.width.toFloat() else -view.width.toFloat()
                     view
-                        .animate()
+                        .settle()
                         .translationX(off)
                         .alpha(0f)
                         .withEndAction(onGone)
                         .start()
                 } else if (dragging) {
                     view
-                        .animate()
+                        .settle()
                         .translationX(0f)
                         .alpha(1f)
                         .start()
@@ -93,3 +101,12 @@ fun View.swipeAway(
             }
         }
 }
+
+/** The view's one animator keeps what a refill last asked of it, so a swipe says its own timing. */
+private fun View.settle() =
+    animate()
+        .setStartDelay(0)
+        .setDuration(SETTLE_MILLIS)
+        .setInterpolator(DecelerateInterpolator())
+
+private const val SETTLE_MILLIS = 200L

@@ -19,6 +19,7 @@ import app.dawnly.data.HomeGesture
 import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Background
+import app.dawnly.ui.CLEAR_SAMPLE
 import app.dawnly.ui.Style
 import app.dawnly.ui.Tone
 import app.dawnly.ui.home.IconStyle
@@ -440,7 +441,6 @@ class LookActivity : Activity() {
         const val PREVIEW_APPS = 4
         const val PREVIEW_ICON_DP = 40
         val SCALES = floatArrayOf(0.85f, 1f, 1.15f)
-        val CLEAR_SAMPLE = intArrayOf(0xF2FFFFFF.toInt(), 0x80D9D2FF.toInt())
         const val PHOTO_REQUEST = 1
         val COLOURS =
             intArrayOf(
