@@ -184,9 +184,9 @@ class Widgets(
         if (!quietly) Toast.makeText(activity, R.string.app_refused, Toast.LENGTH_LONG).show()
     }
 
-    private companion object {
+    companion object {
         const val HOST = 1
-        const val CONSENT = 10
-        const val CONFIGURE = 11
+        private const val CONSENT = 10
+        private const val CONFIGURE = 11
     }
 }

@@ -243,7 +243,7 @@ class HomePages(
 
     private fun view(item: Item): View? {
         item.widget?.let { return widgetView(item, it) }
-        val present = item.apps.filter { it in apps.all }
+        val present = item.apps.filter(apps::has)
         if (present.isEmpty()) return null
         val single = item.apps.size == 1
         val cell =
@@ -373,7 +373,7 @@ class HomePages(
         cell: TextView,
         item: Item,
     ) {
-        val present = item.apps.filter { it in apps.all }
+        val present = item.apps.filter(apps::has)
         val face =
             if (item.apps.size == 1) {
                 apps.freshIcon(present.first())
@@ -399,7 +399,7 @@ class HomePages(
     private fun showFolder(folder: Item) =
         activity.showSheet(style, nameOf(folder)) { body, close ->
             val cells =
-                folder.apps.filter { it in apps.all }.map { id ->
+                folder.apps.filter(apps::has).map { id ->
                     style
                         .appCell(apps.name(id), apps.face(id, style, user.dots)) {
                             close()
@@ -482,7 +482,7 @@ class HomePages(
                 row(R.string.ungroup) { change { it.spread(item) } }
             } else if (item.widget == null) {
                 apps.addShortcuts(item.apps.first(), style, body, close)
-                row(R.string.app_info) { apps.details(item.apps.first()) }
+                if (item.apps.first() in apps.all) row(R.string.app_info) { apps.details(item.apps.first()) }
             }
             if (item.widget == null) row(R.string.group_with) { pickPartner(item) }
             if (item.page > 0) row(R.string.page_before) { change { it.minus(item).place(item, item.page - 1) } }

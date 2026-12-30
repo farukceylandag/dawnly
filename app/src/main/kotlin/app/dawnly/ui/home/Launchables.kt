@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Drawable
 import android.os.Process
 import android.view.ViewGroup
@@ -25,6 +26,12 @@ class Launchables(
     var all: Map<String, LauncherActivityInfo> = emptyMap()
         private set
 
+    /** Shortcuts other apps asked to have on the home pages. Only the home app can see them. */
+    private var pinned: Map<String, ShortcutInfo> = emptyMap()
+
+    /** An app or a shortcut that can be shown and opened right now. */
+    fun has(id: String) = id in all || id in pinned
+
     /** Apps come and go while we are away, so this is asked again each time a screen returns. */
     fun load() {
         // ponytail: this profile only, and icons load on the main thread; move both off if a phone needs it
@@ -36,6 +43,18 @@ class Launchables(
                 .sortedWith { a, b -> order.compare(a.second, b.second) }
                 .associate { it.first.componentName.flattenToString() to it.first }
         icons.clear()
+        pinned = loadPinned()
+    }
+
+    private fun loadPinned(): Map<String, ShortcutInfo> {
+        val query = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+        return try {
+            launcher.getShortcuts(query, Process.myUserHandle()).orEmpty().associateBy(::shortcutId)
+        } catch (_: IllegalStateException) {
+            emptyMap()
+        } catch (_: SecurityException) {
+            emptyMap()
+        }
     }
 
     /** The same app under the name it has now: an update or an icon change renames what is opened. */
@@ -45,7 +64,16 @@ class Launchables(
     fun icon(id: String): Drawable? = all[id]?.let { icons.getOrPut(id) { it.getBadgedIcon(0) } }
 
     /** A drawable of its own, for a picture that resizes it. */
-    fun freshIcon(id: String): Drawable? = all[id]?.getBadgedIcon(0)
+    fun freshIcon(id: String): Drawable? = all[id]?.getBadgedIcon(0) ?: pinned[id]?.let(::picture)
+
+    private fun picture(shortcut: ShortcutInfo): Drawable? =
+        try {
+            launcher.getShortcutBadgedIconDrawable(shortcut, 0)
+        } catch (_: IllegalStateException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
 
     /** How many notifications of this app wait. */
     fun waiting(id: String) = DawnlyListener.waiting[id.substringBefore('/')] ?: 0
@@ -125,14 +153,14 @@ class Launchables(
         }
     }
 
-    fun name(id: String): String = all[id]?.label?.toString().orEmpty()
+    fun name(id: String): String = (all[id]?.label ?: pinned[id]?.shortLabel)?.toString().orEmpty()
 
     /** False once the app is gone from the phone, not while it is only being updated or switched off. */
     fun installed(id: String): Boolean =
         id in all ||
             try {
                 activity.packageManager.getPackageInfo(
-                    id.substringBefore('/'),
+                    packageOf(id),
                     PackageManager.MATCH_DISABLED_COMPONENTS,
                 )
                 true
@@ -140,7 +168,19 @@ class Launchables(
                 false
             }
 
-    fun open(id: String) = act(id) { launcher.startMainActivity(it.componentName, it.user, null, null) }
+    fun open(id: String) {
+        val shortcut =
+            pinned[id] ?: return act(id) { launcher.startMainActivity(it.componentName, it.user, null, null) }
+        try {
+            launcher.startShortcut(shortcut, null, null)
+        } catch (_: ActivityNotFoundException) {
+            refused()
+        } catch (_: IllegalStateException) {
+            refused()
+        } catch (_: SecurityException) {
+            refused()
+        }
+    }
 
     fun details(id: String) = act(id) { launcher.startAppDetailsActivity(it.componentName, it.user, null, null) }
 
@@ -160,7 +200,14 @@ class Launchables(
 
     private fun refused() = Toast.makeText(activity, R.string.app_refused, Toast.LENGTH_LONG).show()
 
-    private companion object {
-        const val SHORTCUTS = 4
+    companion object {
+        private const val SHORTCUT = "shortcut:"
+
+        /** A pinned shortcut stands among the apps of a page under this name. */
+        fun shortcutId(shortcut: ShortcutInfo) = "$SHORTCUT${shortcut.`package`}/${shortcut.id}"
+
+        fun packageOf(id: String) = id.removePrefix(SHORTCUT).substringBefore('/')
+
+        private const val SHORTCUTS = 4
     }
 }
