@@ -7,6 +7,7 @@ import android.content.Context
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import app.dawnly.data.CardStore
+import app.dawnly.ui.widget.TodayWidget
 
 /** Receives notifications once the user grants access. Nothing leaves the phone. */
 class DawnlyListener : NotificationListenerService() {
@@ -19,7 +20,7 @@ class DawnlyListener : NotificationListenerService() {
             store.keepLive(active.mapTo(HashSet()) { it.key })
             active.forEach(::keep)
         }
-        onChange?.invoke()
+        changed()
     }
 
     override fun onListenerDisconnected() {
@@ -27,13 +28,19 @@ class DawnlyListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(notification: StatusBarNotification) {
-        if (keep(notification)) onChange?.invoke()
+        if (keep(notification)) changed()
     }
 
     override fun onNotificationRemoved(notification: StatusBarNotification) {
         if (!store.onNotificationRemoved(notification.key)) return
         openIntents.remove(notification.key)
+        changed()
+    }
+
+    /** Whoever shows the cards hears about it: an open screen and the widget. */
+    private fun changed() {
         onChange?.invoke()
+        TodayWidget.update(this)
     }
 
     private fun keep(notification: StatusBarNotification): Boolean {

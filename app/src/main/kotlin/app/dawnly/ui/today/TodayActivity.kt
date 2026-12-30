@@ -23,6 +23,7 @@ import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.tint
+import app.dawnly.ui.widget.TodayWidget
 
 /** Everything that arrived, by group. */
 class TodayActivity : Activity() {
@@ -56,6 +57,7 @@ class TodayActivity : Activity() {
     }
 
     override fun onPause() {
+        TodayWidget.update(this)
         DawnlyListener.onChange = null
         list.removeCallbacks(showHint)
         cardViews.hideAgain()

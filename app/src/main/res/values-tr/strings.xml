@@ -84,7 +84,7 @@
     <string name="on">Açık</string>
     <string name="off">Kapalı</string>
     <string name="home_warning_title">Kaydırma hareketleri kapanabilir</string>
-    <string name="home_warning_body">Bazı Xiaomi telefonlarda başka bir ana ekran seçilince gezinme üç düğmeye döner. Eski ana ekrana Ayarlar’dan dönebilirsin.</string>
+    <string name="home_warning_body">Bazı Xiaomi telefonlarda başka bir ana ekran seçilince gezinme üç düğmeye döner. Geri almak için eski ana ekranı seç ve telefon ayarlarından hareketleri yeniden aç.</string>
     <string name="make_home">Dawnly ana ekranım olsun</string>
     <string name="keep_home">Şimdiki kalsın</string>
     <string name="all_apps">Tüm uygulamalar</string>
@@ -95,4 +95,19 @@
         <item quantity="one">Bugün’de %d tane daha</item>
         <item quantity="other">Bugün’de %d tane daha</item>
     </plurals>
+    <string name="widget_ask">Sor</string>
+    <string name="widget_talk">Konuş</string>
+    <string name="widget_add">Bugün widget’ını ekle</string>
+    <string name="widget_description">En yeni bildirimlerin ve sormak için bir düğme</string>
+    <plurals name="widget_new">
+        <item quantity="one">%d yeni</item>
+        <item quantity="other">%d yeni</item>
+    </plurals>
+    <string name="shelf_work">İş</string>
+    <string name="shelf_travel">Seyahat</string>
+    <string name="shelf_media">Medya</string>
+    <string name="shelf_games">Oyunlar</string>
+    <string name="shelf_tools">Araçlar</string>
+    <string name="move_to_tab">Sekmeye taşı</string>
+    <string name="home_ask">Sor ya da mikrofona dokun</string>
 </resources>

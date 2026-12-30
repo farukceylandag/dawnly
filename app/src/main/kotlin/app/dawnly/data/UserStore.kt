@@ -66,6 +66,21 @@ class UserStore(
         get() = preferences.getStringSet(HIDDEN_DRAWER, null).orEmpty()
         set(value) = preferences.edit().putStringSet(HIDDEN_DRAWER, value).apply()
 
+    /** Tabs the user moved apps to, by component name. */
+    var shelfOf: Map<String, String>
+        get() =
+            preferences.getStringSet(SHELF_OF, null).orEmpty().associate {
+                it.substringBefore('=') to
+                    it.substringAfter('=')
+            }
+        set(value) =
+            preferences.edit().putStringSet(SHELF_OF, value.map { "${it.key}=${it.value}" }.toSet()).apply()
+
+    /** The tab of the app list that was open last. Empty is the first one. */
+    var lastShelf: String
+        get() = preferences.getString(LAST_SHELF, "").orEmpty()
+        set(value) = preferences.edit().putString(LAST_SHELF, value).apply()
+
     /** True once the first-run screens are done. */
     var welcomed: Boolean
         get() = preferences.getBoolean(WELCOMED, false)
@@ -104,6 +119,8 @@ class UserStore(
         const val APPS = "apps"
         const val WELCOMED = "welcomed"
         const val HIDDEN_DRAWER = "hiddenFromDrawer"
+        const val SHELF_OF = "shelfOf"
+        const val LAST_SHELF = "lastShelf"
         const val HIDDEN_GROUPS = "hiddenGroups"
         const val HIDDEN_APPS = "hiddenApps"
         const val COMMANDS = "commands"

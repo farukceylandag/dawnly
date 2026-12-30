@@ -12,14 +12,18 @@ class AppCatalog(
     companion object {
         fun parse(tsv: String): AppCatalog =
             AppCatalog(
-                tsv
-                    .lineSequence()
-                    .map(String::trim)
-                    .filter { it.isNotEmpty() && !it.startsWith("#") }
-                    .map { it.split(Regex("\\s+")) }
-                    .associate { (group, packageName) -> packageName to Group.valueOf(group.uppercase()) },
+                entries(tsv).associate { (group, packageName) -> packageName to Group.valueOf(group.uppercase()) },
             )
 
         fun bundled(): AppCatalog = parse(DEFAULT_APPS)
     }
 }
+
+/** The `name package` pairs of a table, without blank lines and comments. */
+internal fun entries(table: String): Sequence<Pair<String, String>> =
+    table
+        .lineSequence()
+        .map(String::trim)
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+        .map { it.split(Regex("\\s+")) }
+        .map { (name, packageName) -> name to packageName }

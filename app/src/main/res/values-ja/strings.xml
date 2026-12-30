@@ -83,7 +83,7 @@
     <string name="on">オン</string>
     <string name="off">オフ</string>
     <string name="home_warning_title">ジェスチャーが使えなくなる場合があります</string>
-    <string name="home_warning_body">一部のXiaomi端末では、別のホームアプリにすると操作が3ボタンに戻ります。元のアプリには設定から戻せます。</string>
+    <string name="home_warning_body">一部のXiaomi端末では、別のホームアプリにすると操作が3ボタンに戻ります。元に戻すには、前のホームアプリを選び、端末の設定でジェスチャーをもう一度オンにします。</string>
     <string name="make_home">Dawnlyをホームにする</string>
     <string name="keep_home">今のままにする</string>
     <string name="all_apps">すべてのアプリ</string>
@@ -93,4 +93,18 @@
     <plurals name="more_in_today">
         <item quantity="other">「今日」にあと%d件</item>
     </plurals>
+    <string name="widget_ask">質問する</string>
+    <string name="widget_talk">話す</string>
+    <string name="widget_add">「今日」ウィジェットを追加</string>
+    <string name="widget_description">新しい通知と、質問するためのボタン</string>
+    <plurals name="widget_new">
+        <item quantity="other">新着%d件</item>
+    </plurals>
+    <string name="shelf_work">仕事</string>
+    <string name="shelf_travel">移動</string>
+    <string name="shelf_media">メディア</string>
+    <string name="shelf_games">ゲーム</string>
+    <string name="shelf_tools">ツール</string>
+    <string name="move_to_tab">タブへ移動</string>
+    <string name="home_ask">入力するか、マイクをタップ</string>
 </resources>

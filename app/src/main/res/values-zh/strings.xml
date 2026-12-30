@@ -83,7 +83,7 @@
     <string name="on">已开启</string>
     <string name="off">已关闭</string>
     <string name="home_warning_title">手势可能失效</string>
-    <string name="home_warning_body">部分小米手机换用其他桌面后，导航会变回三键。可在设置中换回原来的桌面。</string>
+    <string name="home_warning_body">部分小米手机换用其他桌面后，导航会变回三键。要恢复，请选回原来的桌面，再到手机设置里重新开启手势。</string>
     <string name="make_home">将 Dawnly 设为桌面</string>
     <string name="keep_home">保留现有桌面</string>
     <string name="all_apps">全部应用</string>
@@ -93,4 +93,18 @@
     <plurals name="more_in_today">
         <item quantity="other">“今天”里还有 %d 条</item>
     </plurals>
+    <string name="widget_ask">提问</string>
+    <string name="widget_talk">说话</string>
+    <string name="widget_add">添加“今天”小组件</string>
+    <string name="widget_description">最新通知和一个提问按钮</string>
+    <plurals name="widget_new">
+        <item quantity="other">%d 条新通知</item>
+    </plurals>
+    <string name="shelf_work">工作</string>
+    <string name="shelf_travel">出行</string>
+    <string name="shelf_media">影音</string>
+    <string name="shelf_games">游戏</string>
+    <string name="shelf_tools">工具</string>
+    <string name="move_to_tab">移到分类</string>
+    <string name="home_ask">提问，或点麦克风</string>
 </resources>

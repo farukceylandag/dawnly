@@ -85,7 +85,7 @@
     <string name="on">Activée</string>
     <string name="off">Désactivée</string>
     <string name="home_warning_title">Les gestes peuvent se couper</string>
-    <string name="home_warning_body">Sur certains Xiaomi, une autre appli d’accueil repasse la navigation à trois boutons. Vous pouvez revenir à l’ancienne dans les réglages.</string>
+    <string name="home_warning_body">Sur certains Xiaomi, une autre appli d’accueil repasse la navigation à trois boutons. Pour annuler, reprenez l’ancienne appli et réactivez les gestes dans les réglages du téléphone.</string>
     <string name="make_home">Utiliser Dawnly comme accueil</string>
     <string name="keep_home">Garder l’actuelle</string>
     <string name="all_apps">Toutes les applis</string>
@@ -97,4 +97,20 @@
         <item quantity="many">%d de plus dans Aujourd’hui</item>
         <item quantity="other">%d de plus dans Aujourd’hui</item>
     </plurals>
+    <string name="widget_ask">Demander</string>
+    <string name="widget_talk">Parler</string>
+    <string name="widget_add">Ajouter le widget Aujourd’hui</string>
+    <string name="widget_description">Vos dernières notifications et un bouton pour demander</string>
+    <plurals name="widget_new">
+        <item quantity="one">%d nouvelle</item>
+        <item quantity="many">%d nouvelles</item>
+        <item quantity="other">%d nouvelles</item>
+    </plurals>
+    <string name="shelf_work">Travail</string>
+    <string name="shelf_travel">Voyage</string>
+    <string name="shelf_media">Médias</string>
+    <string name="shelf_games">Jeux</string>
+    <string name="shelf_tools">Outils</string>
+    <string name="move_to_tab">Déplacer vers un onglet</string>
+    <string name="home_ask">Demandez ou touchez le micro</string>
 </resources>

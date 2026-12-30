@@ -408,7 +408,7 @@ class Style(
         private const val BUTTON_RADIUS = 26
         private const val BLOOM_DP = 320
         private const val TILE_DP = 36
-        private const val APP_DP = 60
+        private const val APP_DP = 64
         private const val LABEL_TILE_DP = 24
         private const val TILE_PADDING = 5
         private const val LAST_DELAYED = 8

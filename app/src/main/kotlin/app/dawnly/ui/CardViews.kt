@@ -30,10 +30,10 @@ class CardViews(
     fun hideAgain() = revealed.clear()
 
     fun view(card: Card): View {
-        val secret = card.group == Group.MONEY || Redactor.hasAmount("${card.title}\n${card.text}")
-        val hidden = secret && card.key !in revealed
-        val title = if (hidden) Redactor.hideAmounts(card.title) else card.title
-        val body = if (hidden) Redactor.hideAmounts(card.text) else card.text
+        val hidden = isSecret(card) && card.key !in revealed
+        val shown = if (hidden) masked(card) else card
+        val title = shown.title
+        val body = shown.text
 
         val box = style.row()
         box.background = style.rounded(style.surface, 22)
@@ -61,6 +61,17 @@ class CardViews(
             }
         }
         return box
+    }
+
+    companion object {
+        private fun isSecret(card: Card) =
+            card.group == Group.MONEY || Redactor.hasAmount("${card.title}\n${card.text}")
+
+        /** The card with its sums hidden, if it has any to hide. */
+        fun masked(card: Card): Card {
+            if (!isSecret(card)) return card
+            return card.copy(title = Redactor.hideAmounts(card.title), text = Redactor.hideAmounts(card.text))
+        }
     }
 
     private fun appIcon(packageName: String) =

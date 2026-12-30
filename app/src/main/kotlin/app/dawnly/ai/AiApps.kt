@@ -79,6 +79,8 @@ class AiApps(
                 intent.putExtra(Intent.EXTRA_STREAM, uris.first())
             }
         }
+        // Its own task: from the home screen it would join ours, and the Home button would end the chat.
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {
             // Some apps drop the text that comes with an image, so it is copied too.
             if (copy) context.copyToClipboard(text)

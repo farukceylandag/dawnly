@@ -86,7 +86,7 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="home_warning_title">Gestures may turn off</string>
-    <string name="home_warning_body">On some Xiaomi phones, another home app switches navigation back to three buttons. You can return to the old home app in Settings.</string>
+    <string name="home_warning_body">On some Xiaomi phones, another home app switches navigation back to three buttons. To undo it, pick your old home app and turn gestures on again in the phone’s settings.</string>
     <string name="make_home">Make Dawnly my home app</string>
     <string name="keep_home">Keep my current one</string>
     <string name="all_apps">All apps</string>
@@ -97,4 +97,19 @@
         <item quantity="one">%d more in Today</item>
         <item quantity="other">%d more in Today</item>
     </plurals>
+    <string name="widget_ask">Ask</string>
+    <string name="widget_talk">Talk</string>
+    <string name="widget_add">Add the Today widget</string>
+    <string name="widget_description">Your newest notifications and a button to ask</string>
+    <plurals name="widget_new">
+        <item quantity="one">%d new</item>
+        <item quantity="other">%d new</item>
+    </plurals>
+    <string name="shelf_work">Work</string>
+    <string name="shelf_travel">Travel</string>
+    <string name="shelf_media">Media</string>
+    <string name="shelf_games">Games</string>
+    <string name="shelf_tools">Tools</string>
+    <string name="move_to_tab">Move to tab</string>
+    <string name="home_ask">Ask, or tap the mic</string>
 </resources>

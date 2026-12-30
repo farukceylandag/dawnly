@@ -11,6 +11,7 @@ import app.dawnly.data.CardStore
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.showScreen
+import app.dawnly.ui.widget.TodayWidget
 
 /** Switches single apps off in Today. Lists the apps that have sent something. */
 class TodayAppsActivity : Activity() {
@@ -49,6 +50,11 @@ class TodayAppsActivity : Activity() {
                 override fun afterTextChanged(text: Editable?) = Unit
             },
         )
+    }
+
+    override fun onPause() {
+        super.onPause()
+        TodayWidget.update(this)
     }
 
     private fun show(

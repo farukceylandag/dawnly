@@ -84,7 +84,7 @@
     <string name="on">चालू</string>
     <string name="off">बंद</string>
     <string name="home_warning_title">जेस्चर बंद हो सकते हैं</string>
-    <string name="home_warning_body">कुछ Xiaomi फ़ोन पर दूसरा होम ऐप चुनने से नेविगेशन तीन बटन पर लौट जाता है। सेटिंग से पुराना होम ऐप वापस ले सकते हैं।</string>
+    <string name="home_warning_body">कुछ Xiaomi फ़ोन पर दूसरा होम ऐप चुनने से नेविगेशन तीन बटन पर लौट जाता है। वापस करने के लिए पुराना होम ऐप चुनें और फ़ोन की सेटिंग में जेस्चर फिर चालू करें।</string>
     <string name="make_home">Dawnly को होम ऐप बनाएँ</string>
     <string name="keep_home">मौजूदा ही रखें</string>
     <string name="all_apps">सभी ऐप</string>
@@ -95,4 +95,19 @@
         <item quantity="one">“आज” में %d और</item>
         <item quantity="other">“आज” में %d और</item>
     </plurals>
+    <string name="widget_ask">पूछें</string>
+    <string name="widget_talk">बोलें</string>
+    <string name="widget_add">“आज” विजेट जोड़ें</string>
+    <string name="widget_description">आपकी नई सूचनाएँ और पूछने का बटन</string>
+    <plurals name="widget_new">
+        <item quantity="one">%d नई</item>
+        <item quantity="other">%d नई</item>
+    </plurals>
+    <string name="shelf_work">काम</string>
+    <string name="shelf_travel">यात्रा</string>
+    <string name="shelf_media">मीडिया</string>
+    <string name="shelf_games">गेम</string>
+    <string name="shelf_tools">टूल</string>
+    <string name="move_to_tab">टैब में ले जाएँ</string>
+    <string name="home_ask">पूछें या माइक पर टैप करें</string>
 </resources>

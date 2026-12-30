@@ -84,7 +84,7 @@
     <string name="on">An</string>
     <string name="off">Aus</string>
     <string name="home_warning_title">Gesten können ausfallen</string>
-    <string name="home_warning_body">Auf manchen Xiaomi-Telefonen stellt eine andere Start-App die Navigation auf drei Tasten um. In den Einstellungen kommst du zur alten zurück.</string>
+    <string name="home_warning_body">Auf manchen Xiaomi-Telefonen stellt eine andere Start-App die Navigation auf drei Tasten um. Um das rückgängig zu machen, wähle die alte Start-App und schalte die Gesten in den Telefoneinstellungen wieder ein.</string>
     <string name="make_home">Dawnly als Start-App</string>
     <string name="keep_home">Bisherige behalten</string>
     <string name="all_apps">Alle Apps</string>
@@ -95,4 +95,19 @@
         <item quantity="one">%d weitere in Heute</item>
         <item quantity="other">%d weitere in Heute</item>
     </plurals>
+    <string name="widget_ask">Fragen</string>
+    <string name="widget_talk">Sprechen</string>
+    <string name="widget_add">Heute-Widget hinzufügen</string>
+    <string name="widget_description">Deine neuesten Benachrichtigungen und eine Taste zum Fragen</string>
+    <plurals name="widget_new">
+        <item quantity="one">%d neu</item>
+        <item quantity="other">%d neu</item>
+    </plurals>
+    <string name="shelf_work">Arbeit</string>
+    <string name="shelf_travel">Reisen</string>
+    <string name="shelf_media">Medien</string>
+    <string name="shelf_games">Spiele</string>
+    <string name="shelf_tools">Werkzeuge</string>
+    <string name="move_to_tab">In Tab verschieben</string>
+    <string name="home_ask">Frag oder tippe aufs Mikrofon</string>
 </resources>

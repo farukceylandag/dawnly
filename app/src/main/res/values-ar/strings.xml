@@ -88,7 +88,7 @@
     <string name="on">مفعّل</string>
     <string name="off">متوقف</string>
     <string name="home_warning_title">قد تتوقف الإيماءات</string>
-    <string name="home_warning_body">في بعض هواتف Xiaomi يعيد تطبيق رئيسي آخر التنقل إلى ثلاثة أزرار. يمكنك العودة إلى السابق من الإعدادات.</string>
+    <string name="home_warning_body">في بعض هواتف Xiaomi يعيد تطبيق رئيسي آخر التنقل إلى ثلاثة أزرار. للتراجع اختر تطبيقك السابق ثم فعّل الإيماءات مجددا من إعدادات الهاتف.</string>
     <string name="make_home">اجعل Dawnly شاشتي الرئيسية</string>
     <string name="keep_home">أبقِ الحالي</string>
     <string name="all_apps">كل التطبيقات</string>
@@ -103,4 +103,23 @@
         <item quantity="many">%d أخرى في «اليوم»</item>
         <item quantity="other">%d أخرى في «اليوم»</item>
     </plurals>
+    <string name="widget_ask">اسأل</string>
+    <string name="widget_talk">تكلّم</string>
+    <string name="widget_add">أضف أداة «اليوم»</string>
+    <string name="widget_description">أحدث إشعاراتك وزر للسؤال</string>
+    <plurals name="widget_new">
+        <item quantity="zero">%d جديدة</item>
+        <item quantity="one">%d جديدة</item>
+        <item quantity="two">%d جديدة</item>
+        <item quantity="few">%d جديدة</item>
+        <item quantity="many">%d جديدة</item>
+        <item quantity="other">%d جديدة</item>
+    </plurals>
+    <string name="shelf_work">العمل</string>
+    <string name="shelf_travel">السفر</string>
+    <string name="shelf_media">الوسائط</string>
+    <string name="shelf_games">الألعاب</string>
+    <string name="shelf_tools">الأدوات</string>
+    <string name="move_to_tab">انقل إلى تبويب</string>
+    <string name="home_ask">اسأل أو المس الميكروفون</string>
 </resources>

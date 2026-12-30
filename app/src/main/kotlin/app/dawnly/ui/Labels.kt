@@ -3,6 +3,7 @@ package app.dawnly.ui
 import app.dawnly.R
 import app.dawnly.core.Group
 import app.dawnly.core.QuickAction
+import app.dawnly.core.Shelf
 
 /** The words and pictures for the shared module's values. */
 val QuickAction.label: Int
@@ -81,4 +82,43 @@ val QuickAction.tint: Int
             QuickAction.DECLINE -> R.color.group_calendar
             QuickAction.EXPLAIN_ERROR -> R.color.group_shopping
             QuickAction.EXPLAIN_BILL -> R.color.group_social
+        }
+
+val Shelf.label: Int
+    get() =
+        when (this) {
+            Shelf.SOCIAL -> R.string.group_social
+            Shelf.WORK -> R.string.shelf_work
+            Shelf.MONEY -> R.string.group_money
+            Shelf.SHOPPING -> R.string.group_shopping
+            Shelf.TRAVEL -> R.string.shelf_travel
+            Shelf.MEDIA -> R.string.shelf_media
+            Shelf.GAMES -> R.string.shelf_games
+            Shelf.TOOLS -> R.string.shelf_tools
+        }
+
+val Shelf.icon: Int
+    get() =
+        when (this) {
+            Shelf.SOCIAL -> R.drawable.ic_people
+            Shelf.WORK -> R.drawable.ic_mail
+            Shelf.MONEY -> R.drawable.ic_money
+            Shelf.SHOPPING -> R.drawable.ic_basket
+            Shelf.TRAVEL -> R.drawable.ic_travel
+            Shelf.MEDIA -> R.drawable.ic_media
+            Shelf.GAMES -> R.drawable.ic_games
+            Shelf.TOOLS -> R.drawable.ic_tools
+        }
+
+val Shelf.tint: Int
+    get() =
+        when (this) {
+            Shelf.SOCIAL -> R.color.group_social
+            Shelf.WORK -> R.color.group_mail
+            Shelf.MONEY -> R.color.group_money
+            Shelf.SHOPPING -> R.color.group_shopping
+            Shelf.TRAVEL -> R.color.group_messages
+            Shelf.MEDIA -> R.color.group_calendar
+            Shelf.GAMES -> R.color.group_developer
+            Shelf.TOOLS -> R.color.group_other
         }

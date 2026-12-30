@@ -85,7 +85,7 @@
     <string name="on">Attiva</string>
     <string name="off">Disattivata</string>
     <string name="home_warning_title">I gesti potrebbero disattivarsi</string>
-    <string name="home_warning_body">Su alcuni Xiaomi un’altra app Home riporta la navigazione a tre tasti. Puoi tornare a quella precedente nelle impostazioni.</string>
+    <string name="home_warning_body">Su alcuni Xiaomi un’altra app Home riporta la navigazione a tre tasti. Per annullare, scegli l’app di prima e riattiva i gesti nelle impostazioni del telefono.</string>
     <string name="make_home">Usa Dawnly come Home</string>
     <string name="keep_home">Tieni quella attuale</string>
     <string name="all_apps">Tutte le app</string>
@@ -97,4 +97,20 @@
         <item quantity="many">Altre %d in Oggi</item>
         <item quantity="other">Altre %d in Oggi</item>
     </plurals>
+    <string name="widget_ask">Chiedi</string>
+    <string name="widget_talk">Parla</string>
+    <string name="widget_add">Aggiungi il widget Oggi</string>
+    <string name="widget_description">Le ultime notifiche e un pulsante per chiedere</string>
+    <plurals name="widget_new">
+        <item quantity="one">%d nuova</item>
+        <item quantity="many">%d nuove</item>
+        <item quantity="other">%d nuove</item>
+    </plurals>
+    <string name="shelf_work">Lavoro</string>
+    <string name="shelf_travel">Viaggi</string>
+    <string name="shelf_media">Contenuti</string>
+    <string name="shelf_games">Giochi</string>
+    <string name="shelf_tools">Strumenti</string>
+    <string name="move_to_tab">Sposta nella scheda</string>
+    <string name="home_ask">Chiedi o tocca il microfono</string>
 </resources>

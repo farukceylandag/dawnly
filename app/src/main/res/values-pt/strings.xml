@@ -85,7 +85,7 @@
     <string name="on">Ativado</string>
     <string name="off">Desativado</string>
     <string name="home_warning_title">Os gestos podem ser desativados</string>
-    <string name="home_warning_body">Em alguns Xiaomi, outro app de início volta a navegação para três botões. Dá para voltar ao anterior nas configurações.</string>
+    <string name="home_warning_body">Em alguns Xiaomi, outro app de início volta a navegação para três botões. Para desfazer, escolha o app anterior e ative os gestos de novo nas configurações do telefone.</string>
     <string name="make_home">Usar Dawnly como início</string>
     <string name="keep_home">Manter o atual</string>
     <string name="all_apps">Todos os apps</string>
@@ -97,4 +97,20 @@
         <item quantity="many">Mais %d em Hoje</item>
         <item quantity="other">Mais %d em Hoje</item>
     </plurals>
+    <string name="widget_ask">Perguntar</string>
+    <string name="widget_talk">Falar</string>
+    <string name="widget_add">Adicionar o widget Hoje</string>
+    <string name="widget_description">Suas notificações mais recentes e um botão para perguntar</string>
+    <plurals name="widget_new">
+        <item quantity="one">%d nova</item>
+        <item quantity="many">%d novas</item>
+        <item quantity="other">%d novas</item>
+    </plurals>
+    <string name="shelf_work">Trabalho</string>
+    <string name="shelf_travel">Viagem</string>
+    <string name="shelf_media">Mídia</string>
+    <string name="shelf_games">Jogos</string>
+    <string name="shelf_tools">Ferramentas</string>
+    <string name="move_to_tab">Mover para aba</string>
+    <string name="home_ask">Pergunte ou toque no microfone</string>
 </resources>

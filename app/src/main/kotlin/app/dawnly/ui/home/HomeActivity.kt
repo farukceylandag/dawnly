@@ -1,5 +1,6 @@
 package app.dawnly.ui.home
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -7,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.Telephony
+import android.telecom.TelecomManager
 import android.text.format.DateFormat
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -33,6 +35,7 @@ class HomeActivity : Activity() {
     private val store by lazy { CardStore(this) }
     private val cardViews by lazy { CardViews(this, style, ::show) }
     private lateinit var screen: LinearLayout
+    private var atEnd = true
     private val swipes by lazy {
         GestureDetector(
             this,
@@ -44,7 +47,8 @@ class HomeActivity : Activity() {
                     velocityY: Float,
                 ): Boolean {
                     val upward =
-                        down != null && down.y - up.y > style.dp(SWIPE_DP) && -velocityY > kotlin.math.abs(velocityX)
+                        atEnd && down != null && down.y - up.y > style.dp(SWIPE_DP) &&
+                            -velocityY > kotlin.math.abs(velocityX)
                     if (upward) openDrawer()
                     return upward
                 }
@@ -75,9 +79,18 @@ class HomeActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        swipes.onTouchEvent(event)
+        // With large text the screen scrolls; a swipe up opens the list only from its end.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) atEnd = !(screen.parent as View).canScrollVertically(1)
+        // What was a swipe must not also click what it started on.
+        if (swipes.onTouchEvent(event)) event.action = MotionEvent.ACTION_CANCEL
         return super.dispatchTouchEvent(event)
     }
+
+    /** Below Android 13. From the home screen Back has nowhere to go. */
+    @Deprecated("Replaced by the back callback above")
+    @Suppress("MissingSuperCall")
+    @SuppressLint("GestureBackNavigation")
+    override fun onBackPressed() = Unit
 
     private fun show() {
         screen.removeAllViews()
@@ -99,12 +112,12 @@ class HomeActivity : Activity() {
 
     private fun askBar() =
         style.panelRow().apply {
-            val hint = style.text(getString(R.string.ask_hint), Style.Text.BODY, tint = style.muted)
+            val hint = style.text(getString(R.string.home_ask), Style.Text.BODY, tint = style.muted)
             addView(hint, style.filling())
             val talk =
                 style.iconButton(
                     R.drawable.ic_mic,
-                    getString(R.string.hold_to_talk),
+                    getString(R.string.widget_talk),
                     style.accent,
                     style.onAccent,
                 )
@@ -128,17 +141,23 @@ class HomeActivity : Activity() {
             addView(style.appCell(getString(R.string.all_apps), mark) { openDrawer() }, style.filling())
         }
 
-    private fun phone() = handler(Intent(Intent.ACTION_DIAL))
+    private fun phone() = getSystemService(TelecomManager::class.java).defaultDialerPackage
 
     private fun messages() = Telephony.Sms.getDefaultSmsPackage(this)
 
     private fun camera() = handler(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
 
-    private fun handler(intent: Intent) =
-        packageManager
-            .resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+    /** The default app, or with none chosen the phone's own one rather than the system's chooser. */
+    private fun handler(intent: Intent): String? {
+        val preferred = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        val name = preferred?.activityInfo?.packageName
+        if (name != null && packageManager.getLaunchIntentForPackage(name) != null) return name
+        return packageManager
+            .queryIntentActivities(intent, PackageManager.MATCH_SYSTEM_ONLY)
+            .firstOrNull()
             ?.activityInfo
             ?.packageName
+    }
 
     private fun ask(talk: Boolean) {
         startActivity(Intent(this, PanelActivity::class.java).putExtra(PanelActivity.EXTRA_TALK, talk))

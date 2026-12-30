@@ -46,3 +46,46 @@ internal val DEFAULT_APPS =
         |social     com.google.android.youtube
         |social     com.reddit.frontpage
     """.trimMargin()
+
+/** `shelf package` per line, for the app list, where neither the table above nor Android knows. */
+internal val DEFAULT_SHELVES =
+    """
+        |# shelf    package name
+        |tools      com.android.chrome
+        |games      com.google.android.play.games
+        |social     com.whatsapp
+        |social     com.whatsapp.w4b
+        |social     org.telegram.messenger
+        |social     org.thoughtcrime.securesms
+        |social     com.facebook.orca
+        |social     com.discord
+        |social     com.snapchat.android
+        |work       com.Slack
+        |work       us.zoom.videomeetings
+        |work       com.microsoft.teams
+        |work       com.google.android.apps.docs
+        |work       com.google.android.apps.docs.editors.docs
+        |work       com.google.android.apps.docs.editors.sheets
+        |work       com.google.android.apps.docs.editors.slides
+        |work       com.google.android.apps.dynamite
+        |work       com.google.android.apps.tachyon
+        |work       com.canva.editor
+        |work       com.anthropic.claude
+        |work       com.openai.chatgpt
+        |work       com.google.android.apps.bard
+        |travel     com.google.android.apps.maps
+        |travel     com.turkishairlines.mobile
+        |travel     net.skyscanner.android.main
+        |travel     com.booking
+        |travel     com.airbnb.android
+        |travel     com.ubercab
+        |travel     com.belbim.istanbulkart
+        |media      com.netflix.mediaclient
+        |media      com.google.android.youtube
+        |media      com.google.android.apps.youtube.music
+        |media      com.spotify.music
+        |media      com.amazon.avod.thirdpartyclient
+        |media      com.turkcell.ott
+        |media      com.dogusdigital.puhutv
+        |media      com.miui.gallery
+    """.trimMargin()

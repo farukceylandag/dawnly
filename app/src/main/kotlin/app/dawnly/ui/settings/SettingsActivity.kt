@@ -2,6 +2,8 @@ package app.dawnly.ui.settings
 
 import android.app.Activity
 import android.app.role.RoleManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +22,7 @@ import app.dawnly.ui.panel.PanelDialogs
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.tint
+import app.dawnly.ui.widget.TodayWidget
 
 class SettingsActivity : Activity() {
     private val style by lazy { Style(this) }
@@ -60,6 +63,15 @@ class SettingsActivity : Activity() {
             }
         row(todayApps)
         row(homeRow())
+        row(
+            style.link(
+                getString(R.string.widget_add),
+                picture = style.tile(R.drawable.ic_summary, R.color.group_developer),
+            ) {
+                val widgets = getSystemService(AppWidgetManager::class.java)
+                widgets.requestPinAppWidget(ComponentName(this, TodayWidget::class.java), null, null)
+            },
+        )
         val saved = user.commands.joinToString { it.name }
         row(
             style.link(getString(R.string.commands), saved, style.tile(R.drawable.ic_star, R.color.group_money)) {
@@ -71,6 +83,11 @@ class SettingsActivity : Activity() {
                 showPrivacy()
             },
         )
+    }
+
+    override fun onPause() {
+        super.onPause()
+        TodayWidget.update(this)
     }
 
     private fun homeRow(): View {

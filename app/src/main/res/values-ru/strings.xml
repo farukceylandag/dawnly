@@ -86,7 +86,7 @@
     <string name="on">Вкл.</string>
     <string name="off">Выкл.</string>
     <string name="home_warning_title">Жесты могут отключиться</string>
-    <string name="home_warning_body">На некоторых Xiaomi другой лаунчер возвращает три кнопки навигации. Прежний можно вернуть в настройках.</string>
+    <string name="home_warning_body">На некоторых Xiaomi другой лаунчер возвращает три кнопки навигации. Чтобы отменить это, выберите прежний и снова включите жесты в настройках телефона.</string>
     <string name="make_home">Сделать Dawnly главным экраном</string>
     <string name="keep_home">Оставить текущий</string>
     <string name="all_apps">Все приложения</string>
@@ -99,4 +99,21 @@
         <item quantity="many">Ещё %d в «Сегодня»</item>
         <item quantity="other">Ещё %d в «Сегодня»</item>
     </plurals>
+    <string name="widget_ask">Спросить</string>
+    <string name="widget_talk">Сказать</string>
+    <string name="widget_add">Добавить виджет «Сегодня»</string>
+    <string name="widget_description">Последние уведомления и кнопка, чтобы спросить</string>
+    <plurals name="widget_new">
+        <item quantity="one">%d новое</item>
+        <item quantity="few">%d новых</item>
+        <item quantity="many">%d новых</item>
+        <item quantity="other">%d новых</item>
+    </plurals>
+    <string name="shelf_work">Работа</string>
+    <string name="shelf_travel">Поездки</string>
+    <string name="shelf_media">Медиа</string>
+    <string name="shelf_games">Игры</string>
+    <string name="shelf_tools">Инструменты</string>
+    <string name="move_to_tab">Переместить на вкладку</string>
+    <string name="home_ask">Спросите или нажмите на микрофон</string>
 </resources>
