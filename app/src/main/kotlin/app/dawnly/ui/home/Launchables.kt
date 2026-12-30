@@ -63,9 +63,18 @@ class Launchables(
         return if (app.user == Process.myUserHandle()) name else "$name#${users.getSerialNumberForUser(app.user)}"
     }
 
-    /** The other profiles on the phone, and whether each is switched off or locked. */
+    /** The profiles that can be switched off, and whether each is off or locked. */
     fun otherProfiles(): List<Pair<UserHandle, Boolean>> =
-        launcher.profiles.filter { it != Process.myUserHandle() }.map { it to users.isQuietModeEnabled(it) }
+        launcher.profiles
+            .filter { it != Process.myUserHandle() && canRest(it) }
+            .map { it to users.isQuietModeEnabled(it) }
+
+    // A second copy of an app (MIUI's XSpace) is a profile too, but nothing turns it off.
+    // Before Android 15 the kind of a profile cannot be asked, so every one is offered.
+    private fun canRest(profile: UserHandle): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM ||
+            isPrivate(profile) ||
+            launcher.getLauncherUserInfo(profile)?.userType == UserManager.USER_TYPE_PROFILE_MANAGED
 
     fun isPrivate(profile: UserHandle): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM &&
