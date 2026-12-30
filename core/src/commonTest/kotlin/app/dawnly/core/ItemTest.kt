@@ -45,9 +45,21 @@ class ItemTest {
     @Test
     fun removingAndTakingApartLoseNothingElse() {
         val folder = Item(0, 0, 0, listOf("a", "b", "c"), "Mine")
-        assertEquals(listOf("a", "c"), listOf(folder).without("b").single().apps)
-        assertEquals(emptyList(), listOf(app("a", 0)).without("a"))
+        val other = Item(0, 1, 0, listOf("b"))
+        assertEquals(listOf(folder.copy(apps = listOf("a", "c")), other), listOf(folder, other).takeFrom(folder, "b"))
+        val pair = Item(0, 0, 0, listOf("a", "b"), "Mine")
+        assertEquals(listOf(app("a", 0)), listOf(pair).takeFrom(pair, "b"))
+        assertEquals(emptyList(), listOf(app("a", 0)).takeFrom(app("a", 0), "a"))
         assertEquals(listOf(app("a", 0), app("b", 1), app("c", 2)), listOf(folder).spread(folder))
+    }
+
+    @Test
+    fun aWideWidgetMovesByTheCellItIsHeldBy() {
+        val widget = Item(0, 0, 0, widget = 7, width = 4, height = 2)
+        val held = widget.grabbedAt(2, 1)
+        assertEquals(2 to 1, held)
+        assertEquals(0 to 2, widget.corner(3, 3, held))
+        assertEquals(0 to PAGE_ROWS - 2, widget.corner(2, PAGE_ROWS - 1, 0 to 0))
     }
 
     @Test

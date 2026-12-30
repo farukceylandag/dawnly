@@ -59,6 +59,7 @@ class HomeActivity : Activity() {
     private lateinit var pages: HomePages
     private lateinit var widgets: Widgets
     private var atEnd = true
+    private val redraw = Runnable(::show)
     private val swipes by lazy {
         GestureDetector(
             this,
@@ -82,7 +83,6 @@ class HomeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         build()
-        savedInstanceState?.let { widgets.pending = it.getInt(STATE_WIDGET, widgets.pending) }
         // Back leads to the first page, and no further.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
@@ -90,11 +90,6 @@ class HomeActivity : Activity() {
             ) { pager.show(0) }
         }
         DawnlyListener.reconnect(this)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putInt(STATE_WIDGET, widgets.pending)
     }
 
     override fun onStart() {
@@ -117,11 +112,24 @@ class HomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        DawnlyListener.onChange = ::show
+        // The accent is read when a screen is made.
+        if (Style(this).accent != style.accent) return recreate()
+        DawnlyListener.onChange = ::showSoon
         show()
         // The other pages are out of sight: they are built once the first one is on the glass.
         pager.post { pages.show() }
         weather.refresh(::show)
+    }
+
+    /** Notifications arrive in bursts, and some every second: one redraw covers them. */
+    private fun showSoon() {
+        screen.removeCallbacks(redraw)
+        screen.postDelayed(redraw, SETTLE_MILLIS)
+    }
+
+    override fun onDestroy() {
+        pages.close()
+        super.onDestroy()
     }
 
     /** The Home button, pressed here, goes back to the first page. */
@@ -144,6 +152,7 @@ class HomeActivity : Activity() {
                 dots.show(pager.count, pager.current)
                 // Glass shows what is behind it, so what is in sight is drawn again when it moves.
                 first.redraw()
+                (1 until pager.count).forEach { pager.pageAt(it)?.invalidate() }
             }
         first.setOnScrollChangeListener { _, _, _, _, _ -> screen.redraw() }
         pager.add(first)
@@ -174,6 +183,7 @@ class HomeActivity : Activity() {
 
     override fun onPause() {
         DawnlyListener.onChange = null
+        screen.removeCallbacks(redraw)
         super.onPause()
     }
 
@@ -342,11 +352,7 @@ class HomeActivity : Activity() {
     private fun copied() =
         style.panelRow().apply {
             val words = style.column()
-            words.addView(
-                style.text(getString(R.string.copied_title), Style.Text.CAPTION, Style.Weight.STRONG, style.muted),
-            )
-            val quote = "“${today.copiedText().trim()}”"
-            words.addView(style.text(quote, Style.Text.BODY, Style.Weight.MEDIUM, maxLines = 1))
+            words.addView(style.text(getString(R.string.copied_title), Style.Text.BODY, Style.Weight.MEDIUM))
             addView(words, style.filling())
             val go = style.iconButton(R.drawable.ic_next, getString(R.string.widget_ask), style.accent, style.onAccent)
             go.setOnClickListener { askCopied() }
@@ -460,10 +466,10 @@ class HomeActivity : Activity() {
     private fun openDrawer() = startActivity(Intent(this, DrawerActivity::class.java))
 
     private companion object {
+        const val SETTLE_MILLIS = 500L
         const val TILE_RADIUS = 28
         const val SHELF_RADIUS = 36
         const val DOTS_DP = 20
-        const val STATE_WIDGET = "widget"
         const val ASSISTANTS = 5
         const val CALENDAR_REQUEST = 1
         const val WEATHER_REQUEST = 2

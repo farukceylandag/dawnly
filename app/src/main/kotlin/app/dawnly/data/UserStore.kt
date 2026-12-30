@@ -106,7 +106,7 @@ class UserStore(
     /** What is on the home pages. Null until they are first laid out; empty is the user's choice. */
     var home: List<Item>?
         get() =
-            if (!preferences.contains(HOME)) {
+            if (!preferences.contains(HOME) || stored(HOME) == null) {
                 null
             } else {
                 read(HOME) { json ->
@@ -139,6 +139,11 @@ class UserStore(
                         .put("height", it.height)
                 }
             }
+
+    /** The widget being set up while the phone's own screens are in front. */
+    var pendingWidget: Int
+        get() = preferences.getInt(PENDING_WIDGET, 0)
+        set(value) = preferences.edit().putInt(PENDING_WIDGET, value).apply()
 
     /** Which of the accent colours, counting from 0. */
     var accent: Int
@@ -188,12 +193,16 @@ class UserStore(
         get() = read(BASKET) { BasketItem(it.optString("text"), it.optString("image")) }
         set(value) = write(BASKET, value) { JSONObject().put("text", it.text).put("image", it.image) }
 
+    /** Nothing kept, or what was kept cannot be read at all. */
+    private fun stored(key: String) = runCatching { JSONArray(preferences.getString(key, "[]")) }.getOrNull()
+
+    /** An entry this version cannot read is left out rather than taking the screen down with it. */
     private fun <T> read(
         key: String,
         parse: (JSONObject) -> T,
     ): List<T> {
-        val array = JSONArray(preferences.getString(key, "[]"))
-        return List(array.length()) { parse(array.getJSONObject(it)) }
+        val array = stored(key) ?: return emptyList()
+        return List(array.length()) { it }.mapNotNull { runCatching { parse(array.getJSONObject(it)) }.getOrNull() }
     }
 
     private fun <T> write(
@@ -213,6 +222,7 @@ class UserStore(
         const val SHELF_OF = "shelfOf"
         const val FOLDERS = "folders"
         const val HOME = "home"
+        const val PENDING_WIDGET = "pendingWidget"
         const val ACCENT = "accent"
         const val THEME = "theme"
         const val DEGREES = "degrees"

@@ -35,6 +35,10 @@ class Launchables(
         icons.clear()
     }
 
+    /** The same app under the name it has now: an update or an icon change renames what is opened. */
+    fun current(id: String): String =
+        if (id in all) id else all.keys.find { it.substringBefore('/') == id.substringBefore('/') } ?: id
+
     fun icon(id: String): Drawable? = all[id]?.let { icons.getOrPut(id) { it.getBadgedIcon(0) } }
 
     /** A drawable of its own, for a picture that resizes it. */

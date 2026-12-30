@@ -48,8 +48,9 @@ class SkyView(
         val now = sky ?: return
         val moving =
             ValueAnimator.areAnimatorsEnabled() &&
-                !context.getSystemService(PowerManager::class.java).isPowerSaveMode
-        val seconds = if (moving) SystemClock.uptimeMillis() / 1000f else 0f
+                !context.getSystemService(PowerManager::class.java).isPowerSaveMode &&
+                hasWindowFocus()
+        val seconds = if (moving) (SystemClock.uptimeMillis() % HOUR_MILLIS) / 1000f else 0f
         when (now) {
             Sky.CLEAR -> {
                 if (isDaytime()) sun(canvas, seconds) else stars(canvas, seconds)
@@ -77,6 +78,11 @@ class SkyView(
             }
         }
         if (moving) postInvalidateDelayed(FRAME_MILLIS)
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) invalidate()
     }
 
     private fun isDaytime() = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) in DAY
@@ -182,6 +188,7 @@ class SkyView(
         const val STARS = 40
         const val CLOUDS = 4
         const val FRAME_MILLIS = 33L
+        const val HOUR_MILLIS = 3_600_000L
         const val TURN = 6.28f
         const val SLANT = 0.18f
         const val FLAT = 0.28f

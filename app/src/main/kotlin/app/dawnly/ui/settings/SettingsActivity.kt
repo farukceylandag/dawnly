@@ -38,6 +38,7 @@ class SettingsActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (Style(this).accent != style.accent) return recreate()
         show()
     }
 

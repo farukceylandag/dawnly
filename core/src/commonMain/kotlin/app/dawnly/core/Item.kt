@@ -82,9 +82,31 @@ fun List<Item>.drop(
     return rest.map { if (it == target) it.copy(apps = (it.apps + item.apps).distinct()) else it }
 }
 
-/** [app] taken out of wherever it is. What is left empty goes. */
-fun List<Item>.without(app: String): List<Item> =
-    map { it.copy(apps = it.apps - app) }.filter { it.apps.isNotEmpty() || it.widget != null }
+/** [app] taken out of [folder] alone. One app left needs no folder name; none left, no folder. */
+fun List<Item>.takeFrom(
+    folder: Item,
+    app: String,
+): List<Item> =
+    mapNotNull { item ->
+        if (item != folder) return@mapNotNull item
+        val left = item.apps - app
+        item.copy(apps = left, name = if (left.size > 1) item.name else "").takeIf { left.isNotEmpty() }
+    }
+
+/** Which of its own cells a finger on this column and row holds. */
+fun Item.grabbedAt(
+    column: Int,
+    row: Int,
+): Pair<Int, Int> = (column - x).coerceIn(0, width - 1) to (row - y).coerceIn(0, height - 1)
+
+/** The top left cell of this item carried by [grabbed] to a column and row, kept on the page. */
+fun Item.corner(
+    column: Int,
+    row: Int,
+    grabbed: Pair<Int, Int>,
+): Pair<Int, Int> =
+    (column - grabbed.first).coerceIn(0, PAGE_COLUMNS - width) to
+        (row - grabbed.second).coerceIn(0, PAGE_ROWS - height)
 
 /** A folder taken apart: its apps go to free cells from its page on. */
 fun List<Item>.spread(folder: Item): List<Item> {

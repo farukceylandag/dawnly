@@ -2,8 +2,10 @@ package app.dawnly.ui.home
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 
@@ -82,9 +84,29 @@ class Pager(
         show(mirrored(slot.coerceIn(0, maxOf(count - 1, 0))))
     }
 
+    // A child takes the finger first, so a new touch is noticed here and not in onTouchEvent.
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) flung = false
+        return super.onInterceptTouchEvent(event)
+    }
+
+    /** A screen reader turns whole pages, and the page it lands on is the one that stays. */
+    override fun performAccessibilityAction(
+        action: Int,
+        arguments: Bundle?,
+    ): Boolean {
+        val step =
+            when (action) {
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1
+                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1
+                else -> return super.performAccessibilityAction(action, arguments)
+            }
+        show(current + step)
+        return true
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) flung = false
         val handled = super.onTouchEvent(event)
         val lifted =
             event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL

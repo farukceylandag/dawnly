@@ -14,6 +14,7 @@ import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.core.PAGE_COLUMNS
 import app.dawnly.core.PAGE_ROWS
+import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.showSheet
 import kotlin.math.ceil
@@ -27,14 +28,25 @@ class Widgets(
     private val manager = AppWidgetManager.getInstance(activity)
     private val host = AppWidgetHost(activity.applicationContext, HOST)
 
-    /** The one being set up while another screen is in front. */
-    var pending = AppWidgetManager.INVALID_APPWIDGET_ID
+    private val user = UserStore(activity)
+
+    /** Kept on disk: the app may be closed while the phone's screens are in front. */
+    private var pending
+        get() = user.pendingWidget
+        set(value) {
+            user.pendingWidget = value
+        }
 
     fun start() = host.startListening()
 
     fun stop() = host.stopListening()
 
-    fun exists(id: Int) = manager.getAppWidgetInfo(id) != null
+    /** Still ours, even while its app is updating and cannot draw it. */
+    fun exists(id: Int) = id in host.appWidgetIds
+
+    /** Gives back the numbers of widgets that are no longer anywhere. */
+    fun keepOnly(ids: Set<Int>) =
+        host.appWidgetIds.filter { it !in ids && it != pending }.forEach(host::deleteAppWidgetId)
 
     fun name(id: Int): String = manager.getAppWidgetInfo(id)?.loadLabel(activity.packageManager).orEmpty()
 
@@ -147,7 +159,7 @@ class Widgets(
         // The cells the widget asks for; an old one only says how large it is.
         val metrics = activity.resources.displayMetrics
         val cellWidth = metrics.widthPixels / PAGE_COLUMNS
-        val cellHeight = metrics.heightPixels * GRID_SHARE / PAGE_ROWS
+        val cellHeight = CellGrid.CELL_DP * metrics.density
         val wide = info.targetCellWidth.takeIf { it > 0 } ?: ceil(info.minWidth / cellWidth.toFloat()).toInt()
         val high = info.targetCellHeight.takeIf { it > 0 } ?: ceil(info.minHeight / cellHeight).toInt()
         val width = wide.coerceIn(1, PAGE_COLUMNS)
@@ -167,6 +179,5 @@ class Widgets(
         const val HOST = 1
         const val CONSENT = 10
         const val CONFIGURE = 11
-        const val GRID_SHARE = 0.8f
     }
 }

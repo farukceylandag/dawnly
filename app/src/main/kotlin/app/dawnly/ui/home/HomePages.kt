@@ -3,6 +3,8 @@ package app.dawnly.ui.home
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
+import android.content.pm.LauncherApps
+import android.os.UserHandle
 import android.view.DragEvent
 import android.view.View
 import app.dawnly.R
@@ -13,15 +15,18 @@ import app.dawnly.core.Shelf
 import app.dawnly.core.Shelves
 import app.dawnly.core.arrangeHome
 import app.dawnly.core.compact
+import app.dawnly.core.corner
 import app.dawnly.core.drop
+import app.dawnly.core.grabbedAt
 import app.dawnly.core.place
 import app.dawnly.core.spread
-import app.dawnly.core.without
+import app.dawnly.core.takeFrom
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showSheet
+import kotlin.math.hypot
 
 /**
  * The user's own pages, after the first one: apps and folders on a grid. Held and dragged they move
@@ -43,20 +48,78 @@ class HomePages(
             turning = 0
         }
 
+    private var stale = true
+    private var drawn: Any? = null
+    private var grabbed = 0 to 0
+    private var lifted = 0f to 0f
+    private val launcher = activity.getSystemService(LauncherApps::class.java)
+    private val changes =
+        object : LauncherApps.Callback() {
+            private fun changed() {
+                stale = true
+                pager.post(::show)
+            }
+
+            override fun onPackageAdded(
+                packageName: String,
+                user: UserHandle,
+            ) = changed()
+
+            override fun onPackageRemoved(
+                packageName: String,
+                user: UserHandle,
+            ) = changed()
+
+            override fun onPackageChanged(
+                packageName: String,
+                user: UserHandle,
+            ) = changed()
+
+            override fun onPackagesAvailable(
+                packageNames: Array<out String>,
+                user: UserHandle,
+                replacing: Boolean,
+            ) = changed()
+
+            override fun onPackagesUnavailable(
+                packageNames: Array<out String>,
+                user: UserHandle,
+                replacing: Boolean,
+            ) = changed()
+        }
+
     init {
         pager.setOnDragListener { _, event -> onDrag(event) }
+        launcher.registerCallback(changes)
     }
 
-    /** Draws the pages again from what is stored; the first time it lays them out. */
+    fun close() = launcher.unregisterCallback(changes)
+
+    /** Draws the pages again if apps or what is stored changed; the first time it lays them out. */
     fun show() {
-        apps.load()
+        if (stale) {
+            apps.load()
+            stale = false
+            drawn = null
+        }
         val stored = user.home ?: arrange()
         val items =
             stored
-                .map { item -> item.copy(apps = item.apps.filter(apps::installed)) }
-                .filter { it.widget?.let(widgets::exists) ?: it.apps.isNotEmpty() }
+                .map { item ->
+                    item.copy(
+                        apps =
+                            item.apps
+                                .map(apps::current)
+                                .filter(apps::installed)
+                                .distinct(),
+                    )
+                }.filter { it.widget?.let(widgets::exists) ?: it.apps.isNotEmpty() }
                 .compact()
         if (items != user.home) user.home = items
+        widgets.keepOnly(items.mapNotNull { it.widget }.toSet())
+        val wanted = items to user.appNames
+        if (wanted == drawn) return
+        drawn = wanted
         pager.cut(1)
         repeat((items.maxOfOrNull { it.page } ?: -1) + 1) { page ->
             val grid = grid()
@@ -74,9 +137,10 @@ class HomePages(
         val shelves = Shelves()
         val ai = AiApps(activity)
         val first = ai.shown(ai.targets(false), user.chosenApps).toSet() + activity.packageName
+        val hidden = user.hiddenFromDrawer
         val byShelf =
             apps.all.entries
-                .filterNot { it.value.componentName.packageName in first }
+                .filterNot { it.value.componentName.packageName in first || it.key in hidden }
                 .groupBy(
                     { shelves.of(it.value.componentName.packageName, it.value.applicationInfo.category) },
                     { it.key },
@@ -85,8 +149,8 @@ class HomePages(
     }
 
     private fun grid() =
-        CellGrid(activity).apply {
-            setPadding(style.dp(8), style.dp(8), style.dp(8), 0)
+        CellGrid(activity, style.glass(PANE_RADIUS)).apply {
+            setPadding(style.dp(20), style.dp(8), style.dp(20), style.dp(12))
             clipToPadding = false
         }
 
@@ -195,7 +259,17 @@ class HomePages(
         val grid = pager.pageAt(pager.current) as? CellGrid
         val cell = grid?.cellAt(event.x, event.y)
         when (event.action) {
+            // Where on the item the finger holds it: a wide widget moves by that cell, not its corner.
+            DragEvent.ACTION_DRAG_STARTED -> {
+                grabbed = cell?.let { item.grabbedAt(it.first, it.second) } ?: (0 to 0)
+                lifted = event.x to event.y
+            }
+
             DragEvent.ACTION_DRAG_LOCATION -> {
+                // Room opens only once it is carried: letting go in place must still mean "in place".
+                if (hypot(event.x - lifted.first, event.y - lifted.second) > style.dp(CARRIED_DP)) {
+                    (0 until pager.count).forEach { (pager.pageAt(it) as? CellGrid)?.roomy = true }
+                }
                 hover(grid?.let { under(it, cell!!, item) })
                 val edge = style.dp(EDGE_DP)
                 val rtl = pager.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -216,6 +290,7 @@ class HomePages(
                 turnTowards(0)
                 hover(null)
                 // The pages are rebuilt after the drag has been dealt with, not under it.
+                drawn = null
                 pager.post(::show)
             }
         }
@@ -248,11 +323,11 @@ class HomePages(
         x: Int,
         y: Int,
     ) {
-        val items = user.home.orEmpty()
-        if (page == item.page && item.covers(page, x, y)) {
+        val (column, row) = item.corner(x, y, grabbed)
+        if (page == item.page && column == item.x && row == item.y) {
             pager.post { showActions(item) }
         } else {
-            user.home = items.drop(item, page, x, y)
+            user.home = user.home.orEmpty().drop(item, page, column, row)
         }
     }
 
@@ -315,13 +390,9 @@ class HomePages(
         )
         row(R.string.app_info) { apps.details(id) }
         row(R.string.take_out) {
-            change { items ->
-                items
-                    .map { if (it == folder) it.copy(apps = it.apps - id) else it }
-                    .place(Item(0, 0, 0, listOf(id)), folder.page)
-            }
+            change { it.takeFrom(folder, id).place(Item(0, 0, 0, listOf(id)), folder.page) }
         }
-        row(R.string.remove_from_home) { change { it.without(id) } }
+        row(R.string.remove_from_home) { change { it.takeFrom(folder, id) } }
     }
 
     /** Everything dragging does, for those who do not drag. */
@@ -367,6 +438,8 @@ class HomePages(
         }
 
     private companion object {
+        const val PANE_RADIUS = 28
+        const val CARRIED_DP = 24
         const val FACES = 4
         const val EDGE_DP = 32
         const val TURN_MILLIS = 500L
