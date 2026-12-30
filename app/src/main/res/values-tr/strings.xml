@@ -80,4 +80,19 @@
     <string name="welcome_apps_title">Hangi uygulamalara soruyorsun?</string>
     <string name="done">Tamam</string>
     <string name="all_hidden">Buradakilerin hepsi Ayarlar\'da kapalı</string>
+    <string name="home_app">Ana ekran uygulaması</string>
+    <string name="on">Açık</string>
+    <string name="off">Kapalı</string>
+    <string name="home_warning_title">Kaydırma hareketleri kapanabilir</string>
+    <string name="home_warning_body">Bazı Xiaomi telefonlarda başka bir ana ekran seçilince gezinme üç düğmeye döner. Eski ana ekrana Ayarlar’dan dönebilirsin.</string>
+    <string name="make_home">Dawnly ana ekranım olsun</string>
+    <string name="keep_home">Şimdiki kalsın</string>
+    <string name="all_apps">Tüm uygulamalar</string>
+    <string name="app_info">Uygulama bilgisi</string>
+    <string name="hide_app">Gizle</string>
+    <string name="show_app">Göster</string>
+    <plurals name="more_in_today">
+        <item quantity="one">Bugün’de %d tane daha</item>
+        <item quantity="other">Bugün’de %d tane daha</item>
+    </plurals>
 </resources>

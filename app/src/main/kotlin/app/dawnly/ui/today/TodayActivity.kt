@@ -1,24 +1,18 @@
 package app.dawnly.ui.today
 
 import android.app.Activity
-import android.app.ActivityOptions
-import android.app.PendingIntent
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
-import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.core.Group
-import app.dawnly.core.Redactor
 import app.dawnly.data.Card
 import app.dawnly.data.CardStore
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
+import app.dawnly.ui.CardViews
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
 import app.dawnly.ui.label
@@ -35,8 +29,8 @@ class TodayActivity : Activity() {
     private val style by lazy { Style(this) }
     private val store by lazy { CardStore(this) }
     private val apps by lazy { AiApps(this) }
-    private val revealed = HashSet<String>()
     private val expanded = HashSet<String>()
+    private val cardViews by lazy { CardViews(this, style, ::show) }
     private var hintDue = false
     private var firstShow = true
     private lateinit var list: LinearLayout
@@ -64,7 +58,7 @@ class TodayActivity : Activity() {
     override fun onPause() {
         DawnlyListener.onChange = null
         list.removeCallbacks(showHint)
-        revealed.clear()
+        cardViews.hideAgain()
         super.onPause()
     }
 
@@ -93,6 +87,8 @@ class TodayActivity : Activity() {
             repeat(list.childCount) { style.arrive(list.getChildAt(it), it) }
         }
     }
+
+    private fun addCard(card: Card) = list.addView(cardViews.view(card), style.below(8))
 
     private fun header() =
         style.row().apply {
@@ -139,90 +135,10 @@ class TodayActivity : Activity() {
         }
     }
 
-    private fun isSecret(card: Card) = card.group == Group.MONEY || Redactor.hasAmount("${card.title}\n${card.text}")
-
-    private fun addCard(card: Card) {
-        val hidden = isSecret(card) && card.key !in revealed
-        val title = if (hidden) Redactor.hideAmounts(card.title) else card.title
-        val body = if (hidden) Redactor.hideAmounts(card.text) else card.text
-
-        val box = style.row()
-        box.background = style.rounded(style.surface, 22)
-        box.setPadding(style.dp(14), style.dp(12), style.dp(10), style.dp(12))
-        box.addView(appIcon(card.packageName), LinearLayout.LayoutParams(style.dp(36), style.dp(36)))
-
-        val words = style.column()
-        val age = DateUtils.getRelativeTimeSpanString(card.time)
-        val from = "${apps.name(card.packageName)}  ·  $age"
-        words.addView(style.text(from, Style.Text.CAPTION, tint = style.muted, maxLines = 1))
-        words.addView(style.text(title, Style.Text.BODY, Style.Weight.STRONG, maxLines = 1))
-        if (body.isNotEmpty()) words.addView(style.text(body, Style.Text.SMALL, maxLines = 2))
-        box.addView(words, style.filling(gap = 12))
-
-        val ask = style.iconButton(R.drawable.ic_second, getString(R.string.ask_ai))
-        ask.setOnClickListener { askAbout(title, body) }
-        box.addView(ask, LinearLayout.LayoutParams(style.dp(48), style.dp(48)).apply { marginStart = style.dp(8) })
-
-        box.setOnClickListener {
-            if (hidden) {
-                revealed.add(card.key)
-                show()
-            } else {
-                openSource(card)
-            }
-        }
-        list.addView(box, style.below(8))
-    }
-
     private fun today(): String {
         val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_NO_YEAR
         return DateUtils.formatDateTime(this, System.currentTimeMillis(), flags)
     }
-
-    private fun appIcon(packageName: String) =
-        ImageView(this).apply {
-            importantForAccessibility = ImageView.IMPORTANT_FOR_ACCESSIBILITY_NO
-            try {
-                setImageDrawable(packageManager.getApplicationIcon(packageName))
-            } catch (_: PackageManager.NameNotFoundException) {
-                setImageResource(R.drawable.ic_logo)
-            }
-        }
-
-    /** Opens the panel filled in. Nothing is sent until the user taps send there. */
-    private fun askAbout(
-        title: String,
-        body: String,
-    ) {
-        val intent =
-            Intent(this, PanelActivity::class.java)
-                .setAction(Intent.ACTION_PROCESS_TEXT)
-                .putExtra(Intent.EXTRA_PROCESS_TEXT, "$title\n$body")
-        startActivity(intent)
-    }
-
-    private fun openSource(card: Card) {
-        val exact = DawnlyListener.openIntents[card.key]
-        if (exact != null && send(exact)) return
-        val launch = packageManager.getLaunchIntentForPackage(card.packageName)
-        if (launch == null) toast(R.string.app_refused) else open(launch)
-    }
-
-    private fun send(intent: PendingIntent): Boolean =
-        try {
-            val options = ActivityOptions.makeBasic()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                @Suppress("DEPRECATION") // the replacement constant only exists from API 36
-                options.pendingIntentBackgroundActivityStartMode =
-                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
-            }
-            intent.send(this, 0, null, null, null, null, options.toBundle())
-            true
-        } catch (_: PendingIntent.CanceledException) {
-            false
-        }
-
-    private fun toast(message: Int) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     private companion object {
         const val BIND_GRACE_MILLIS = 2000L

@@ -80,4 +80,19 @@
     <string name="welcome_apps_title">आप किन ऐप से पूछते हैं?</string>
     <string name="done">हो गया</string>
     <string name="all_hidden">यहाँ सब कुछ सेटिंग में बंद है</string>
+    <string name="home_app">होम ऐप</string>
+    <string name="on">चालू</string>
+    <string name="off">बंद</string>
+    <string name="home_warning_title">जेस्चर बंद हो सकते हैं</string>
+    <string name="home_warning_body">कुछ Xiaomi फ़ोन पर दूसरा होम ऐप चुनने से नेविगेशन तीन बटन पर लौट जाता है। सेटिंग से पुराना होम ऐप वापस ले सकते हैं।</string>
+    <string name="make_home">Dawnly को होम ऐप बनाएँ</string>
+    <string name="keep_home">मौजूदा ही रखें</string>
+    <string name="all_apps">सभी ऐप</string>
+    <string name="app_info">ऐप जानकारी</string>
+    <string name="hide_app">छिपाएँ</string>
+    <string name="show_app">दिखाएँ</string>
+    <plurals name="more_in_today">
+        <item quantity="one">“आज” में %d और</item>
+        <item quantity="other">“आज” में %d और</item>
+    </plurals>
 </resources>

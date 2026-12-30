@@ -82,4 +82,19 @@
     <string name="welcome_apps_title">Which apps do you ask?</string>
     <string name="done">Done</string>
     <string name="all_hidden">Everything here is switched off in Settings</string>
+    <string name="home_app">Home app</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="home_warning_title">Gestures may turn off</string>
+    <string name="home_warning_body">On some Xiaomi phones, another home app switches navigation back to three buttons. You can return to the old home app in Settings.</string>
+    <string name="make_home">Make Dawnly my home app</string>
+    <string name="keep_home">Keep my current one</string>
+    <string name="all_apps">All apps</string>
+    <string name="app_info">App info</string>
+    <string name="hide_app">Hide</string>
+    <string name="show_app">Show</string>
+    <plurals name="more_in_today">
+        <item quantity="one">%d more in Today</item>
+        <item quantity="other">%d more in Today</item>
+    </plurals>
 </resources>

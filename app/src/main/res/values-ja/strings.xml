@@ -79,4 +79,18 @@
     <string name="welcome_apps_title">どのアプリに聞きますか？</string>
     <string name="done">完了</string>
     <string name="all_hidden">ここの項目はすべて設定でオフになっています</string>
+    <string name="home_app">ホームアプリ</string>
+    <string name="on">オン</string>
+    <string name="off">オフ</string>
+    <string name="home_warning_title">ジェスチャーが使えなくなる場合があります</string>
+    <string name="home_warning_body">一部のXiaomi端末では、別のホームアプリにすると操作が3ボタンに戻ります。元のアプリには設定から戻せます。</string>
+    <string name="make_home">Dawnlyをホームにする</string>
+    <string name="keep_home">今のままにする</string>
+    <string name="all_apps">すべてのアプリ</string>
+    <string name="app_info">アプリ情報</string>
+    <string name="hide_app">非表示</string>
+    <string name="show_app">表示</string>
+    <plurals name="more_in_today">
+        <item quantity="other">「今日」にあと%d件</item>
+    </plurals>
 </resources>

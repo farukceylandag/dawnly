@@ -1,8 +1,11 @@
 package app.dawnly.ui.settings
 
 import android.app.Activity
+import android.app.role.RoleManager
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.LinearLayout
 import app.dawnly.R
@@ -12,6 +15,7 @@ import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
 import app.dawnly.ui.label
+import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelDialogs
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
@@ -55,6 +59,7 @@ class SettingsActivity : Activity() {
                 startActivity(Intent(this, TodayAppsActivity::class.java))
             }
         row(todayApps)
+        row(homeRow())
         val saved = user.commands.joinToString { it.name }
         row(
             style.link(getString(R.string.commands), saved, style.tile(R.drawable.ic_star, R.color.group_money)) {
@@ -66,6 +71,39 @@ class SettingsActivity : Activity() {
                 showPrivacy()
             },
         )
+    }
+
+    private fun homeRow(): View {
+        val state = getString(if (isHome()) R.string.on else R.string.off)
+        return style.link(getString(R.string.home_app), state, style.tile(R.drawable.ic_home, R.color.group_shopping)) {
+            when {
+                isHome() -> open(Intent(Settings.ACTION_HOME_SETTINGS))
+                Build.MANUFACTURER.equals("xiaomi", ignoreCase = true) -> warnAboutGestures()
+                else -> becomeHome()
+            }
+        }
+    }
+
+    private fun isHome() = getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
+
+    private fun becomeHome() {
+        val request = getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_HOME)
+        startActivityForResult(request, HOME_REQUEST)
+    }
+
+    /** HyperOS falls back to three-button navigation with another home app: say so before, not after. */
+    private fun warnAboutGestures() {
+        showSheet(style, getString(R.string.home_warning_title)) { body, close ->
+            body.addView(style.text(getString(R.string.home_warning_body), Style.Text.BODY), style.below(12))
+            val yes =
+                style.button(getString(R.string.make_home), drawable = R.drawable.ic_home) {
+                    close()
+                    becomeHome()
+                }
+            body.addView(yes, style.below(16, height = style.dp(BUTTON_DP)))
+            val no = style.button(getString(R.string.keep_home), primary = false) { close() }
+            body.addView(no, style.below(4, height = style.dp(BUTTON_DP)))
+        }
     }
 
     private fun section(title: Int) = list.addView(style.label(getString(title)), style.below(18))
@@ -118,5 +156,10 @@ class SettingsActivity : Activity() {
         showSheet(style, getString(R.string.privacy)) { body, _ ->
             body.addView(style.text(getString(R.string.privacy_body), Style.Text.BODY), style.below(12))
         }
+    }
+
+    private companion object {
+        const val HOME_REQUEST = 1
+        const val BUTTON_DP = 56
     }
 }

@@ -84,4 +84,23 @@
     <string name="welcome_apps_title">أي التطبيقات تسأل؟</string>
     <string name="done">تم</string>
     <string name="all_hidden">كل ما هنا متوقف في الإعدادات</string>
+    <string name="home_app">تطبيق الشاشة الرئيسية</string>
+    <string name="on">مفعّل</string>
+    <string name="off">متوقف</string>
+    <string name="home_warning_title">قد تتوقف الإيماءات</string>
+    <string name="home_warning_body">في بعض هواتف Xiaomi يعيد تطبيق رئيسي آخر التنقل إلى ثلاثة أزرار. يمكنك العودة إلى السابق من الإعدادات.</string>
+    <string name="make_home">اجعل Dawnly شاشتي الرئيسية</string>
+    <string name="keep_home">أبقِ الحالي</string>
+    <string name="all_apps">كل التطبيقات</string>
+    <string name="app_info">معلومات التطبيق</string>
+    <string name="hide_app">إخفاء</string>
+    <string name="show_app">إظهار</string>
+    <plurals name="more_in_today">
+        <item quantity="zero">%d أخرى في «اليوم»</item>
+        <item quantity="one">%d أخرى في «اليوم»</item>
+        <item quantity="two">%d أخرى في «اليوم»</item>
+        <item quantity="few">%d أخرى في «اليوم»</item>
+        <item quantity="many">%d أخرى في «اليوم»</item>
+        <item quantity="other">%d أخرى في «اليوم»</item>
+    </plurals>
 </resources>

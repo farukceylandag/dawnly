@@ -81,4 +81,20 @@
     <string name="welcome_apps_title">Para quais apps você pergunta?</string>
     <string name="done">Concluído</string>
     <string name="all_hidden">Tudo aqui está desativado nas configurações</string>
+    <string name="home_app">App de início</string>
+    <string name="on">Ativado</string>
+    <string name="off">Desativado</string>
+    <string name="home_warning_title">Os gestos podem ser desativados</string>
+    <string name="home_warning_body">Em alguns Xiaomi, outro app de início volta a navegação para três botões. Dá para voltar ao anterior nas configurações.</string>
+    <string name="make_home">Usar Dawnly como início</string>
+    <string name="keep_home">Manter o atual</string>
+    <string name="all_apps">Todos os apps</string>
+    <string name="app_info">Informações do app</string>
+    <string name="hide_app">Ocultar</string>
+    <string name="show_app">Mostrar</string>
+    <plurals name="more_in_today">
+        <item quantity="one">Mais %d em Hoje</item>
+        <item quantity="many">Mais %d em Hoje</item>
+        <item quantity="other">Mais %d em Hoje</item>
+    </plurals>
 </resources>

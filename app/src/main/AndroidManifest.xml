@@ -65,6 +65,24 @@
         </activity>
 
         <activity
+            android:name=".ui.home.HomeActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:taskAffinity="app.dawnly.home">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.home.DrawerActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.welcome.WelcomeActivity"
             android:exported="false" />
 

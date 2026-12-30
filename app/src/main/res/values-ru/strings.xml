@@ -82,4 +82,21 @@
     <string name="welcome_apps_title">Какие приложения вы спрашиваете?</string>
     <string name="done">Готово</string>
     <string name="all_hidden">Всё это отключено в настройках</string>
+    <string name="home_app">Главный экран</string>
+    <string name="on">Вкл.</string>
+    <string name="off">Выкл.</string>
+    <string name="home_warning_title">Жесты могут отключиться</string>
+    <string name="home_warning_body">На некоторых Xiaomi другой лаунчер возвращает три кнопки навигации. Прежний можно вернуть в настройках.</string>
+    <string name="make_home">Сделать Dawnly главным экраном</string>
+    <string name="keep_home">Оставить текущий</string>
+    <string name="all_apps">Все приложения</string>
+    <string name="app_info">О приложении</string>
+    <string name="hide_app">Скрыть</string>
+    <string name="show_app">Показать</string>
+    <plurals name="more_in_today">
+        <item quantity="one">Ещё %d в «Сегодня»</item>
+        <item quantity="few">Ещё %d в «Сегодня»</item>
+        <item quantity="many">Ещё %d в «Сегодня»</item>
+        <item quantity="other">Ещё %d в «Сегодня»</item>
+    </plurals>
 </resources>

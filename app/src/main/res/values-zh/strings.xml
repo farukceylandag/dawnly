@@ -79,4 +79,18 @@
     <string name="welcome_apps_title">你会问哪些应用？</string>
     <string name="done">完成</string>
     <string name="all_hidden">这里的内容都在设置里关闭了</string>
+    <string name="home_app">桌面应用</string>
+    <string name="on">已开启</string>
+    <string name="off">已关闭</string>
+    <string name="home_warning_title">手势可能失效</string>
+    <string name="home_warning_body">部分小米手机换用其他桌面后，导航会变回三键。可在设置中换回原来的桌面。</string>
+    <string name="make_home">将 Dawnly 设为桌面</string>
+    <string name="keep_home">保留现有桌面</string>
+    <string name="all_apps">全部应用</string>
+    <string name="app_info">应用信息</string>
+    <string name="hide_app">隐藏</string>
+    <string name="show_app">显示</string>
+    <plurals name="more_in_today">
+        <item quantity="other">“今天”里还有 %d 条</item>
+    </plurals>
 </resources>

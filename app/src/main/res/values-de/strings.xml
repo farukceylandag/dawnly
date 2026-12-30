@@ -80,4 +80,19 @@
     <string name="welcome_apps_title">Welche Apps fragst du?</string>
     <string name="done">Fertig</string>
     <string name="all_hidden">Alles hier ist in den Einstellungen ausgeschaltet</string>
+    <string name="home_app">Start-App</string>
+    <string name="on">An</string>
+    <string name="off">Aus</string>
+    <string name="home_warning_title">Gesten können ausfallen</string>
+    <string name="home_warning_body">Auf manchen Xiaomi-Telefonen stellt eine andere Start-App die Navigation auf drei Tasten um. In den Einstellungen kommst du zur alten zurück.</string>
+    <string name="make_home">Dawnly als Start-App</string>
+    <string name="keep_home">Bisherige behalten</string>
+    <string name="all_apps">Alle Apps</string>
+    <string name="app_info">App-Info</string>
+    <string name="hide_app">Ausblenden</string>
+    <string name="show_app">Einblenden</string>
+    <plurals name="more_in_today">
+        <item quantity="one">%d weitere in Heute</item>
+        <item quantity="other">%d weitere in Heute</item>
+    </plurals>
 </resources>

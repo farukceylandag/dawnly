@@ -325,7 +325,7 @@ class PanelActivity :
         val icon =
             ImageView(this).apply {
                 setImageDrawable(packageManager.getApplicationIcon(packageName))
-                setPadding(style.dp(5), style.dp(5), style.dp(5), style.dp(5))
+                setPadding(style.dp(4), style.dp(4), style.dp(4), style.dp(4))
                 if (selected) {
                     background = style.rounded(0, 20).apply { setStroke(style.dp(3), style.accent) }
                 }
@@ -344,7 +344,7 @@ class PanelActivity :
         onClick: () -> Unit,
     ) {
         val cell = style.column().apply { gravity = Gravity.CENTER_HORIZONTAL }
-        cell.addView(icon, LinearLayout.LayoutParams(style.dp(56), style.dp(56)))
+        cell.addView(icon, LinearLayout.LayoutParams(style.dp(64), style.dp(64)))
         val weight = if (selected) Style.Weight.STRONG else Style.Weight.REGULAR
         val tint = if (selected) style.ink else style.muted
         val caption = style.text(name, Style.Text.CAPTION, weight, tint, maxLines = 1)

@@ -62,6 +62,10 @@ class UserStore(
 
     fun shows(card: Card) = card.group.name !in hiddenGroups && card.packageName !in hiddenApps
 
+    var hiddenFromDrawer: Set<String>
+        get() = preferences.getStringSet(HIDDEN_DRAWER, null).orEmpty()
+        set(value) = preferences.edit().putStringSet(HIDDEN_DRAWER, value).apply()
+
     /** True once the first-run screens are done. */
     var welcomed: Boolean
         get() = preferences.getBoolean(WELCOMED, false)
@@ -99,6 +103,7 @@ class UserStore(
         const val LAST_QUESTION_AT = "lastQuestionAt"
         const val APPS = "apps"
         const val WELCOMED = "welcomed"
+        const val HIDDEN_DRAWER = "hiddenFromDrawer"
         const val HIDDEN_GROUPS = "hiddenGroups"
         const val HIDDEN_APPS = "hiddenApps"
         const val COMMANDS = "commands"

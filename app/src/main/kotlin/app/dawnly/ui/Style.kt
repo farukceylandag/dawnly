@@ -18,6 +18,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Switch
+import android.widget.TextClock
 import android.widget.TextView
 import app.dawnly.R
 import kotlin.math.roundToInt
@@ -205,6 +206,37 @@ class Style(
         }
     }
 
+    /** The time or date, kept current by the system. */
+    fun clock(
+        pattern: CharSequence?,
+        size: Float,
+    ) = TextClock(context).apply {
+        pattern?.let {
+            format12Hour = it
+            format24Hour = it
+        }
+        textSize = size
+        typeface = medium
+        setTextColor(ink)
+    }
+
+    /** An app as an icon with its name under it. */
+    fun appCell(
+        name: CharSequence,
+        picture: Drawable?,
+        onClick: (View) -> Unit,
+    ) = text(name, Text.CAPTION, maxLines = 1).apply {
+        picture?.setBounds(0, 0, dp(APP_DP), dp(APP_DP))
+        setCompoundDrawables(null, picture, null, null)
+        compoundDrawablePadding = dp(5)
+        ellipsize = TextUtils.TruncateAt.END
+        setPadding(dp(2), 0, dp(2), 0)
+        gravity = Gravity.CENTER_HORIZONTAL
+        textAlignment = View.TEXT_ALIGNMENT_GRAVITY
+        minHeight = dp(72)
+        setOnClickListener(onClick)
+    }
+
     /** A round icon-only button. [description] is what a screen reader says. */
     fun iconButton(
         drawable: Int,
@@ -376,6 +408,7 @@ class Style(
         private const val BUTTON_RADIUS = 26
         private const val BLOOM_DP = 320
         private const val TILE_DP = 36
+        private const val APP_DP = 60
         private const val LABEL_TILE_DP = 24
         private const val TILE_PADDING = 5
         private const val LAST_DELAYED = 8

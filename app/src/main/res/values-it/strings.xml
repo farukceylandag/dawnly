@@ -81,4 +81,20 @@
     <string name="welcome_apps_title">A quali app chiedi?</string>
     <string name="done">Fatto</string>
     <string name="all_hidden">Qui è tutto disattivato nelle impostazioni</string>
+    <string name="home_app">App Home</string>
+    <string name="on">Attiva</string>
+    <string name="off">Disattivata</string>
+    <string name="home_warning_title">I gesti potrebbero disattivarsi</string>
+    <string name="home_warning_body">Su alcuni Xiaomi un’altra app Home riporta la navigazione a tre tasti. Puoi tornare a quella precedente nelle impostazioni.</string>
+    <string name="make_home">Usa Dawnly come Home</string>
+    <string name="keep_home">Tieni quella attuale</string>
+    <string name="all_apps">Tutte le app</string>
+    <string name="app_info">Info app</string>
+    <string name="hide_app">Nascondi</string>
+    <string name="show_app">Mostra</string>
+    <plurals name="more_in_today">
+        <item quantity="one">Un’altra in Oggi (%d)</item>
+        <item quantity="many">Altre %d in Oggi</item>
+        <item quantity="other">Altre %d in Oggi</item>
+    </plurals>
 </resources>
