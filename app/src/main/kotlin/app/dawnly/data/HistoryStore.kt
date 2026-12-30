@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.util.concurrent.TimeUnit
 
 /** What was sent from here and which chat links were saved. It stays on the phone, newest first. */
 class HistoryStore(
@@ -19,7 +20,11 @@ class HistoryStore(
 
     private val preferences = context.getSharedPreferences("history", Context.MODE_PRIVATE)
 
-    fun load(): List<Entry> =
+    /** Sent words go after a week; a saved link stays until it is removed. */
+    fun load(now: Long = System.currentTimeMillis()): List<Entry> =
+        stored().filter { it.url.isNotEmpty() || now - it.time <= KEEP_MILLIS }
+
+    private fun stored(): List<Entry> =
         try {
             val all = JSONArray(preferences.getString(KEY, "[]"))
             List(all.length()) { at ->
@@ -37,22 +42,31 @@ class HistoryStore(
 
     fun clear() = preferences.edit().clear().apply()
 
-    private fun save(entries: List<Entry>) {
-        val all = JSONArray()
-        entries.take(MOST).forEach {
-            all.put(
+    private fun save(all: List<Entry>) {
+        // Links and sent words are counted apart, so that many sends do not push a saved link out.
+        val entries =
+            all
+                .groupBy { it.url.isEmpty() }
+                .values
+                .flatMap { it.take(MOST) }
+                .sortedByDescending { it.time }
+        val json = JSONArray()
+        entries.forEach {
+            json.put(
                 JSONObject()
                     .put("app", it.app)
-                    .put("text", it.text)
+                    .put("text", it.text.take(LONGEST))
                     .put("url", it.url)
                     .put("time", it.time),
             )
         }
-        preferences.edit().putString(KEY, all.toString()).apply()
+        preferences.edit().putString(KEY, json.toString()).apply()
     }
 
     private companion object {
         const val KEY = "entries"
         const val MOST = 100
+        const val LONGEST = 2000
+        val KEEP_MILLIS = TimeUnit.DAYS.toMillis(7)
     }
 }

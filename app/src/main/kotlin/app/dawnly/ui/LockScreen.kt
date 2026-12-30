@@ -13,6 +13,7 @@ import android.graphics.RenderNode
 import android.hardware.HardwareBuffer
 import android.media.ImageReader
 import android.view.View
+import android.view.WindowManager
 import app.dawnly.core.Sky
 import app.dawnly.data.UserStore
 import java.io.IOException
@@ -26,42 +27,56 @@ fun Context.setLockScreen(
     sky: Sky?,
     done: (Boolean) -> Unit,
 ) {
-    val screen = resources.displayMetrics
-    val width = screen.widthPixels
-    val height = screen.heightPixels
-    val photo =
-        if (UserStore(this).background == Background.PHOTO) BitmapFactory.decodeFile(photoFile(this).path) else null
-    val picture =
-        render(width, height) { canvas ->
-            if (photo != null) {
-                canvas.drawCovering(photo, width, height)
-            } else {
-                val ground = Style(this).backdrop(opaque = true)
-                ground.setBounds(0, 0, width, height)
-                ground.draw(canvas)
-            }
-            if (sky != null) {
-                val weather = SkyView(this)
-                weather.sky = sky
-                weather.measure(exactly(width), exactly(height))
-                weather.layout(0, 0, width, height)
-                weather.draw(canvas)
+    // The lock screen stands upright, however this screen is turned or split right now.
+    val screen = getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+    val width = minOf(screen.width(), screen.height())
+    val height = maxOf(screen.width(), screen.height())
+    val wallpapers = WallpaperManager.getInstance(applicationContext)
+    // Decoding and rasterising a whole screen take long enough to freeze a tap; views draw on the main thread.
+    thread {
+        val photo =
+            if (UserStore(this).background == Background.PHOTO) BitmapFactory.decodeFile(photoFile(this).path) else null
+        mainExecutor.execute {
+            val node = record(width, height) { canvas -> paint(canvas, width, height, photo, sky) }
+            thread {
+                val picture = rasterise(node)
+                photo?.recycle()
+                val set =
+                    picture != null &&
+                        try {
+                            wallpapers.setBitmap(picture, null, false, WallpaperManager.FLAG_LOCK) != 0
+                        } catch (_: IOException) {
+                            false
+                        } catch (_: SecurityException) {
+                            // A phone owned by a company may not allow it.
+                            false
+                        }
+                mainExecutor.execute { done(set) }
             }
         }
-    val wallpapers = WallpaperManager.getInstance(applicationContext)
-    thread {
-        val set =
-            picture != null &&
-                try {
-                    wallpapers.setBitmap(picture, null, true, WallpaperManager.FLAG_LOCK) != 0
-                } catch (_: IOException) {
-                    false
-                } catch (_: SecurityException) {
-                    // A phone owned by a company may not allow it.
-                    false
-                }
-        mainExecutor.execute { done(set) }
     }
+}
+
+private fun Context.paint(
+    canvas: Canvas,
+    width: Int,
+    height: Int,
+    photo: Bitmap?,
+    sky: Sky?,
+) {
+    if (photo != null) {
+        canvas.drawCovering(photo, width, height)
+    } else {
+        val ground = Style(this).backdrop(opaque = true)
+        ground.setBounds(0, 0, width, height)
+        ground.draw(canvas)
+    }
+    if (sky == null) return
+    val weather = SkyView(this)
+    weather.sky = sky
+    weather.measure(exactly(width), exactly(height))
+    weather.layout(0, 0, width, height)
+    weather.draw(canvas)
 }
 
 private fun exactly(size: Int) = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)
@@ -78,18 +93,22 @@ private fun Canvas.drawCovering(
     drawBitmap(photo, part, Rect(0, 0, width, height), null)
 }
 
-/** The glass and the sky are drawn by shaders, which only the graphics processor can run. */
-private fun render(
+private fun record(
     width: Int,
     height: Int,
     draw: (Canvas) -> Unit,
-): Bitmap? {
+): RenderNode {
     val node = RenderNode("lock")
     node.setPosition(0, 0, width, height)
     draw(node.beginRecording())
     node.endRecording()
+    return node
+}
+
+/** The glass and the sky are drawn by shaders, which only the graphics processor can run. */
+private fun rasterise(node: RenderNode): Bitmap? {
     val usage = HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or HardwareBuffer.USAGE_GPU_COLOR_OUTPUT
-    val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 1, usage)
+    val reader = ImageReader.newInstance(node.width, node.height, PixelFormat.RGBA_8888, 1, usage)
     val renderer = HardwareRenderer()
     return try {
         renderer.setSurface(reader.surface)

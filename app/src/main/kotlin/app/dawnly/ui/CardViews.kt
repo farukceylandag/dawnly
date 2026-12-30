@@ -94,7 +94,8 @@ class CardViews(
         activity.startActivity(intent)
     }
 
-    private fun openSource(card: Card) {
+    /** The very conversation when the notification still offers it, else its app. */
+    fun openSource(card: Card) {
         val exact = DawnlyListener.openIntents[card.key]
         if (exact != null && send(exact)) return
         val launch = activity.packageManager.getLaunchIntentForPackage(card.packageName)

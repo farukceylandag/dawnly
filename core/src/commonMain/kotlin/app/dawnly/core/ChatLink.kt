@@ -17,9 +17,13 @@ data class ChatLink(
                 "https://www.perplexity.ai/search/" to "ai.perplexity.app.android",
             )
 
+        /** An address ends at a space or at the bracket or quote around it. */
+        private val LINK = Regex("""https://[^\s()<>\[\]"]+""")
+
         /** The first such link among the words, or null. */
         fun find(text: String): ChatLink? =
-            text.split(Regex("\\s+")).firstNotNullOfOrNull { word ->
+            LINK.findAll(text).firstNotNullOfOrNull { match ->
+                val word = match.value.trimEnd('.', ',', ';', ':', '!', '?', '\'')
                 STARTS.entries
                     .firstOrNull { word.startsWith(it.key) && word.length > it.key.length }
                     ?.let { ChatLink(it.value, word) }

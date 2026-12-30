@@ -30,6 +30,7 @@ import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.FlowLayout
 import app.dawnly.ui.Style
+import app.dawnly.ui.chats.ChatPart
 import app.dawnly.ui.icon
 import app.dawnly.ui.label
 import app.dawnly.ui.sheetBody
@@ -407,7 +408,8 @@ class PanelActivity :
         imageNames: List<String>,
     ): Boolean {
         val result = apps.send(target, text, imageNames)
-        if (result != AiApps.Result.REFUSED) {
+        // Taken off the cards also means not kept.
+        if (result != AiApps.Result.REFUSED && ChatPart.SENT.name !in user.hiddenOnCards) {
             val words = text.ifEmpty { getString(R.string.sent_pictures) }
             HistoryStore(this).add(HistoryStore.Entry(target, words, "", System.currentTimeMillis()))
         }

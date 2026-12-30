@@ -12,6 +12,12 @@ class ChatLinkTest {
     }
 
     @Test
+    fun punctuationAroundTheLinkIsLeftOut() {
+        val found = ChatLink.find("see [here](https://chatgpt.com/share/x1).")
+        assertEquals("https://chatgpt.com/share/x1", found?.url)
+    }
+
+    @Test
     fun otherLinksAreNotChats() {
         assertNull(ChatLink.find("https://claude.ai/share/ https://example.com/share/1 claude.ai/share/2"))
     }
