@@ -73,4 +73,14 @@
     <string name="privacy">الخصوصية</string>
     <string name="privacy_body">تُقرأ الإشعارات على هذا الهاتف وتبقى فيه. لا يتصل Dawnly بالإنترنت. لا يخرج النص إلا حين تضغط إرسال، إلى التطبيق الذي اخترته.</string>
     <string name="money_hidden">تبقى المبالغ مخفية حتى تضغط</string>
+    <string name="welcome_see_title">كل ما يصل في مكان واحد</string>
+    <string name="welcome_see_body">يقرأ Dawnly إشعاراتك على هذا الهاتف ويرتبها. ولا يتصل بالإنترنت.</string>
+    <string name="allow_notifications">السماح بالإشعارات</string>
+    <string name="not_now">ليس الآن</string>
+    <string name="welcome_keep_title">لتستمر البطاقات في الوصول</string>
+    <string name="welcome_keep_body">هذا الهاتف يوقف التطبيقات في الخلفية. فعّل التشغيل التلقائي لتطبيق Dawnly.</string>
+    <string name="open_autostart">فتح التشغيل التلقائي</string>
+    <string name="skip">تخطٍّ</string>
+    <string name="welcome_apps_title">أي التطبيقات تسأل؟</string>
+    <string name="done">تم</string>
 </resources>

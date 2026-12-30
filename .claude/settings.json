@@ -1,7 +1,7 @@
 {
   "attribution": { "commit": "", "pr": "" },
   "permissions": {
-    "ask": ["Bash(git push:*)", "Bash(adb uninstall:*)"],
+    "ask": ["Bash(adb uninstall:*)"],
     "deny": ["Read(./**/*.jks)", "Read(./**/*.keystore)"]
   },
   "hooks": {

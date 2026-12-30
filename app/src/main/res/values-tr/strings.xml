@@ -69,4 +69,14 @@
     <string name="privacy">Gizlilik</string>
     <string name="privacy_body">Bildirimler bu telefonda okunur ve burada kalır. Dawnly\'nin internet erişimi yok. Metin yalnızca gönder dediğinde, seçtiğin uygulamaya gider.</string>
     <string name="money_hidden">Tutarlar dokunana kadar gizli kalır</string>
+    <string name="welcome_see_title">Gelen her şey tek yerde</string>
+    <string name="welcome_see_body">Dawnly bildirimlerini bu telefonda okuyup sıralar. İnternet erişimi yoktur.</string>
+    <string name="allow_notifications">Bildirimlere izin ver</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="welcome_keep_title">Kartlar gelmeye devam etsin</string>
+    <string name="welcome_keep_body">Bu telefon uygulamaları arka planda durduruyor. Dawnly için Otomatik Başlatma’yı aç.</string>
+    <string name="open_autostart">Otomatik Başlatma’yı aç</string>
+    <string name="skip">Geç</string>
+    <string name="welcome_apps_title">Hangi uygulamalara soruyorsun?</string>
+    <string name="done">Tamam</string>
 </resources>

@@ -71,4 +71,14 @@
     <string name="privacy">Privacy</string>
     <string name="privacy_body">Notifications are read and kept on this phone. Dawnly has no internet access. Text leaves only when you tap send, to the app you picked.</string>
     <string name="money_hidden">Amounts stay hidden until tapped</string>
+    <string name="welcome_see_title">See what arrived, in one place</string>
+    <string name="welcome_see_body">Dawnly reads your notifications on this phone and sorts them. It has no internet access.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="not_now">Not now</string>
+    <string name="welcome_keep_title">Let cards keep coming</string>
+    <string name="welcome_keep_body">This phone stops apps in the background. Turn on Autostart for Dawnly.</string>
+    <string name="open_autostart">Open Autostart</string>
+    <string name="skip">Skip</string>
+    <string name="welcome_apps_title">Which apps do you ask?</string>
+    <string name="done">Done</string>
 </resources>

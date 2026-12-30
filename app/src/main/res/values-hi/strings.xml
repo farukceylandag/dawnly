@@ -69,4 +69,14 @@
     <string name="privacy">निजता</string>
     <string name="privacy_body">सूचनाएँ इसी फ़ोन पर पढ़ी और रखी जाती हैं। Dawnly के पास इंटरनेट नहीं है। टेक्स्ट तभी बाहर जाता है जब आप भेजें दबाते हैं, आपके चुने ऐप को।</string>
     <string name="money_hidden">रकम दबाने तक छिपी रहती है</string>
+    <string name="welcome_see_title">जो भी आया, एक जगह</string>
+    <string name="welcome_see_body">Dawnly इसी फ़ोन पर आपकी सूचनाएँ पढ़कर उन्हें छाँटता है। इसके पास इंटरनेट नहीं है।</string>
+    <string name="allow_notifications">सूचनाओं की अनुमति दें</string>
+    <string name="not_now">अभी नहीं</string>
+    <string name="welcome_keep_title">ताकि कार्ड आते रहें</string>
+    <string name="welcome_keep_body">यह फ़ोन ऐप को पीछे चलने से रोकता है। Dawnly के लिए ऑटोस्टार्ट चालू करें।</string>
+    <string name="open_autostart">ऑटोस्टार्ट खोलें</string>
+    <string name="skip">छोड़ें</string>
+    <string name="welcome_apps_title">आप किन ऐप से पूछते हैं?</string>
+    <string name="done">हो गया</string>
 </resources>

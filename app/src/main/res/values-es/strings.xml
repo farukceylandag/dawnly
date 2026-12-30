@@ -70,4 +70,14 @@
     <string name="privacy">Privacidad</string>
     <string name="privacy_body">Las notificaciones se leen y se quedan en este teléfono. Dawnly no tiene acceso a internet. El texto solo sale cuando tocas enviar, hacia la app que elijas.</string>
     <string name="money_hidden">Los importes se ocultan hasta que los tocas</string>
+    <string name="welcome_see_title">Todo lo que llega, en un sitio</string>
+    <string name="welcome_see_body">Dawnly lee tus notificaciones en este teléfono y las ordena. No tiene acceso a internet.</string>
+    <string name="allow_notifications">Permitir notificaciones</string>
+    <string name="not_now">Ahora no</string>
+    <string name="welcome_keep_title">Que sigan llegando las tarjetas</string>
+    <string name="welcome_keep_body">Este teléfono cierra las apps en segundo plano. Activa el inicio automático para Dawnly.</string>
+    <string name="open_autostart">Abrir inicio automático</string>
+    <string name="skip">Omitir</string>
+    <string name="welcome_apps_title">¿A qué apps preguntas?</string>
+    <string name="done">Listo</string>
 </resources>

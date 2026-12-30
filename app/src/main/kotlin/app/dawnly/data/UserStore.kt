@@ -62,6 +62,11 @@ class UserStore(
 
     fun shows(card: Card) = card.group.name !in hiddenGroups && card.packageName !in hiddenApps
 
+    /** True once the first-run screens are done. */
+    var welcomed: Boolean
+        get() = preferences.getBoolean(WELCOMED, false)
+        set(value) = preferences.edit().putBoolean(WELCOMED, value).apply()
+
     var commands: List<Command>
         get() = read(COMMANDS) { Command(it.getString("name"), it.getString("prompt"), it.optString("app")) }
         set(value) =
@@ -93,6 +98,7 @@ class UserStore(
         const val LAST_QUESTION = "lastQuestion"
         const val LAST_QUESTION_AT = "lastQuestionAt"
         const val APPS = "apps"
+        const val WELCOMED = "welcomed"
         const val HIDDEN_GROUPS = "hiddenGroups"
         const val HIDDEN_APPS = "hiddenApps"
         const val COMMANDS = "commands"

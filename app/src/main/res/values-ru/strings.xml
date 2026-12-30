@@ -71,4 +71,14 @@
     <string name="privacy">Конфиденциальность</string>
     <string name="privacy_body">Уведомления читаются и остаются на этом телефоне. У Dawnly нет доступа к интернету. Текст уходит, только когда вы нажимаете «Отправить», в выбранное приложение.</string>
     <string name="money_hidden">Суммы скрыты, пока не нажмёте</string>
+    <string name="welcome_see_title">Всё новое в одном месте</string>
+    <string name="welcome_see_body">Dawnly читает уведомления на этом телефоне и раскладывает их по группам. Доступа к интернету нет.</string>
+    <string name="allow_notifications">Разрешить уведомления</string>
+    <string name="not_now">Не сейчас</string>
+    <string name="welcome_keep_title">Чтобы карточки приходили дальше</string>
+    <string name="welcome_keep_body">Этот телефон останавливает приложения в фоне. Включите автозапуск для Dawnly.</string>
+    <string name="open_autostart">Открыть автозапуск</string>
+    <string name="skip">Пропустить</string>
+    <string name="welcome_apps_title">Какие приложения вы спрашиваете?</string>
+    <string name="done">Готово</string>
 </resources>

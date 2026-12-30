@@ -3,14 +3,10 @@ package app.dawnly.ui.today
 import android.app.Activity
 import android.app.ActivityOptions
 import android.app.PendingIntent
-import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.text.format.DateUtils
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -25,6 +21,9 @@ import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
+import app.dawnly.ui.open
+import app.dawnly.ui.openBackgroundSettings
+import app.dawnly.ui.openNotificationAccess
 import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showScreen
@@ -105,7 +104,7 @@ class TodayActivity : Activity() {
         val text = getString(if (allowed) R.string.autostart_off else R.string.access_off)
         val hint =
             style.chip(text, R.drawable.ic_warn, selected = true) {
-                if (allowed) openBackgroundSettings() else open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                if (allowed) openBackgroundSettings() else openNotificationAccess()
             }
         list.addView(hint, style.below(12))
     }
@@ -199,29 +198,6 @@ class TodayActivity : Activity() {
             intent.send(this, 0, null, null, null, null, options.toBundle())
             true
         } catch (_: PendingIntent.CanceledException) {
-            false
-        }
-
-    /** HyperOS binds the listener only with Autostart on. Other systems get the app's own page. */
-    private fun openBackgroundSettings() {
-        val autostart =
-            Intent().setComponent(
-                ComponentName(
-                    "com.miui.securitycenter",
-                    "com.miui.permcenter.autostart.AutoStartManagementActivity",
-                ),
-            )
-        val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
-        if (!open(autostart)) open(details)
-    }
-
-    private fun open(intent: Intent): Boolean =
-        try {
-            startActivity(intent)
-            true
-        } catch (_: ActivityNotFoundException) {
-            false
-        } catch (_: SecurityException) {
             false
         }
 

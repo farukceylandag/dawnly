@@ -69,4 +69,14 @@
     <string name="privacy">Datenschutz</string>
     <string name="privacy_body">Benachrichtigungen werden auf diesem Telefon gelesen und bleiben hier. Dawnly hat keinen Internetzugriff. Text geht nur raus, wenn du auf Senden tippst, an die gewählte App.</string>
     <string name="money_hidden">Beträge bleiben verborgen, bis du tippst</string>
+    <string name="welcome_see_title">Alles Neue an einem Ort</string>
+    <string name="welcome_see_body">Dawnly liest deine Benachrichtigungen auf diesem Telefon und sortiert sie. Ohne Internetzugriff.</string>
+    <string name="allow_notifications">Benachrichtigungen erlauben</string>
+    <string name="not_now">Jetzt nicht</string>
+    <string name="welcome_keep_title">Damit Karten weiter ankommen</string>
+    <string name="welcome_keep_body">Dieses Telefon beendet Apps im Hintergrund. Aktiviere Autostart für Dawnly.</string>
+    <string name="open_autostart">Autostart öffnen</string>
+    <string name="skip">Überspringen</string>
+    <string name="welcome_apps_title">Welche Apps fragst du?</string>
+    <string name="done">Fertig</string>
 </resources>

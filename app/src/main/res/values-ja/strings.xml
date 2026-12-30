@@ -68,4 +68,14 @@
     <string name="privacy">プライバシー</string>
     <string name="privacy_body">通知はこのスマホの中で読み取り、保存します。Dawnlyはインターネットに接続しません。テキストが外に出るのは、送信を押したときに選んだアプリへだけです。</string>
     <string name="money_hidden">金額はタップするまで隠れます</string>
+    <string name="welcome_see_title">届いたものをまとめて</string>
+    <string name="welcome_see_body">Dawnlyはこのスマホの中で通知を読んで仕分けます。インターネットには接続しません。</string>
+    <string name="allow_notifications">通知を許可</string>
+    <string name="not_now">後で</string>
+    <string name="welcome_keep_title">カードが届き続けるように</string>
+    <string name="welcome_keep_body">このスマホはアプリの裏側の動作を止めます。Dawnlyの自動起動をオンにしてください。</string>
+    <string name="open_autostart">自動起動を開く</string>
+    <string name="skip">スキップ</string>
+    <string name="welcome_apps_title">どのアプリに聞きますか？</string>
+    <string name="done">完了</string>
 </resources>
