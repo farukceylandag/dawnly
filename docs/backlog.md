@@ -6,7 +6,7 @@ What a home screen, theme or widget app can do, and where Dawnly stands. One lig
 1. Accept "add to home screen" requests from other apps (shortcuts, widgets).
 2. Icon shapes and third-party icon packs.
 3. Accent taken from the wallpaper, or picked by hand.
-4. Widgets of our own: ask bar, clock and date, next event, battery, now playing, weather.
+4. More widgets of our own: next event, battery, now playing, weather (ask and clock are done).
 5. Grid size, icon size, text size; widget resizing.
 6. Backup and restore to a file.
 
