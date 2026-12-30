@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+- A widget another app asks to add now appears on the page; it stayed empty before.
+- Icon shapes also apply on phones that hand out finished icons, such as HyperOS.
 - The app list is now the page right of home, with search at its top. It replaces the pages of folders that
   were laid out by themselves; pages with widgets stay.
 - The home screen shows the time and weather in one card, two cards you pick, and new notifications you can

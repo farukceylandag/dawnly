@@ -21,11 +21,22 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 - With the keyboard up the list scrolls above it. A slow swipe home with text typed goes home.
 - A swiped card stays away after the app is stopped. Large text (1.3) on the home screen.
 
+## Also seen on 2026-12-30
+- On the app list: dragging one app onto another makes a folder; "Add to home"; hiding an app and finding it
+  again by search; contacts in search.
+- Backup to a file and restore from it: the home pages and folders came back.
+- News: feeds, swiping a story away, pull to refresh. A screen closes when pulled down.
+- Tone (lilac), icon shape (circle) and five columns.
+- With Dawnly as the home app, "add to home screen" for the Today widget: added, bound and drawn.
+- A minified release build installed beside the debug one: welcome from start to end, home.
+
+## Known
+- A thin step can show in the moving cloud. Two changes to the noise did not remove it.
+- HyperOS turns gesture navigation off while another home app is the default, and may leave it off after
+  switching back.
+
 ## Not checked yet
-- On the app list page: dragging an app onto another, "Add to home", contacts in search, hidden apps.
-- Restoring a backup since the app list became a page.
-- On screen, since 0.1.0: the news page and feeds, clear glass widgets and ground, tones, icon shapes and
-  packs, sizes and columns, pull down to close, backup and restore, "add to home screen" requests.
-- The notification listener after many hours, and what it costs the battery.
+- Icon packs (none installed), clear glass ground, five columns with widgets.
+- The lock on hidden apps, which needs the owner's fingerprint.
 - TalkBack.
-- A release APK installed on a phone; the phone runs the debug build.
+- The notification listener after many hours, and what it costs the battery.
