@@ -122,7 +122,13 @@ class TodayActivity : Activity() {
                 }
             // Pushed to the end of the row, next to Settings.
             gravity = Gravity.END
-            addView(clear, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(48)))
+            addView(
+                clear,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ),
+            )
             val settings = style.iconButton(R.drawable.ic_settings, getString(R.string.settings))
             settings.setOnClickListener { startActivity(Intent(this@TodayActivity, SettingsActivity::class.java)) }
             addView(settings, LinearLayout.LayoutParams(style.dp(48), style.dp(48)).apply { marginStart = style.dp(8) })

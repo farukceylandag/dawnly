@@ -112,7 +112,10 @@ class PhotoDrawable private constructor() : Drawable() {
         /** Null if no photo is kept. It is decoded off the main thread and drawn when ready. */
         fun kept(context: Context): PhotoDrawable? {
             val file = photoFile(context)
-            if (!file.exists()) return null
+            if (!file.exists()) {
+                decoded = null
+                return null
+            }
             val stamp = file.lastModified()
             val drawable = PhotoDrawable()
             drawable.photo = decoded?.takeIf { it.first == stamp }?.second

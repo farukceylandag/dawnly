@@ -166,6 +166,8 @@ class DrawerActivity : Activity() {
     }
 
     /** Apps come and go while we are away. */
+    private val dots = mutableListOf<() -> Unit>()
+
     override fun onResume() {
         super.onResume()
         load()
@@ -174,7 +176,8 @@ class DrawerActivity : Activity() {
         DawnlyListener.onChange = {
             if (user.dots && DawnlyListener.waiting != seen) {
                 seen = DawnlyListener.waiting
-                show()
+                // Icons only: a rebuild would pull the cell from under a finger.
+                dots.forEach { it() }
             }
         }
     }
@@ -231,6 +234,7 @@ class DrawerActivity : Activity() {
         showAssistants()
         showTabs()
         grid.removeAllViews()
+        dots.clear()
         val found =
             if (query.isNotEmpty()) {
                 installed.filter { it.second.contains(query, ignoreCase = true) }
@@ -264,24 +268,34 @@ class DrawerActivity : Activity() {
         into.addView(line, style.below(12))
     }
 
+    /** Draws the cell now and again whenever the waiting apps change. */
+    private fun wearDots(
+        cell: TextView,
+        paint: () -> Unit,
+    ) {
+        paint()
+        dots += paint
+    }
+
     private fun nameOf(folder: Folder) = folder.name.ifEmpty { getString(R.string.folder) }
 
     private fun folderCell(
         folder: Folder,
         members: List<Pair<LauncherActivityInfo, String>>,
-    ): TextView {
-        val face = style.folderPicture(members.take(FACES).mapNotNull { launchables.freshIcon(id(it.first)) })
-        val dotted = user.dots && members.any { launchables.waiting(id(it.first)) }
-        val picture = if (dotted) style.dotted(face) else face
-        return style.appCell(nameOf(folder), picture) { showFolder(folder, members) }.apply {
-            contentDescription = launchables.spoken(nameOf(folder), dotted)
+    ): TextView =
+        style.appCell(nameOf(folder), null) { showFolder(folder, members) }.apply {
+            wearDots(this) {
+                val face = style.folderPicture(members.take(FACES).mapNotNull { launchables.freshIcon(id(it.first)) })
+                val dotted = user.dots && members.any { launchables.waiting(id(it.first)) }
+                style.picture(this, if (dotted) style.dotted(face) else face)
+                contentDescription = launchables.spoken(nameOf(folder), dotted)
+            }
             tag = folder.apps.first()
             setOnLongClickListener {
                 showFolderActions(folder)
                 true
             }
         }
-    }
 
     private fun showFolder(
         folder: Folder,
@@ -408,9 +422,12 @@ class DrawerActivity : Activity() {
         app: LauncherActivityInfo,
         name: String,
     ): TextView =
-        style.appCell(name, launchables.face(id(app), style, user.dots)) { launchables.open(id(app)) }.apply {
+        style.appCell(name, null) { launchables.open(id(app)) }.apply {
             tag = id(app)
-            contentDescription = launchables.spoken(name, user.dots && launchables.waiting(id(app)))
+            wearDots(this) {
+                style.picture(this, launchables.face(id(app), style, user.dots))
+                contentDescription = launchables.spoken(name, user.dots && launchables.waiting(id(app)))
+            }
             setOnLongClickListener {
                 val grouping = shelf != null && query.isEmpty()
                 val nothing = ClipData.newPlainText("", "")

@@ -30,6 +30,9 @@
         </intent>
     </queries>
 
+    <!-- Clock apps ask for this before they will show the alarms. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
     <application
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
@@ -137,7 +140,7 @@
 
         <activity
             android:name=".ui.settings.LookActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:exported="false" />
 
         <activity

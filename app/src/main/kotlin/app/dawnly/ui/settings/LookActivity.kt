@@ -60,6 +60,7 @@ class LookActivity : Activity() {
                 pickPhoto()
             } else {
                 user.background = choice
+                choices++
                 photoFile(this).delete()
                 show()
             }
@@ -114,18 +115,22 @@ class LookActivity : Activity() {
     ) {
         val picked = data?.data ?: return
         if (requestCode != PHOTO_REQUEST || resultCode != RESULT_OK) return
+        val before = choices
         thread {
             val kept = keepPhoto(applicationContext, picked)
             runOnUiThread {
-                if (kept) {
+                if (kept && choices == before) {
                     user.background = Background.PHOTO
                     show()
-                } else {
+                } else if (!kept) {
                     photoFailed()
                 }
             }
         }
     }
+
+    /** Counts picks of another background, so that a slow photo copy does not undo one. */
+    private var choices = 0
 
     private fun photoFailed() = Toast.makeText(this, R.string.photo_failed, Toast.LENGTH_LONG).show()
 
@@ -150,7 +155,10 @@ class LookActivity : Activity() {
         title: Int,
         checked: Boolean,
         onChange: (Boolean) -> Unit,
-    ) = with(style) { pane.row(toggle(getString(title), checked = checked, onChange = onChange)) }
+    ) = with(Style(this)) {
+        // A fresh one: the accent may have been changed on this very screen.
+        pane.row(toggle(getString(title), checked = checked, onChange = onChange))
+    }
 
     private fun choices(
         names: List<String>,
