@@ -202,6 +202,11 @@ class UserStore(
         get() = preferences.getStringSet("hiddenOnCards", null).orEmpty().toSet()
         set(value) = preferences.edit().putStringSet("hiddenOnCards", value).apply()
 
+    /** Whose notifications are listed on the news page. */
+    var newsApps: Set<String>
+        get() = preferences.getStringSet("newsApps", null).orEmpty().toSet()
+        set(value) = preferences.edit().putStringSet("newsApps", value).apply()
+
     /** A sky picked by hand; null follows the weather outside. */
     var skyChoice: Sky?
         get() = Sky.entries.find { it.name == preferences.getString(SKY_CHOICE, null) }

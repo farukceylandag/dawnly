@@ -209,4 +209,7 @@
     <string name="size_small">Pequeno</string>
     <string name="size_normal">Normal</string>
     <string name="size_large">Grande</string>
+    <string name="news">Notícias</string>
+    <string name="news_choose">Escolher apps de notícias</string>
+    <string name="news_empty">As manchetes aparecem aqui quando seus apps de notícias as enviam.</string>
 </resources>

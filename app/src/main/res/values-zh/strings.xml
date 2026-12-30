@@ -203,4 +203,7 @@
     <string name="size_small">小</string>
     <string name="size_normal">标准</string>
     <string name="size_large">大</string>
+    <string name="news">新闻</string>
+    <string name="news_choose">选择新闻应用</string>
+    <string name="news_empty">新闻应用发来的标题会显示在这里。</string>
 </resources>

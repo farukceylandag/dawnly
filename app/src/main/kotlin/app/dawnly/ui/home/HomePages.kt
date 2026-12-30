@@ -28,6 +28,7 @@ import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
+import app.dawnly.ui.news.NewsActivity
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showSheet
 
@@ -193,6 +194,12 @@ class HomePages(
                     widgets.pick()
                 }
             body.addView(add, style.below(12))
+            val news =
+                style.link(activity.getString(R.string.news)) {
+                    close()
+                    activity.startActivity(Intent(activity, NewsActivity::class.java))
+                }
+            body.addView(news, style.below(8))
             val settings =
                 style.link(activity.getString(R.string.settings)) {
                     close()

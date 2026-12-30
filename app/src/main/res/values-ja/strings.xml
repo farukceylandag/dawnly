@@ -203,4 +203,7 @@
     <string name="size_small">小</string>
     <string name="size_normal">標準</string>
     <string name="size_large">大</string>
+    <string name="news">ニュース</string>
+    <string name="news_choose">ニュースアプリを選ぶ</string>
+    <string name="news_empty">ニュースアプリから届いた見出しがここに並びます。</string>
 </resources>

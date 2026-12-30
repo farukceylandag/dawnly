@@ -206,4 +206,7 @@
     <string name="size_small">Klein</string>
     <string name="size_normal">Normal</string>
     <string name="size_large">Groß</string>
+    <string name="news">Nachrichten</string>
+    <string name="news_choose">Nachrichten-Apps wählen</string>
+    <string name="news_empty">Schlagzeilen erscheinen hier, sobald deine Nachrichten-Apps sie senden.</string>
 </resources>

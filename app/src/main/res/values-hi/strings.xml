@@ -206,4 +206,7 @@
     <string name="size_small">छोटा</string>
     <string name="size_normal">सामान्य</string>
     <string name="size_large">बड़ा</string>
+    <string name="news">समाचार</string>
+    <string name="news_choose">समाचार ऐप चुनें</string>
+    <string name="news_empty">आपके समाचार ऐप जैसे ही सुर्खियाँ भेजते हैं, वे यहाँ दिखती हैं।</string>
 </resources>

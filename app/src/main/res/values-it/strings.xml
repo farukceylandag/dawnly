@@ -209,4 +209,7 @@
     <string name="size_small">Piccola</string>
     <string name="size_normal">Normale</string>
     <string name="size_large">Grande</string>
+    <string name="news">Notizie</string>
+    <string name="news_choose">Scegli le app di notizie</string>
+    <string name="news_empty">I titoli compaiono qui quando le tue app di notizie li inviano.</string>
 </resources>

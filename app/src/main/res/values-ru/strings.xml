@@ -212,4 +212,7 @@
     <string name="size_small">Мелкий</string>
     <string name="size_normal">Обычный</string>
     <string name="size_large">Крупный</string>
+    <string name="news">Новости</string>
+    <string name="news_choose">Выбрать новостные приложения</string>
+    <string name="news_empty">Заголовки появляются здесь, когда их присылают новостные приложения.</string>
 </resources>

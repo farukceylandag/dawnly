@@ -3,6 +3,7 @@ package app.dawnly.ui.home
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityOptions
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -35,6 +36,7 @@ import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
 import app.dawnly.ui.chats.ChatsActivity
 import app.dawnly.ui.label
+import app.dawnly.ui.news.NewsActivity
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.photoFile
@@ -87,10 +89,33 @@ class HomeActivity : Activity() {
                         atEnd && down != null && down.y - up.y > style.dp(SWIPE_DP) &&
                             -velocityY > kotlin.math.abs(velocityX)
                     if (upward) openDrawer()
-                    return upward
+                    // Past the first page, against the way the pages run, lies the news.
+                    val back = down != null && isBack(up.x - down.x, up.y - down.y, velocityX)
+                    if (back) openNews()
+                    return upward || back
                 }
             },
         )
+    }
+
+    private fun isBack(
+        across: Float,
+        along: Float,
+        speed: Float,
+    ): Boolean {
+        val rtl = pager.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val distance = if (rtl) -across else across
+        return pager.current == 0 && speed != 0f && distance > style.dp(SWIPE_DP) && distance > kotlin.math.abs(along)
+    }
+
+    private fun openNews() {
+        val slide =
+            ActivityOptions.makeCustomAnimation(
+                this,
+                android.R.anim.slide_in_left,
+                android.R.anim.slide_out_right,
+            )
+        startActivity(Intent(this, NewsActivity::class.java), slide.toBundle())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

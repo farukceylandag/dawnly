@@ -207,4 +207,7 @@
     <string name="size_small">Small</string>
     <string name="size_normal">Normal</string>
     <string name="size_large">Large</string>
+    <string name="news">News</string>
+    <string name="news_choose">Choose news apps</string>
+    <string name="news_empty">Headlines appear here as your news apps send them.</string>
 </resources>

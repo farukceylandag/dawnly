@@ -206,4 +206,7 @@
     <string name="size_small">Küçük</string>
     <string name="size_normal">Normal</string>
     <string name="size_large">Büyük</string>
+    <string name="news">Haberler</string>
+    <string name="news_choose">Haber uygulamalarını seç</string>
+    <string name="news_empty">Haber uygulamalarınız gönderdikçe başlıklar burada görünür.</string>
 </resources>
