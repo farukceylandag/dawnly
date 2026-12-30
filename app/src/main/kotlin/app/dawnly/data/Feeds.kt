@@ -1,12 +1,15 @@
 package app.dawnly.data
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import org.xmlpull.v1.XmlPullParserFactory
+import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -31,9 +34,29 @@ class Feeds(
 
     val sources get() = user.feeds
 
-    fun stories(): List<Story> = sources.flatMap(::read)
+    fun stories(source: String): List<Story> = read(source)
+
+    /** The site's own icon, once it has been fetched. */
+    fun logo(source: String): Bitmap? = BitmapFactory.decodeFile(logoFile(source).path)
+
+    private fun logoFile(source: String) = File(context.filesDir, "feed-${source.hashCode()}.png")
+
+    /** Asked for where the stories point, since a feed often lives on a host of its own. Slow. */
+    private fun keepLogo(
+        source: String,
+        stories: List<Story>,
+    ) {
+        if (logoFile(source).exists()) return
+        val host = stories.firstOrNull()?.let { runCatching { URL(it.link).host }.getOrNull() } ?: return
+        val picture =
+            LOGOS.firstNotNullOfOrNull { path ->
+                fetchBytes("https://$host/$path")?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+            } ?: return
+        logoFile(source).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     fun remove(source: String) {
+        logoFile(source).delete()
         user.feeds = user.feeds - source
         kept.edit().remove(source).apply()
     }
@@ -57,6 +80,7 @@ class Feeds(
                 page = fetch(named)
             }
             val stories = page?.let(::parse).orEmpty()
+            keepLogo(found, stories)
             context.mainExecutor.execute {
                 if (stories.isNotEmpty()) {
                     user.feeds = user.feeds + found
@@ -78,6 +102,7 @@ class Feeds(
             old.forEach { source ->
                 val stories = fetch(source)?.let(::parse).orEmpty()
                 if (stories.isNotEmpty()) {
+                    keepLogo(source, stories)
                     context.mainExecutor.execute {
                         keep(source, stories)
                         onNew()
@@ -119,15 +144,17 @@ class Feeds(
             emptyList()
         }
 
-    private fun fetch(address: String): String? =
+    private fun fetch(address: String): String? = fetchBytes(address)?.let(::decode)
+
+    private fun fetchBytes(address: String): ByteArray? =
         try {
             val link = URL(address).openConnection() as? HttpURLConnection
             link?.connectTimeout = TIMEOUT_MILLIS
             link?.readTimeout = TIMEOUT_MILLIS
             link?.setRequestProperty("User-Agent", "Dawnly")
             val bytes = link?.inputStream?.use { it.readBytes() }
-            // A feed is text; anything far larger is something else.
-            bytes?.takeIf { it.size <= LARGEST }?.let { decode(it) }
+            // Feeds and icons are small; anything far larger is something else.
+            bytes?.takeIf { it.size <= LARGEST }
         } catch (_: IOException) {
             null
         } catch (_: SecurityException) {
@@ -226,6 +253,7 @@ class Feeds(
     private companion object {
         val ENTRIES = setOf("item", "entry")
         const val AT = "at "
+        val LOGOS = listOf("apple-touch-icon.png", "favicon.ico")
         const val PER_FEED = 20
         const val HEAD = 100
         const val LARGEST = 3_000_000

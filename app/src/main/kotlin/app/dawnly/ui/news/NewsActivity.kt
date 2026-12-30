@@ -4,12 +4,16 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
 import android.text.format.DateUtils
+import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
@@ -62,7 +66,9 @@ class NewsActivity : Activity() {
         list.addView(top)
         val chosen = user.newsApps
         val sent = CardStore(this).load().filter { it.packageName in chosen }.map { it.time to cards.view(it) }
-        val news = (sent + feeds.stories().map { it.time to story(it) }).sortedByDescending { it.first }
+        val logos = feeds.sources.associateWith(feeds::logo)
+        val read = feeds.sources.flatMap { source -> feeds.stories(source).map { it.time to story(it, logos[source]) } }
+        val news = (sent + read).sortedByDescending { it.first }
         if (chosen.isEmpty() && feeds.sources.isEmpty()) {
             val add =
                 style.button(getString(R.string.news_sources), drawable = R.drawable.ic_add) { chooseSources() }
@@ -89,13 +95,20 @@ class NewsActivity : Activity() {
         showWallpaperIfChosen()
     }
 
-    private fun story(story: Feeds.Story): View {
+    private fun story(
+        story: Feeds.Story,
+        logo: Bitmap?,
+    ): View {
         val card = style.column()
         card.background = style.glass(CARD_RADIUS)
         card.setPadding(style.dp(18), style.dp(14), style.dp(18), style.dp(14))
         val ago = if (story.time == 0L) "" else "  ·  " + DateUtils.getRelativeTimeSpanString(story.time)
-        card.addView(style.text(story.source + ago, Style.Text.CAPTION, tint = style.muted, maxLines = 1))
-        card.addView(style.text(story.title, Style.Text.BODY, Style.Weight.STRONG, maxLines = 3), style.below(4))
+        val from = style.row()
+        from.addView(badge(story.source, logo), LinearLayout.LayoutParams(style.dp(LOGO_DP), style.dp(LOGO_DP)))
+        val named = style.text(story.source + ago, Style.Text.CAPTION, tint = style.muted, maxLines = 1)
+        from.addView(named, style.after(8))
+        card.addView(from)
+        card.addView(style.text(story.title, Style.Text.BODY, Style.Weight.STRONG, maxLines = 3), style.below(8))
         card.isClickable = true
         card.isFocusable = true
         card.setOnClickListener {
@@ -105,13 +118,36 @@ class NewsActivity : Activity() {
         return card
     }
 
+    /** The site's icon, or its first letter until there is one. */
+    private fun badge(
+        name: String,
+        logo: Bitmap?,
+    ): View =
+        if (logo == null) {
+            style.text(name.take(1).uppercase(), Style.Text.CAPTION, Style.Weight.STRONG).apply {
+                gravity = Gravity.CENTER
+                background = style.glass(LOGO_DP / 2)
+            }
+        } else {
+            ImageView(this).apply {
+                setImageBitmap(logo)
+                background = style.glass(LOGO_DP / 4)
+                clipToOutline = true
+            }
+        }
+
     /** Feeds added by address or from a short list, and news apps. */
     private fun chooseSources(): Unit =
         showSheet(style, getString(R.string.news_sources)) { body, close ->
             feeds.sources.sorted().forEach { source ->
                 val name = source.substringAfter("://").removePrefix("www.").trimEnd('/')
                 val remove =
-                    style.chip(name, R.drawable.ic_close, false) {
+                    style.chip(
+                        name,
+                        R.drawable.ic_close,
+                        false,
+                        feeds.logo(source)?.let { BitmapDrawable(resources, it) },
+                    ) {
                         feeds.remove(source)
                         close()
                         show()
@@ -191,5 +227,6 @@ class NewsActivity : Activity() {
 
     private companion object {
         const val CARD_RADIUS = 26
+        const val LOGO_DP = 24
     }
 }
