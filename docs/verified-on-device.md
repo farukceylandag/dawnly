@@ -17,4 +17,6 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 - Home, settings and the panel in Arabic with text at 1.5: right to left, nothing cut off.
 - A picture picked from the gallery becomes the ground; "Use on lock screen" set the lock wallpaper.
 - Chats: a shared chat link shows as a card with the app's mark.
+- Widget placed on the home screen, the Quick Settings tile and dictation by voice, tried by the owner.
+- After a restart the notification listener bound by itself once the phone was unlocked.
 
