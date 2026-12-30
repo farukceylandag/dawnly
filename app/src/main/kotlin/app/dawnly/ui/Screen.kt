@@ -21,6 +21,11 @@ fun Activity.showScreen(
         ScrollView(this).apply {
             isFillViewport = true
             addView(list)
+            // Rows melt away above a footer instead of being cut.
+            if (footer != null) {
+                isVerticalFadingEdgeEnabled = true
+                setFadingEdgeLength(style.dp(32))
+            }
         }
     val page = style.column()
     page.background = style.backdrop()
