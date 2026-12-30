@@ -30,6 +30,8 @@ class DawnlyListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         isConnected = false
+        waiting = emptySet()
+        onChange?.invoke()
         // Access may just have been taken away: the widget must not keep showing what it had.
         TodayWidget.update(this)
     }
