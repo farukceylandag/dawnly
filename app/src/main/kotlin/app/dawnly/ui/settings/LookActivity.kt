@@ -25,6 +25,7 @@ import app.dawnly.ui.photoFile
 import app.dawnly.ui.setLockScreen
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
+import app.dawnly.ui.unlockThen
 import app.dawnly.ui.widget.StatWidgets
 import app.dawnly.ui.widget.TodayWidget
 import kotlin.concurrent.thread
@@ -55,7 +56,9 @@ class LookActivity : Activity() {
             val chip =
                 style.chip(name, 0) {
                     user.wear(look)
+                    if (user.background != Background.PHOTO) photoFile(this).delete()
                     changed()
+                    recreate()
                 }
             chip.setOnLongClickListener {
                 confirm(R.string.delete, R.string.delete_look) {
@@ -166,7 +169,18 @@ class LookActivity : Activity() {
         toggle(R.string.app_names, user.appNames) { user.appNames = it }
         toggle(R.string.one_colour, user.oneColour) { user.oneColour = it }
         toggle(R.string.icon_dots, user.dots) { user.dots = it }
-        toggle(R.string.lock_hidden, user.lockHidden) { user.lockHidden = it }
+        toggle(R.string.lock_hidden, user.lockHidden) { on ->
+            if (on) {
+                user.lockHidden = true
+            } else {
+                // Taking the lock off takes the lock.
+                show()
+                unlockThen {
+                    user.lockHidden = false
+                    show()
+                }
+            }
+        }
         with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
 
         val sizes = listOf(R.string.size_small, R.string.size_normal, R.string.size_large).map(::getString)

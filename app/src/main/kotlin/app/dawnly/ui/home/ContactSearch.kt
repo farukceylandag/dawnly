@@ -30,7 +30,8 @@ object ContactSearch {
                 val people = ArrayList<Person>()
                 while (people.size < most && found.moveToNext()) {
                     val name = found.getString(2) ?: continue
-                    people.add(Person(name, Contacts.getLookupUri(found.getLong(0), found.getString(1))))
+                    val link = Contacts.getLookupUri(found.getLong(0), found.getString(1)) ?: continue
+                    people.add(Person(name, link))
                 }
                 people
             }.orEmpty()

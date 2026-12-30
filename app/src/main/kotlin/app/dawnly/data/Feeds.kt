@@ -16,6 +16,7 @@ import java.net.URL
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
 
 /** Headlines from the news feeds (RSS or Atom) the owner added, kept for reading without a network. */
@@ -74,7 +75,7 @@ class Feeds(
                     ?.takeIf { it.width >= SMALLEST }
             } ?: return
         // Written aside first, so that a full disk leaves no half picture behind.
-        val aside = File(context.filesDir, "icon.new")
+        val aside = File.createTempFile("icon", ".new", context.filesDir)
         try {
             aside.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
             aside.renameTo(logoFile(source))
@@ -144,7 +145,7 @@ class Feeds(
                 page = fetch(named)
             }
             val stories = page?.let(::parse).orEmpty()
-            keepLogo(found, siteOf(found, stories))
+            if (stories.isNotEmpty()) keepLogo(found, siteOf(found, stories))
             context.mainExecutor.execute {
                 if (stories.isNotEmpty()) {
                     user.feeds = user.feeds + found
@@ -250,7 +251,7 @@ class Feeds(
     }
 
     /** The page each feed says it belongs to, by the feed's title. */
-    private val sites = HashMap<String, String>()
+    private val sites = ConcurrentHashMap<String, String>()
 
     private fun siteOf(
         address: String,

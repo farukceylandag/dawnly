@@ -56,7 +56,7 @@ class PinActivity : Activity() {
             if (request.requestType == LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT) {
                 val shortcut = request.shortcutInfo ?: return false
                 if (!request.accept()) return false
-                Item(0, 0, 0, listOf(Launchables.shortcutId(shortcut)))
+                Item(0, 0, 0, listOf(Launchables.shortcutId(this, shortcut)))
             } else {
                 val info = request.getAppWidgetProviderInfo(this) ?: return false
                 val host = AppWidgetHost(applicationContext, Widgets.HOST)

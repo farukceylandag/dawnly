@@ -12,6 +12,7 @@ import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.os.UserManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import app.dawnly.data.CardStore
@@ -113,14 +114,19 @@ class DawnlyListener : NotificationListenerService() {
         if (card || news) changed()
     }
 
-    /** True if this changes which apps are waiting. Only this profile: its icons are the ones shown. */
+    /** True if this changes which apps are waiting. */
     private fun note(notification: StatusBarNotification): Boolean {
         // A group's summary stands for the others; counting it too would be one more than there is.
         val summary = notification.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
         val ranking = Ranking()
         val badged = !currentRanking.getRanking(notification.key, ranking) || ranking.canShowBadge()
-        if (notification.isClearable && !summary && badged && notification.user == Process.myUserHandle()) {
-            dottable[notification.key] = notification.packageName
+        if (notification.isClearable && !summary && badged) {
+            // A work or private copy counts apart from the owner's own.
+            val serial =
+                getSystemService(UserManager::class.java)
+                    .getSerialNumberForUser(notification.user)
+                    .takeIf { notification.user != Process.myUserHandle() }
+            dottable[notification.key] = notification.packageName + serial?.let { "#$it" }.orEmpty()
         } else {
             dottable.remove(notification.key)
         }

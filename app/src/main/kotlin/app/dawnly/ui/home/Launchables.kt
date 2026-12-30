@@ -2,6 +2,7 @@ package app.dawnly.ui.home
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
@@ -14,8 +15,10 @@ import android.os.UserManager
 import android.view.ViewGroup
 import android.widget.Toast
 import app.dawnly.R
+import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
+import app.dawnly.ui.unlockThen
 import java.text.Collator
 
 /** The apps that can be opened from a launcher, by component name, and the ways to open them. */
@@ -43,6 +46,8 @@ class Launchables(
         val order = Collator.getInstance(activity.resources.configuration.locales[0])
         all =
             launcher.profiles
+                // A locked private space stays out of sight altogether.
+                .filterNot { it != Process.myUserHandle() && isPrivate(it) && users.isQuietModeEnabled(it) }
                 .flatMap { launcher.getActivityList(null, it) }
                 .map { it to it.label.toString() }
                 .sortedWith { a, b -> order.compare(a.second, b.second) }
@@ -80,13 +85,16 @@ class Launchables(
 
     private fun loadPinned(): Map<String, ShortcutInfo> {
         val query = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
-        return try {
-            launcher.getShortcuts(query, Process.myUserHandle()).orEmpty().associateBy(::shortcutId)
-        } catch (_: IllegalStateException) {
-            emptyMap()
-        } catch (_: SecurityException) {
-            emptyMap()
-        }
+        return launcher.profiles
+            .flatMap { profile ->
+                try {
+                    launcher.getShortcuts(query, profile).orEmpty()
+                } catch (_: IllegalStateException) {
+                    emptyList()
+                } catch (_: SecurityException) {
+                    emptyList()
+                }
+            }.associateBy { shortcutId(activity, it) }
     }
 
     /** The same app under the name it has now: an update or an icon change renames what is opened. */
@@ -102,7 +110,11 @@ class Launchables(
 
     fun icon(id: String): Drawable? = all[id]?.let { icons.getOrPut(id) { styled(it) } }
 
-    private fun styled(app: LauncherActivityInfo) = look.apply(app.componentName, app.getBadgedIcon(0))
+    private fun styled(app: LauncherActivityInfo): Drawable {
+        val icon = look.apply(app.componentName, app.getIcon(0))
+        // The mark of a work or private copy goes on last, over whatever shape or pack was chosen.
+        return activity.packageManager.getUserBadgedIcon(icon, app.user)
+    }
 
     /** A drawable of its own, for a picture that resizes it. */
     fun freshIcon(id: String): Drawable? = all[id]?.let(::styled) ?: pinned[id]?.let(::picture)
@@ -117,10 +129,15 @@ class Launchables(
         }
 
     /** How many notifications of this app wait. */
-    fun waiting(id: String) = DawnlyListener.waiting[id.substringBefore('/')] ?: 0
+    fun waiting(id: String): Int {
+        val serial = id.substringAfter('#', "")
+        val key = id.substringBefore('/') + if (serial.isEmpty()) "" else "#$serial"
+        return DawnlyListener.waiting[key] ?: 0
+    }
 
     /** Waiting in any of these, each app counted once however many icons it has. */
-    fun waiting(ids: Iterable<String>) = ids.distinctBy { it.substringBefore('/') }.sumOf(::waiting)
+    fun waiting(ids: Iterable<String>) =
+        ids.distinctBy { it.substringBefore('/') + it.substringAfter('#', "") }.sumOf(::waiting)
 
     /** A fresh icon, dotted when something is waiting and dots are wanted. */
     fun face(
@@ -180,14 +197,16 @@ class Launchables(
             val row =
                 style.link(words, picture = picture) {
                     close()
-                    try {
-                        launcher.startShortcut(shortcut, null, null)
-                    } catch (_: ActivityNotFoundException) {
-                        refused()
-                    } catch (_: IllegalStateException) {
-                        refused()
-                    } catch (_: SecurityException) {
-                        refused()
+                    guarded(id) {
+                        try {
+                            launcher.startShortcut(shortcut, null, null)
+                        } catch (_: ActivityNotFoundException) {
+                            refused()
+                        } catch (_: IllegalStateException) {
+                            refused()
+                        } catch (_: SecurityException) {
+                            refused()
+                        }
                     }
                 }
             body.addView(row, style.below(8))
@@ -201,14 +220,29 @@ class Launchables(
         id in all ||
             lockedAway(id) ||
             try {
-                activity.packageManager.getPackageInfo(
-                    packageOf(id),
-                    PackageManager.MATCH_DISABLED_COMPONENTS,
-                )
+                val profile = profileOf(id)
+                if (profile == null) {
+                    activity.packageManager.getPackageInfo(packageOf(id), PackageManager.MATCH_DISABLED_COMPONENTS)
+                } else {
+                    launcher.getApplicationInfo(packageOf(id), PackageManager.MATCH_DISABLED_COMPONENTS, profile)
+                }
                 true
             } catch (_: PackageManager.NameNotFoundException) {
                 false
             }
+
+    private fun profileOf(id: String): UserHandle? =
+        id.substringAfterLast('#', "").toLongOrNull()?.let(users::getUserForSerialNumber)
+
+    /** A hidden app opens only after the phone's lock, wherever it is opened from, when that is asked for. */
+    fun guarded(
+        id: String,
+        open: () -> Unit,
+    ) {
+        val user = UserStore(activity)
+        val hidden = user.hiddenFromDrawer.any { packageOf(it) == packageOf(id) }
+        if (user.lockHidden && hidden) activity.unlockThen(open) else open()
+    }
 
     /** A locked profile lists nothing, and what stood on a page from it must stay there. */
     private fun lockedAway(id: String): Boolean {
@@ -217,7 +251,12 @@ class Launchables(
         return all.values.none { it.user == profile }
     }
 
-    fun open(id: String) {
+    fun open(id: String) = guarded(id) { start(id) }
+
+    /** For a list that was itself reached through the lock. */
+    fun openUnlocked(id: String) = start(id)
+
+    private fun start(id: String) {
         val shortcut =
             pinned[id] ?: return act(id) { launcher.startMainActivity(it.componentName, it.user, null, null) }
         try {
@@ -253,7 +292,16 @@ class Launchables(
         private const val SHORTCUT = "shortcut:"
 
         /** A pinned shortcut stands among the apps of a page under this name. */
-        fun shortcutId(shortcut: ShortcutInfo) = "$SHORTCUT${shortcut.`package`}/${shortcut.id}"
+        fun shortcutId(
+            context: Context,
+            shortcut: ShortcutInfo,
+        ): String {
+            val name = "$SHORTCUT${shortcut.`package`}/${shortcut.id}"
+            if (shortcut.userHandle == Process.myUserHandle()) return name
+            return "$name#${context.getSystemService(
+                UserManager::class.java,
+            ).getSerialNumberForUser(shortcut.userHandle)}"
+        }
 
         fun packageOf(id: String) = id.removePrefix(SHORTCUT).substringBefore('/')
 

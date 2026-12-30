@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityOptions
 import android.app.role.RoleManager
+import android.appwidget.AppWidgetHostView
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -20,6 +21,7 @@ import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -101,7 +103,9 @@ class HomeActivity : Activity() {
                     return upward || back || pulled
                 }
 
-                override fun onDoubleTap(event: MotionEvent) = act(UserStore(this@HomeActivity).doubleTap)
+                // Only on empty glass: two quick taps on a widget or a button are that thing's own.
+                override fun onDoubleTap(event: MotionEvent) =
+                    !taken(window.decorView, event.rawX, event.rawY) && act(UserStore(this@HomeActivity).doubleTap)
             },
         )
     }
@@ -117,6 +121,18 @@ class HomeActivity : Activity() {
             HomeGesture.TALK -> ask(talk = true)
         }
         return true
+    }
+
+    private fun taken(
+        view: View,
+        x: Float,
+        y: Float,
+    ): Boolean {
+        val at = IntArray(2).also(view::getLocationOnScreen)
+        val inside = x >= at[0] && x < at[0] + view.width && y >= at[1] && y < at[1] + view.height
+        if (!inside || view.visibility != View.VISIBLE) return false
+        if (view.isClickable || view is AppWidgetHostView) return true
+        return view is ViewGroup && (0 until view.childCount).any { taken(view.getChildAt(it), x, y) }
     }
 
     private fun isBack(
@@ -473,7 +489,8 @@ class HomeActivity : Activity() {
                 val count = if (UserStore(this@HomeActivity).dots) DawnlyListener.waiting[packageName] ?: 0 else 0
                 val icon = apps.icon(packageName)
                 val picture = if (count > 0) icon?.let { style.dotted(it, count) } else icon
-                val cell = style.appCell(apps.name(packageName), picture) { open(launch) }
+                val cell =
+                    style.appCell(apps.name(packageName), picture) { launchables.guarded(packageName) { open(launch) } }
                 if (count > 0) cell.contentDescription = getString(R.string.new_in, apps.name(packageName))
                 row.addView(cell, style.filling())
             }

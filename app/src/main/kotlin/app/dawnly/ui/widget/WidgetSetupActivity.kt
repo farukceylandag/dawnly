@@ -15,6 +15,7 @@ import app.dawnly.R
 import app.dawnly.data.WidgetStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.showScreen
+import java.io.File
 import java.io.IOException
 import java.time.DateTimeException
 import java.time.LocalDate
@@ -87,7 +88,10 @@ class WidgetSetupActivity : Activity() {
                         (info.size.height * scale).toInt().coerceAtLeast(1),
                     )
                 }
-            store.photo(id).outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
+            // Written aside first, so that a failed write leaves the old picture.
+            val aside = File.createTempFile("photo", ".new", filesDir)
+            val whole = aside.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
+            (whole && aside.renameTo(store.photo(id))).also { aside.delete() }
         } catch (_: IOException) {
             false
         } catch (_: RuntimeException) {

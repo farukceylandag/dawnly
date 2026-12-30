@@ -26,6 +26,7 @@ import app.dawnly.ui.photoFile
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.tint
+import app.dawnly.ui.unlockThen
 import app.dawnly.ui.widget.TodayWidget
 import java.io.IOException
 
@@ -33,7 +34,8 @@ class SettingsActivity : Activity() {
     private val style by lazy { Style(this) }
     private val shownOn by lazy { ground() }
 
-    private fun ground() = "${user.background} ${user.tone} ${photoFile(this).lastModified()}"
+    private fun ground() =
+        "${user.background} ${user.tone} ${user.font} ${user.accent} ${photoFile(this).lastModified()}"
 
     private val apps by lazy { AiApps(this) }
     private val user by lazy { UserStore(this) }
@@ -132,10 +134,26 @@ class SettingsActivity : Activity() {
         if (resultCode != RESULT_OK) return
         val said =
             when (requestCode) {
-                BACKUP_REQUEST -> if (keepIn(file)) R.string.backed_up else R.string.file_failed
-                RESTORE_REQUEST -> if (takeFrom(file)) R.string.restored else R.string.file_failed
-                else -> return
+                BACKUP_REQUEST -> {
+                    if (keepIn(file)) R.string.backed_up else R.string.file_failed
+                }
+
+                RESTORE_REQUEST -> {
+                    // A backup may take the lock off hidden apps, so it asks for the lock first.
+                    if (user.lockHidden) return unlockThen { restored(file) }
+                    if (takeFrom(file)) R.string.restored else R.string.file_failed
+                }
+
+                else -> {
+                    return
+                }
             }
+        Toast.makeText(this, said, Toast.LENGTH_LONG).show()
+        if (said == R.string.restored) recreate()
+    }
+
+    private fun restored(file: Uri) {
+        val said = if (takeFrom(file)) R.string.restored else R.string.file_failed
         Toast.makeText(this, said, Toast.LENGTH_LONG).show()
         if (said == R.string.restored) recreate()
     }

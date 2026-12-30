@@ -147,7 +147,9 @@ class NewsActivity : Activity() {
     private fun chooseSources(): Unit =
         showSheet(style, getString(R.string.news_sources)) { body, close ->
             feeds.sources.sorted().forEach { source ->
-                val name = source.substringAfter("://").removePrefix("www.").trimEnd('/')
+                val name =
+                    feeds.stories(source).firstOrNull()?.source
+                        ?: source.substringAfter("://").removePrefix("www.").trimEnd('/')
                 val remove =
                     style.chip(
                         name,
@@ -160,6 +162,10 @@ class NewsActivity : Activity() {
                         show()
                         chooseSources()
                     }
+                val mark = remove.compoundDrawablesRelative[0]
+                val cross = style.icon(R.drawable.ic_close, style.muted, 17)
+                remove.setCompoundDrawablesRelative(mark, null, cross, null)
+                remove.compoundDrawablePadding = style.dp(8)
                 remove.contentDescription = "${getString(R.string.delete)} $name"
                 body.addView(style.flow().apply { addView(remove) }, style.below(8))
             }

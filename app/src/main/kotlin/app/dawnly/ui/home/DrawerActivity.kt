@@ -2,15 +2,18 @@ package app.dawnly.ui.home
 
 import android.Manifest
 import android.app.Activity
-import android.app.KeyguardManager
+import android.content.BroadcastReceiver
 import android.content.ClipData
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.LauncherActivityInfo
 import android.graphics.Rect
-import android.hardware.biometrics.BiometricManager
-import android.hardware.biometrics.BiometricPrompt
+import android.icu.text.AlphabeticIndex
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.os.CancellationSignal
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.DragEvent
@@ -47,6 +50,9 @@ import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.showWallpaperIfChosen
+import app.dawnly.ui.unlockThen
+import java.util.Locale
+import kotlin.concurrent.thread
 import kotlin.math.abs
 
 /**
@@ -175,7 +181,10 @@ class DrawerActivity : Activity() {
         assistants.removeAllViews()
         apps.shown(apps.targets(false), user.chosenApps).take(ASSISTANTS).forEach { packageName ->
             val start = packageManager.getLaunchIntentForPackage(packageName) ?: return@forEach
-            val cell = style.appCell(apps.name(packageName), apps.icon(packageName)) { open(start) }
+            val cell =
+                style.appCell(apps.name(packageName), apps.icon(packageName)) {
+                    launchables.guarded(packageName) { open(start) }
+                }
             assistants.addView(cell, style.filling())
         }
         assistants.visibility = if (query.isEmpty() && assistants.childCount > 0) View.VISIBLE else View.GONE
@@ -184,8 +193,27 @@ class DrawerActivity : Activity() {
     /** Apps come and go while we are away. */
     private val dots = mutableListOf<() -> Unit>()
 
+    /** A work or private profile was switched on or off. */
+    private val profiles =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) = load()
+        }
+
     override fun onResume() {
         super.onResume()
+        val changes =
+            IntentFilter().apply {
+                addAction(Intent.ACTION_MANAGED_PROFILE_AVAILABLE)
+                addAction(Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    addAction(Intent.ACTION_PROFILE_AVAILABLE)
+                    addAction(Intent.ACTION_PROFILE_UNAVAILABLE)
+                }
+            }
+        registerReceiver(profiles, changes)
         load()
         // Dots follow what arrives while the list is open.
         var seen = DawnlyListener.waiting
@@ -200,6 +228,7 @@ class DrawerActivity : Activity() {
 
     override fun onPause() {
         DawnlyListener.onChange = null
+        unregisterReceiver(profiles)
         super.onPause()
     }
 
@@ -268,7 +297,12 @@ class DrawerActivity : Activity() {
     }
 
     private fun showLetters(names: List<String>) {
-        val firsts = names.map { it.trim().take(1).uppercase(resources.configuration.locales[0]) }
+        // The alphabet's own sections: Chinese and Japanese names fall under a few headings, not one each.
+        val index =
+            AlphabeticIndex<Unit>(resources.configuration.locales[0])
+                .addLabels(Locale.ENGLISH)
+                .buildImmutableIndex()
+        val firsts = names.map { index.getBucket(index.getBucketIndex(it.trim())).label }
         val distinct = firsts.distinct()
         firstOf = distinct.map(firsts::indexOf)
         letters.show(distinct)
@@ -285,7 +319,7 @@ class DrawerActivity : Activity() {
         if (query.length >= 2) return showPeople()
         if (query.isNotEmpty()) return
         if (user.lockHidden && installed.any { id(it.first) in user.hiddenFromDrawer }) {
-            val hidden = style.link(getString(R.string.hidden_apps)) { unlock(::showHidden) }
+            val hidden = style.link(getString(R.string.hidden_apps)) { unlockThen(::showHidden) }
             others.addView(hidden, style.below(10))
         }
         launchables.otherProfiles().forEach { (profile, quiet) ->
@@ -305,9 +339,18 @@ class DrawerActivity : Activity() {
             others.addView(ask, style.below(10))
             return
         }
-        ContactSearch.matching(this, query, PEOPLE).forEach { person ->
-            val row = style.link(person.name) { open(Intent(Intent.ACTION_VIEW, person.link)) }
-            others.addView(row, style.below(8))
+        val typed = query
+        thread {
+            val people = ContactSearch.matching(applicationContext, typed, PEOPLE)
+            runOnUiThread {
+                // Only for what is still typed, and only once.
+                if (typed != query || isDestroyed) return@runOnUiThread
+                others.removeAllViews()
+                people.forEach { person ->
+                    val row = style.link(person.name) { open(Intent(Intent.ACTION_VIEW, person.link)) }
+                    others.addView(row, style.below(8))
+                }
+            }
         }
     }
 
@@ -316,26 +359,14 @@ class DrawerActivity : Activity() {
         permissions: Array<out String>,
         grantResults: IntArray,
     ) {
-        if (requestCode == CONTACTS_REQUEST) show()
-    }
-
-    /** The phone's own lock, face or finger. A phone with none set has nothing to ask for. */
-    private fun unlock(then: () -> Unit) {
-        if (!getSystemService(KeyguardManager::class.java).isDeviceSecure) return then()
-        BiometricPrompt
-            .Builder(this)
-            .setTitle(getString(R.string.hidden_apps))
-            .setAllowedAuthenticators(
-                BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                    BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-            ).build()
-            .authenticate(
-                CancellationSignal(),
-                mainExecutor,
-                object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = then()
-                },
-            )
+        if (requestCode != CONTACTS_REQUEST) return
+        val refusedForGood =
+            !ContactSearch.allowed(this) && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)
+        if (refusedForGood && grantResults.isNotEmpty()) {
+            val here = Uri.fromParts("package", packageName, null)
+            open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, here))
+        }
+        show()
     }
 
     private fun showHidden() =
@@ -344,8 +375,14 @@ class DrawerActivity : Activity() {
                 val row =
                     style.link(name, picture = launchables.freshIcon(id(app))) {
                         close()
-                        showActions(app, name)
+                        // The lock was just opened for this list.
+                        launchables.openUnlocked(id(app))
                     }
+                row.setOnLongClickListener {
+                    close()
+                    showActions(app, name)
+                    true
+                }
                 body.addView(row, style.below(8))
             }
         }
@@ -587,9 +624,13 @@ class DrawerActivity : Activity() {
             val hidden = id in user.hiddenFromDrawer
             val toggle =
                 style.link(getString(if (hidden) R.string.show_app else R.string.hide_app)) {
-                    user.hiddenFromDrawer = if (hidden) user.hiddenFromDrawer - id else user.hiddenFromDrawer + id
                     close()
-                    show()
+                    val flip = {
+                        user.hiddenFromDrawer = if (hidden) user.hiddenFromDrawer - id else user.hiddenFromDrawer + id
+                        show()
+                    }
+                    // Bringing a locked app back is as good as opening it.
+                    if (hidden && user.lockHidden) unlockThen(flip) else flip()
                 }
             body.addView(toggle, style.below(8))
         }

@@ -113,9 +113,10 @@ class TodoWidget : OwnWidget() {
             val done =
                 Intent(context, TodoWidget::class.java)
                     .setAction(DONE)
-                    .setData(Uri.parse("todo://$id/$at"))
+                    .setData(Uri.parse("todo://$id/$at/${words.hashCode()}"))
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                     .putExtra(EXTRA_AT, at)
+                    .putExtra(EXTRA_WORDS, words)
             row.setOnClickPendingIntent(
                 R.id.item,
                 PendingIntent.getBroadcast(context, 0, done, PendingIntent.FLAG_IMMUTABLE),
@@ -134,13 +135,18 @@ class TodoWidget : OwnWidget() {
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         val at = intent.getIntExtra(EXTRA_AT, -1)
         val store = WidgetStore(context)
-        store.keepTodo(id, store.todo(id).filterIndexed { index, _ -> index != at })
+        val items = store.todo(id)
+        // A second tap, or one on an old picture, must not take the thing that moved up.
+        if (items.getOrNull(at) == intent.getStringExtra(EXTRA_WORDS)) {
+            store.keepTodo(id, items.filterIndexed { index, _ -> index != at })
+        }
         AppWidgetManager.getInstance(context).updateAppWidget(id, views(context, id))
     }
 
     private companion object {
         const val DONE = "app.dawnly.TODO_DONE"
         const val EXTRA_AT = "at"
+        const val EXTRA_WORDS = "words"
         const val ROWS = 6
     }
 }

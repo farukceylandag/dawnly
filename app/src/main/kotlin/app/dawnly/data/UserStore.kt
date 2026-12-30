@@ -134,16 +134,27 @@ class UserStore(
         val all = JSONObject(backup())
         val look = JSONObject()
         LOOK_KEYS.forEach { key -> all.optJSONObject(key)?.let { look.put(key, it) } }
+        // A photo is not kept with a look, so such a look leaves the ground as it finds it.
+        if (background == Background.PHOTO) {
+            look.remove(BACKGROUND)
+        } else {
+            look.put(BACKGROUND, JSONObject().put("t", "s").put("v", background.name))
+        }
         return look.toString()
     }
 
     /** Puts a kept [look] on: what it does not mention goes back to how it came. */
     fun wear(look: String) {
-        val all = JSONObject(look)
         val editor = preferences.edit()
-        LOOK_KEYS.forEach { key ->
-            editor.remove(key)
-            all.optJSONObject(key)?.let { put(editor, key, it) }
+        // A look restored from a file may be anything at all.
+        try {
+            val all = JSONObject(look)
+            LOOK_KEYS.forEach { key ->
+                if (key != BACKGROUND || all.has(key)) editor.remove(key)
+                all.optJSONObject(key)?.let { put(editor, key, it) }
+            }
+        } catch (_: JSONException) {
+            return
         }
         editor.apply()
         Grid.columns = columns
