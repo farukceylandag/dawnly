@@ -220,4 +220,9 @@
     <string name="shape_rounded">Скруглённые</string>
     <string name="shape_square">Квадрат</string>
     <string name="icon_pack">Набор значков</string>
+    <string name="back_up">Сохранить копию в файл</string>
+    <string name="restore">Восстановить из файла</string>
+    <string name="backed_up">Сохранено</string>
+    <string name="restored">Настройки восстановлены</string>
+    <string name="file_failed">Этот файл не подошёл</string>
 </resources>

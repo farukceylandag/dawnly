@@ -214,4 +214,9 @@
     <string name="shape_rounded">Yumuşak</string>
     <string name="shape_square">Kare</string>
     <string name="icon_pack">Simge paketi</string>
+    <string name="back_up">Dosyaya yedekle</string>
+    <string name="restore">Dosyadan geri yükle</string>
+    <string name="backed_up">Kaydedildi</string>
+    <string name="restored">Ayarlar geri yüklendi</string>
+    <string name="file_failed">Bu dosya kullanılamadı</string>
 </resources>

@@ -217,4 +217,9 @@
     <string name="shape_rounded">Arrotondata</string>
     <string name="shape_square">Quadrata</string>
     <string name="icon_pack">Pacchetto icone</string>
+    <string name="back_up">Salva una copia in un file</string>
+    <string name="restore">Ripristina da un file</string>
+    <string name="backed_up">Salvato</string>
+    <string name="restored">Impostazioni ripristinate</string>
+    <string name="file_failed">Impossibile usare quel file</string>
 </resources>

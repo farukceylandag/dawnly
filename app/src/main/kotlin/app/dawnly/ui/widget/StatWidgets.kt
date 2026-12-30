@@ -226,7 +226,9 @@ object StatWidgets {
     /** Draws every one that is placed somewhere. */
     fun update(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
-        listOf(NextWidget(), BatteryWidget(), WeatherWidget(), MusicWidget()).forEach { widget ->
+        val all =
+            listOf(NextWidget(), BatteryWidget(), WeatherWidget(), MusicWidget(), AskWidget(), ClockWidget())
+        all.forEach { widget ->
             val ids = manager.getAppWidgetIds(ComponentName(context, widget.javaClass))
             if (ids.isNotEmpty()) widget.onUpdate(context, manager, ids)
         }

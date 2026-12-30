@@ -215,4 +215,9 @@
     <string name="shape_rounded">Rounded</string>
     <string name="shape_square">Square</string>
     <string name="icon_pack">Icon pack</string>
+    <string name="back_up">Back up to a file</string>
+    <string name="restore">Restore from a file</string>
+    <string name="backed_up">Saved</string>
+    <string name="restored">Settings restored</string>
+    <string name="file_failed">That file could not be used</string>
 </resources>

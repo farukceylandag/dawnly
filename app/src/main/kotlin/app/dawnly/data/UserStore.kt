@@ -11,6 +11,7 @@ import app.dawnly.ui.Background
 import app.dawnly.ui.Tone
 import app.dawnly.ui.home.IconStyle
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
@@ -39,6 +40,65 @@ class UserStore(
     init {
         // Whoever lays out pages reads the owner's settings first, so the grid is set here.
         Grid.columns = columns
+    }
+
+    /** Every setting as text, to keep in a file. Widgets and what was last asked stay behind. */
+    fun backup(): String {
+        val all = JSONObject()
+        preferences.all.filterKeys { it !in NOT_KEPT }.forEach { (key, value) ->
+            val kind =
+                when (value) {
+                    is String -> "s"
+                    is Boolean -> "b"
+                    is Int -> "i"
+                    is Long -> "l"
+                    is Set<*> -> "set"
+                    else -> return@forEach
+                }
+            all.put(key, JSONObject().put("t", kind).put("v", if (value is Set<*>) JSONArray(value) else value))
+        }
+        return all.toString()
+    }
+
+    /** Puts a [backup] back in place of the settings. False, with nothing changed, if the text is not one. */
+    fun restore(text: String): Boolean {
+        val editor = preferences.edit().clear()
+        try {
+            val all = JSONObject(text)
+            if (!all.has(HOME)) return false
+            all.keys().asSequence().filter { it !in NOT_KEPT }.forEach { key ->
+                val one = all.getJSONObject(key)
+                when (one.getString("t")) {
+                    "s" -> {
+                        editor.putString(key, one.getString("v"))
+                    }
+
+                    "b" -> {
+                        editor.putBoolean(key, one.getBoolean("v"))
+                    }
+
+                    "i" -> {
+                        editor.putInt(key, one.getInt("v"))
+                    }
+
+                    "l" -> {
+                        editor.putLong(key, one.getLong("v"))
+                    }
+
+                    "set" -> {
+                        val values = one.getJSONArray("v")
+                        editor.putStringSet(key, List(values.length(), values::getString).toSet())
+                    }
+                }
+            }
+        } catch (_: JSONException) {
+            return false
+        }
+        editor.apply()
+        // A widget's number means nothing on another phone, or after it was removed here.
+        home = home?.filter { it.widget == null }
+        Grid.columns = columns
+        return true
     }
 
     var columns: Int
@@ -279,6 +339,7 @@ class UserStore(
 
     private companion object {
         const val LAST_QUESTION = "lastQuestion"
+        val NOT_KEPT = setOf("lastQuestion", "lastQuestionAt", "pendingWidget")
         const val LAST_QUESTION_AT = "lastQuestionAt"
         const val APPS = "apps"
         const val WELCOMED = "welcomed"

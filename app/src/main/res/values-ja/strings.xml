@@ -211,4 +211,9 @@
     <string name="shape_rounded">角丸</string>
     <string name="shape_square">四角</string>
     <string name="icon_pack">アイコンパック</string>
+    <string name="back_up">ファイルにバックアップ</string>
+    <string name="restore">ファイルから復元</string>
+    <string name="backed_up">保存しました</string>
+    <string name="restored">設定を復元しました</string>
+    <string name="file_failed">そのファイルは使えませんでした</string>
 </resources>

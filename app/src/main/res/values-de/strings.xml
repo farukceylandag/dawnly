@@ -214,4 +214,9 @@
     <string name="shape_rounded">Abgerundet</string>
     <string name="shape_square">Eckig</string>
     <string name="icon_pack">Symbolpaket</string>
+    <string name="back_up">In Datei sichern</string>
+    <string name="restore">Aus Datei wiederherstellen</string>
+    <string name="backed_up">Gespeichert</string>
+    <string name="restored">Einstellungen wiederhergestellt</string>
+    <string name="file_failed">Die Datei ließ sich nicht verwenden</string>
 </resources>

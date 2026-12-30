@@ -217,4 +217,9 @@
     <string name="shape_rounded">Redondeado</string>
     <string name="shape_square">Cuadrado</string>
     <string name="icon_pack">Paquete de iconos</string>
+    <string name="back_up">Guardar copia en un archivo</string>
+    <string name="restore">Restaurar desde un archivo</string>
+    <string name="backed_up">Guardado</string>
+    <string name="restored">Ajustes restaurados</string>
+    <string name="file_failed">No se pudo usar ese archivo</string>
 </resources>

@@ -5,11 +5,13 @@ import android.app.role.RoleManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.core.Group
@@ -24,12 +26,13 @@ import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.tint
 import app.dawnly.ui.widget.TodayWidget
+import java.io.IOException
 
 class SettingsActivity : Activity() {
     private val style by lazy { Style(this) }
     private val shownOn by lazy { ground() }
 
-    private fun ground() = "${user.background} ${photoFile(this).lastModified()}"
+    private fun ground() = "${user.background} ${user.tone} ${photoFile(this).lastModified()}"
 
     private val apps by lazy { AiApps(this) }
     private val user by lazy { UserStore(this) }
@@ -97,6 +100,16 @@ class SettingsActivity : Activity() {
             },
         )
         row(
+            style.link(getString(R.string.back_up), picture = style.tile(R.drawable.ic_basket, R.color.group_mail)) {
+                pickFile(Intent.ACTION_CREATE_DOCUMENT, BACKUP_REQUEST)
+            },
+        )
+        row(
+            style.link(getString(R.string.restore), picture = style.tile(R.drawable.ic_reply, R.color.group_calendar)) {
+                pickFile(Intent.ACTION_OPEN_DOCUMENT, RESTORE_REQUEST)
+            },
+        )
+        row(
             style.link(getString(R.string.privacy), picture = style.tile(R.drawable.ic_lock, R.color.group_messages)) {
                 showPrivacy()
             },
@@ -107,6 +120,59 @@ class SettingsActivity : Activity() {
         super.onPause()
         TodayWidget.update(this)
     }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        val file = data?.data ?: return
+        if (resultCode != RESULT_OK) return
+        val said =
+            when (requestCode) {
+                BACKUP_REQUEST -> if (keepIn(file)) R.string.backed_up else R.string.file_failed
+                RESTORE_REQUEST -> if (takeFrom(file)) R.string.restored else R.string.file_failed
+                else -> return
+            }
+        Toast.makeText(this, said, Toast.LENGTH_LONG).show()
+        if (said == R.string.restored) recreate()
+    }
+
+    private fun pickFile(
+        action: String,
+        request: Int,
+    ) {
+        val pick =
+            Intent(action)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json")
+                .putExtra(Intent.EXTRA_TITLE, "dawnly.json")
+        @Suppress("DEPRECATION") // its replacement is in a library we do not carry
+        startActivityForResult(pick, request)
+    }
+
+    private fun keepIn(file: Uri) =
+        try {
+            contentResolver.openOutputStream(file, "wt")?.use { it.write(user.backup().toByteArray()) } != null
+        } catch (_: IOException) {
+            false
+        }
+
+    private fun takeFrom(file: Uri): Boolean =
+        try {
+            val text =
+                contentResolver.openInputStream(file)?.use {
+                    it
+                        .readBytes()
+                        .takeIf { read ->
+                            read.size <= LARGEST
+                        }?.decodeToString()
+                }
+            text != null && user.restore(text)
+        } catch (_: IOException) {
+            false
+        }
 
     private fun homeRow(): View {
         val state = getString(if (isHome()) R.string.on else R.string.off)
@@ -198,6 +264,9 @@ class SettingsActivity : Activity() {
     }
 
     private companion object {
+        const val BACKUP_REQUEST = 20
+        const val RESTORE_REQUEST = 21
+        const val LARGEST = 1_000_000
         const val HOME_REQUEST = 1
     }
 }

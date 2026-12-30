@@ -226,4 +226,9 @@
     <string name="shape_rounded">مستدير</string>
     <string name="shape_square">مربع</string>
     <string name="icon_pack">حزمة الأيقونات</string>
+    <string name="back_up">نسخ احتياطي إلى ملف</string>
+    <string name="restore">استعادة من ملف</string>
+    <string name="backed_up">تم الحفظ</string>
+    <string name="restored">تمت استعادة الإعدادات</string>
+    <string name="file_failed">تعذر استخدام هذا الملف</string>
 </resources>

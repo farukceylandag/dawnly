@@ -170,7 +170,10 @@ class HomeActivity : Activity() {
     }
 
     /** Everything a screen reads once, when it is made. */
-    private fun look() = "${Style(this).accent} ${UserStore(this).background} ${photoFile(this).lastModified()}"
+    private fun look() =
+        UserStore(this).let {
+            "${Style(this).accent} ${it.background} ${it.tone} ${photoFile(this).lastModified()}"
+        }
 
     /** Notifications arrive in bursts, and some every second: one redraw covers them. */
     private fun showSoon() {

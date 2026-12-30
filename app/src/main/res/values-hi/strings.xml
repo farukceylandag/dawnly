@@ -214,4 +214,9 @@
     <string name="shape_rounded">गोल कोने</string>
     <string name="shape_square">चौकोर</string>
     <string name="icon_pack">आइकन पैक</string>
+    <string name="back_up">फ़ाइल में बैकअप लें</string>
+    <string name="restore">फ़ाइल से वापस लाएँ</string>
+    <string name="backed_up">सहेजा गया</string>
+    <string name="restored">सेटिंग वापस आ गईं</string>
+    <string name="file_failed">वह फ़ाइल काम नहीं आई</string>
 </resources>

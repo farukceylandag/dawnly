@@ -25,6 +25,7 @@ import app.dawnly.ui.setLockScreen
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import app.dawnly.ui.widget.StatWidgets
+import app.dawnly.ui.widget.TodayWidget
 import kotlin.concurrent.thread
 
 /** How it all looks, and what the home screen holds. */
@@ -91,6 +92,7 @@ class LookActivity : Activity() {
                 choices++
                 photoFile(this).delete()
                 StatWidgets.update(this)
+                TodayWidget.update(this)
                 recreate()
             }
         }

@@ -217,4 +217,9 @@
     <string name="shape_rounded">Arrondi</string>
     <string name="shape_square">Carré</string>
     <string name="icon_pack">Pack d’icônes</string>
+    <string name="back_up">Sauvegarder dans un fichier</string>
+    <string name="restore">Restaurer depuis un fichier</string>
+    <string name="backed_up">Enregistré</string>
+    <string name="restored">Réglages restaurés</string>
+    <string name="file_failed">Ce fichier n’a pas pu être utilisé</string>
 </resources>
