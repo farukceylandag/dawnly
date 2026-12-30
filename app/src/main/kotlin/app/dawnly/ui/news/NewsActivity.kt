@@ -132,6 +132,7 @@ class NewsActivity : Activity() {
         if (logo == null) {
             style.text(name.take(1).uppercase(), Style.Text.CAPTION, Style.Weight.STRONG).apply {
                 gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
                 background = style.glass(LOGO_DP / 2)
             }
         } else {

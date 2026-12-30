@@ -158,7 +158,11 @@ class Feeds(
     /** Asks again for what is older than a quarter of an hour; [onNew] runs on the main thread. */
     fun refresh(onNew: () -> Unit) {
         val now = System.currentTimeMillis()
-        val old = sources.filter { now - kept.getLong(AT + it, 0) > FRESH_MILLIS }
+        // A feed without its icon is asked again once, however fresh its stories are.
+        val old =
+            sources.filter {
+                now - kept.getLong(AT + it, 0) > FRESH_MILLIS || (!logoFile(it).exists() && sought.add(it))
+            }
         if (old.isEmpty()) return
         // Marked first, so that a redraw while they are on the way asks nothing twice.
         old.forEach { kept.edit().putLong(AT + it, now).apply() }
@@ -335,6 +339,7 @@ class Feeds(
     private companion object {
         val ENTRIES = setOf("item", "entry")
         const val AT = "seen "
+        val sought = HashSet<String>()
         const val SMALLEST = 32
 
         // BBC News names a pattern of squares as its icon; its real one is only listed on other BBC pages.
