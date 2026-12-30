@@ -3,7 +3,6 @@ package app.dawnly.ui.home
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.ActivityOptions
 import android.app.role.RoleManager
 import android.appwidget.AppWidgetHostView
 import android.content.Intent
@@ -39,7 +38,7 @@ import app.dawnly.ui.SkyView
 import app.dawnly.ui.Style
 import app.dawnly.ui.chats.ChatsActivity
 import app.dawnly.ui.label
-import app.dawnly.ui.news.NewsActivity
+import app.dawnly.ui.news.NewsPage
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.photoFile
@@ -70,6 +69,7 @@ class HomeActivity : Activity() {
     private lateinit var sky: SkyView
     private lateinit var dock: LinearLayout
     private lateinit var pages: HomePages
+    private lateinit var news: NewsPage
     private lateinit var widgets: Widgets
     private var atEnd = true
     private var atStart = true
@@ -78,6 +78,7 @@ class HomeActivity : Activity() {
         Runnable {
             show()
             pages.show()
+            news.show()
         }
     private val swipes by lazy {
         GestureDetector(
@@ -97,15 +98,13 @@ class HomeActivity : Activity() {
                         atStart && down != null && up.y - down.y > style.dp(SWIPE_DP) &&
                             velocityY > kotlin.math.abs(velocityX)
                     val pulled = downward && act(UserStore(this@HomeActivity).swipeDown)
-                    // Past the first page, against the way the pages run, lies the news.
-                    val back = down != null && isBack(up.x - down.x, up.y - down.y, velocityX)
-                    if (back) openNews()
-                    return upward || back || pulled
+                    return upward || pulled
                 }
 
                 // Only on empty glass: two quick taps on a widget or a button are that thing's own.
                 override fun onDoubleTap(event: MotionEvent) =
-                    !taken(window.decorView, event.rawX, event.rawY) && act(UserStore(this@HomeActivity).doubleTap)
+                    pager.current != Pager.NEWS && !taken(window.decorView, event.rawX, event.rawY) &&
+                        act(UserStore(this@HomeActivity).doubleTap)
             },
         )
     }
@@ -115,7 +114,7 @@ class HomeActivity : Activity() {
         when (gesture) {
             HomeGesture.NONE -> return false
             HomeGesture.APPS -> openDrawer()
-            HomeGesture.NEWS -> openNews()
+            HomeGesture.NEWS -> pager.show(Pager.NEWS)
             HomeGesture.TODAY -> startActivity(Intent(this, TodayActivity::class.java))
             HomeGesture.ASK -> ask(talk = false)
             HomeGesture.TALK -> ask(talk = true)
@@ -133,26 +132,6 @@ class HomeActivity : Activity() {
         if (!inside || view.visibility != View.VISIBLE) return false
         if (view.isClickable || view is AppWidgetHostView) return true
         return view is ViewGroup && (0 until view.childCount).any { taken(view.getChildAt(it), x, y) }
-    }
-
-    private fun isBack(
-        across: Float,
-        along: Float,
-        speed: Float,
-    ): Boolean {
-        val rtl = pager.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val distance = if (rtl) -across else across
-        return pager.current == 0 && speed != 0f && distance > style.dp(SWIPE_DP) && distance > kotlin.math.abs(along)
-    }
-
-    private fun openNews() {
-        val slide =
-            ActivityOptions.makeCustomAnimation(
-                this,
-                android.R.anim.slide_in_left,
-                android.R.anim.slide_out_right,
-            )
-        startActivity(Intent(this, NewsActivity::class.java), slide.toBundle())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -202,7 +181,11 @@ class HomeActivity : Activity() {
         DawnlyListener.onChange = ::showSoon
         show()
         // The other pages are out of sight: they are built once the first one is on the glass.
-        pager.post { pages.show() }
+        pager.post {
+            pages.show()
+            news.show()
+            news.refresh()
+        }
         weather.refresh(::freshWeather)
     }
 
@@ -238,7 +221,7 @@ class HomeActivity : Activity() {
     /** The Home button, pressed here, goes back to the first page. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        pager.show(0)
+        pager.show(Pager.HOME)
     }
 
     private val onGlass by lazy { UserStore(this).background == Background.SUNRISE }
@@ -251,7 +234,7 @@ class HomeActivity : Activity() {
                 isFillViewport = true
                 addView(screen)
             }
-        dots = Dots(this, style.ink)
+        dots = Dots(this, style.ink, style.icon(R.drawable.ic_home, style.ink, HOUSE_DP))
         pager =
             Pager(this) {
                 dots.show(pager.count, pager.current)
@@ -264,6 +247,8 @@ class HomeActivity : Activity() {
                 }
             }
         first.setOnScrollChangeListener { _, _, _, _, _ -> if (onGlass) screen.redraw() }
+        news = NewsPage(this, style)
+        pager.add(news.view)
         pager.add(first)
         dock = style.row()
         dock.setPadding(style.dp(16), 0, style.dp(16), 0)
@@ -302,20 +287,23 @@ class HomeActivity : Activity() {
     override fun onPause() {
         DawnlyListener.onChange = null
         screen.removeCallbacks(redraw)
+        news.hideAgain()
         super.onPause()
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         // With large text the screen scrolls; a swipe up opens the list only from its end.
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            val page = pager.current
+            // The news scroll up and down, and open nothing.
             atEnd =
-                if (pager.current == 0) {
-                    !first.canScrollVertically(1)
-                } else {
-                    !pages.onWidget(event.x - pager.left, event.y - pager.top)
+                when (page) {
+                    Pager.NEWS -> false
+                    Pager.HOME -> !first.canScrollVertically(1)
+                    else -> !pages.onWidget(event.x - pager.left, event.y - pager.top)
                 }
             // A widget may scroll, so a pull that starts on one is the widget's own.
-            atStart = if (pager.current == 0) !first.canScrollVertically(-1) else atEnd
+            atStart = if (page == Pager.HOME) !first.canScrollVertically(-1) else atEnd
         }
         // What was a swipe must not also click what it started on.
         if (swipes.onTouchEvent(event)) event.action = MotionEvent.ACTION_CANCEL
@@ -331,7 +319,8 @@ class HomeActivity : Activity() {
     /** As the phone's home there is nowhere further back than the first page; opened as an app there is. */
     private fun back() {
         val roles = getSystemService(RoleManager::class.java)
-        if (pager.current == 0 && !roles.isRoleHeld(RoleManager.ROLE_HOME)) finish() else pager.show(0)
+        val atHome = pager.current == Pager.HOME
+        if (atHome && !roles.isRoleHeld(RoleManager.ROLE_HOME)) finish() else pager.show(Pager.HOME)
     }
 
     private fun show() {
@@ -599,6 +588,7 @@ class HomeActivity : Activity() {
         const val SETTLE_MILLIS = 500L
         const val TILE_RADIUS = 28
         const val SHELF_RADIUS = 36
+        const val HOUSE_DP = 14
         const val DOTS_DP = 20
         const val ASSISTANTS = 5
         const val CALENDAR_REQUEST = 1

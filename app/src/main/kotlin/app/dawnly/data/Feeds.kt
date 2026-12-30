@@ -37,6 +37,15 @@ class Feeds(
 
     fun stories(source: String): List<Story> = read(source)
 
+    /** What was swiped away from the news page: links of stories and keys of cards. */
+    val gone: Set<String> get() = kept.getStringSet(GONE, emptySet()).orEmpty()
+
+    fun dismiss(id: String) {
+        // ponytail: the oldest are not tracked, so past the limit the list just starts over.
+        val before = gone.takeIf { it.size < MOST_GONE }.orEmpty()
+        kept.edit().putStringSet(GONE, before + id).apply()
+    }
+
     /** The site's own icon, once it has been fetched. */
     fun logo(source: String): Bitmap? = BitmapFactory.decodeFile(logoFile(source).path)
 
@@ -339,6 +348,8 @@ class Feeds(
 
     private companion object {
         val ENTRIES = setOf("item", "entry")
+        const val GONE = "gone"
+        const val MOST_GONE = 500
         const val AT = "seen "
         val sought = HashSet<String>()
         const val SMALLEST = 32

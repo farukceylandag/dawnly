@@ -17,7 +17,8 @@ class Pager(
 ) : HorizontalScrollView(context) {
     private val row = LinearLayout(context)
     private var flung = false
-    private var resting = 0
+    private var resting = HOME
+    private var downX = 0f
 
     val count get() = row.childCount
 
@@ -86,7 +87,14 @@ class Pager(
 
     // A child takes the finger first, so a new touch is noticed here and not in onTouchEvent.
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) flung = false
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            flung = false
+            downX = event.x
+        } else if (event.actionMasked == MotionEvent.ACTION_MOVE) {
+            // With no page that way, the drag is left to what is under the finger.
+            val across = event.x - downX
+            if (across != 0f && !canScrollHorizontally(if (across > 0) -1 else 1)) return false
+        }
         return super.onInterceptTouchEvent(event)
     }
 
@@ -112,5 +120,12 @@ class Pager(
             event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
         if (lifted && !flung) show(current)
         return handled
+    }
+
+    companion object {
+        /** The news lie before the home page, and the owner's own pages after it. */
+        const val NEWS = 0
+        const val HOME = 1
+        const val OWN = 2
     }
 }

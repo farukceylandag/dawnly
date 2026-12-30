@@ -28,7 +28,6 @@ import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
-import app.dawnly.ui.news.NewsActivity
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showSheet
 
@@ -143,7 +142,7 @@ class HomePages(
         }
         marked = onPages
         drawn = wanted
-        pager.cut(1)
+        pager.cut(Pager.OWN)
         repeat((items.maxOfOrNull { it.page } ?: -1) + 1) { page ->
             val grid = grid()
             grid.contentDescription = activity.getString(R.string.home_menu)
@@ -197,7 +196,7 @@ class HomePages(
             val news =
                 style.link(activity.getString(R.string.news)) {
                     close()
-                    activity.startActivity(Intent(activity, NewsActivity::class.java))
+                    pager.show(Pager.NEWS)
                 }
             body.addView(news, style.below(8))
             val settings =
@@ -214,12 +213,12 @@ class HomePages(
         width: Int,
         height: Int,
     ) {
-        val page = maxOf(pager.current - 1, 0)
+        val page = maxOf(pager.current - Pager.OWN, 0)
         val item = Item(0, 0, 0, widget = id, width = width, height = height)
         val items = user.home.orEmpty().place(item, page)
         user.home = items
         show()
-        pager.post { pager.show(items.last().page + 1) }
+        pager.post { pager.show(items.last().page + Pager.OWN) }
     }
 
     /** True where a finger came down on a widget, whose own scrolling a swipe up belongs to. */
@@ -229,7 +228,7 @@ class HomePages(
     ): Boolean {
         val grid = pager.pageAt(pager.current) as? CellGrid ?: return false
         val (column, row) = grid.cellAt(x, y)
-        return user.home.orEmpty().any { it.widget != null && it.covers(pager.current - 1, column, row) }
+        return user.home.orEmpty().any { it.widget != null && it.covers(pager.current - Pager.OWN, column, row) }
     }
 
     private fun widgetView(
@@ -304,7 +303,7 @@ class HomePages(
             }
 
             DragEvent.ACTION_DROP -> {
-                if (cell != null) dropped(item, pager.current - 1, cell.first, cell.second)
+                if (cell != null) dropped(item, pager.current - Pager.OWN, cell.first, cell.second)
             }
 
             DragEvent.ACTION_DRAG_ENDED -> {
@@ -336,7 +335,7 @@ class HomePages(
         pager.removeCallbacks(turn)
         turning = side
         // Page 0 is the clock page: nothing is carried onto it.
-        if (side != 0 && pager.current + side >= 1) pager.postDelayed(turn, TURN_MILLIS)
+        if (side != 0 && pager.current + side >= Pager.OWN) pager.postDelayed(turn, TURN_MILLIS)
     }
 
     private fun dropped(
@@ -417,7 +416,7 @@ class HomePages(
 
     private fun repaint(now: Map<String, Int>) {
         marked = now
-        for (page in 1 until pager.count) {
+        for (page in Pager.OWN until pager.count) {
             val grid = pager.pageAt(page) as? ViewGroup ?: continue
             for (at in 0 until grid.childCount) {
                 val cell = grid.getChildAt(at) as? TextView ?: continue
