@@ -83,21 +83,30 @@ class Widgets(
         )
     }
 
-    /** Every widget the phone offers, under the name of its app. */
+    /** Every widget the phone offers, a pane for each app. Dawnly's own come first. */
     fun pick() =
         activity.showSheet(style, activity.getString(R.string.add_widget)) { body, close ->
             val packages = activity.packageManager
             manager.installedProviders
-                .map { Triple(it, appName(packages, it), it.loadLabel(packages)) }
-                .sortedWith(compareBy({ it.second.lowercase() }, { it.third.lowercase() }))
-                .forEach { (info, app, name) ->
-                    val picture = runCatching { packages.getApplicationIcon(info.provider.packageName) }.getOrNull()
-                    val row =
-                        style.link(name, app, picture) {
-                            close()
-                            add(info.provider)
+                .groupBy { it.provider.packageName }
+                .map { (owner, offered) -> Triple(owner, appName(packages, offered.first()), offered) }
+                .sortedWith(compareBy({ it.first != activity.packageName }, { it.second.lowercase() }))
+                .forEach { (owner, app, offered) ->
+                    val picture = runCatching { packages.getApplicationIcon(owner) }.getOrNull()
+                    val pane = style.pane()
+                    offered
+                        .map { it to it.loadLabel(packages) }
+                        .sortedBy { it.second.lowercase() }
+                        .forEach { (info, name) ->
+                            val row =
+                                style.link(name, picture = picture) {
+                                    close()
+                                    add(info.provider)
+                                }
+                            with(style) { pane.row(row) }
                         }
-                    body.addView(row, style.below(8))
+                    body.addView(style.text(app, Style.Text.CAPTION, tint = style.muted), style.below(8))
+                    body.addView(pane, style.below(8))
                 }
         }
 
