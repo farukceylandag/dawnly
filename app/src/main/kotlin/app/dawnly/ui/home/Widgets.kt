@@ -1,0 +1,172 @@
+package app.dawnly.ui.home
+
+import android.app.Activity
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.view.View
+import android.widget.Toast
+import app.dawnly.R
+import app.dawnly.core.PAGE_COLUMNS
+import app.dawnly.core.PAGE_ROWS
+import app.dawnly.ui.Style
+import app.dawnly.ui.showSheet
+import kotlin.math.ceil
+
+/** Other apps' widgets on the home pages: picking one, the phone's consent, its own setup. */
+class Widgets(
+    private val activity: Activity,
+    private val style: Style,
+    private val added: (id: Int, width: Int, height: Int) -> Unit,
+) {
+    private val manager = AppWidgetManager.getInstance(activity)
+    private val host = AppWidgetHost(activity.applicationContext, HOST)
+
+    /** The one being set up while another screen is in front. */
+    var pending = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    fun start() = host.startListening()
+
+    fun stop() = host.stopListening()
+
+    fun exists(id: Int) = manager.getAppWidgetInfo(id) != null
+
+    fun name(id: Int): String = manager.getAppWidgetInfo(id)?.loadLabel(activity.packageManager).orEmpty()
+
+    fun delete(id: Int) = host.deleteAppWidgetId(id)
+
+    fun view(id: Int): View? {
+        val info = manager.getAppWidgetInfo(id) ?: return null
+        return host.createView(activity.applicationContext, id, info)
+    }
+
+    /** A widget draws itself for the room it is told it has. */
+    fun resize(
+        id: Int,
+        widthPx: Int,
+        heightPx: Int,
+    ) {
+        val density = activity.resources.displayMetrics.density
+        val width = (widthPx / density).toInt()
+        val height = (heightPx / density).toInt()
+        val now = manager.getAppWidgetOptions(id)
+        if (now.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) == width &&
+            now.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) == height
+        ) {
+            return
+        }
+        manager.updateAppWidgetOptions(
+            id,
+            Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+            },
+        )
+    }
+
+    /** Every widget the phone offers, under the name of its app. */
+    fun pick() =
+        activity.showSheet(style, activity.getString(R.string.add_widget)) { body, close ->
+            val packages = activity.packageManager
+            manager.installedProviders
+                .map { Triple(it, appName(packages, it), it.loadLabel(packages)) }
+                .sortedWith(compareBy({ it.second.lowercase() }, { it.third.lowercase() }))
+                .forEach { (info, app, name) ->
+                    val picture = runCatching { packages.getApplicationIcon(info.provider.packageName) }.getOrNull()
+                    val row =
+                        style.link(name, app, picture) {
+                            close()
+                            add(info.provider)
+                        }
+                    body.addView(row, style.below(8))
+                }
+        }
+
+    private fun appName(
+        packages: PackageManager,
+        info: AppWidgetProviderInfo,
+    ): String =
+        try {
+            packages.getApplicationInfo(info.provider.packageName, 0).loadLabel(packages).toString()
+        } catch (_: PackageManager.NameNotFoundException) {
+            info.provider.packageName
+        }
+
+    private fun add(provider: ComponentName) {
+        pending = host.allocateAppWidgetId()
+        if (manager.bindAppWidgetIdIfAllowed(pending, provider)) {
+            configure()
+            return
+        }
+        // Only the user can let a home screen show other apps' widgets: the phone asks them.
+        val consent =
+            Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pending)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider)
+        try {
+            activity.startActivityForResult(consent, CONSENT)
+        } catch (_: ActivityNotFoundException) {
+            give()
+        }
+    }
+
+    private fun configure() {
+        val info = manager.getAppWidgetInfo(pending) ?: return give()
+        val optional = info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL != 0
+        if (info.configure == null || optional) return finish()
+        try {
+            host.startAppWidgetConfigureActivityForResult(activity, pending, 0, CONFIGURE, null)
+        } catch (_: ActivityNotFoundException) {
+            give()
+        } catch (_: SecurityException) {
+            give()
+        }
+    }
+
+    fun onResult(
+        request: Int,
+        result: Int,
+    ) {
+        if (request != CONSENT && request != CONFIGURE) return
+        when {
+            result != Activity.RESULT_OK -> give(quietly = true)
+            request == CONSENT -> configure()
+            else -> finish()
+        }
+    }
+
+    private fun finish() {
+        val info = manager.getAppWidgetInfo(pending) ?: return give()
+        // The cells the widget asks for; an old one only says how large it is.
+        val metrics = activity.resources.displayMetrics
+        val cellWidth = metrics.widthPixels / PAGE_COLUMNS
+        val cellHeight = metrics.heightPixels * GRID_SHARE / PAGE_ROWS
+        val wide = info.targetCellWidth.takeIf { it > 0 } ?: ceil(info.minWidth / cellWidth.toFloat()).toInt()
+        val high = info.targetCellHeight.takeIf { it > 0 } ?: ceil(info.minHeight / cellHeight).toInt()
+        val width = wide.coerceIn(1, PAGE_COLUMNS)
+        val height = high.coerceIn(1, PAGE_ROWS)
+        added(pending, width, height)
+        pending = AppWidgetManager.INVALID_APPWIDGET_ID
+    }
+
+    /** Gives back the number that was set aside. */
+    private fun give(quietly: Boolean = false) {
+        if (pending != AppWidgetManager.INVALID_APPWIDGET_ID) host.deleteAppWidgetId(pending)
+        pending = AppWidgetManager.INVALID_APPWIDGET_ID
+        if (!quietly) Toast.makeText(activity, R.string.app_refused, Toast.LENGTH_LONG).show()
+    }
+
+    private companion object {
+        const val HOST = 1
+        const val CONSENT = 10
+        const val CONFIGURE = 11
+        const val GRID_SHARE = 0.8f
+    }
+}

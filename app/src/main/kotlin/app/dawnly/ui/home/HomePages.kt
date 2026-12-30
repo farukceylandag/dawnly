@@ -2,8 +2,8 @@ package app.dawnly.ui.home
 
 import android.app.Activity
 import android.content.ClipData
+import android.content.Intent
 import android.view.DragEvent
-import android.view.Gravity
 import android.view.View
 import app.dawnly.R
 import app.dawnly.ai.AiApps
@@ -20,6 +20,7 @@ import app.dawnly.core.without
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
+import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showSheet
 
 /**
@@ -31,6 +32,7 @@ class HomePages(
     private val style: Style,
     private val pager: Pager,
     private val apps: Launchables,
+    private val widgets: Widgets,
 ) {
     private val user = UserStore(activity)
     private var hovered: View? = null
@@ -52,12 +54,16 @@ class HomePages(
         val items =
             stored
                 .map { item -> item.copy(apps = item.apps.filter(apps::installed)) }
-                .filter { it.apps.isNotEmpty() || it.widget != null }
+                .filter { it.widget?.let(widgets::exists) ?: it.apps.isNotEmpty() }
                 .compact()
         if (items != user.home) user.home = items
         pager.cut(1)
         repeat((items.maxOfOrNull { it.page } ?: -1) + 1) { page ->
             val grid = grid()
+            grid.setOnLongClickListener {
+                showMenu()
+                true
+            }
             items.filter { it.page == page }.forEach { item -> view(item)?.let(grid::addView) }
             pager.add(grid)
         }
@@ -85,13 +91,69 @@ class HomePages(
         }
 
     private fun nameOf(item: Item) =
-        if (item.apps.size == 1 && item.name.isEmpty()) {
-            apps.name(item.apps.first())
-        } else {
-            item.name.ifEmpty { activity.getString(R.string.folder) }
+        when {
+            item.widget != null -> widgets.name(item.widget!!)
+            item.apps.size == 1 && item.name.isEmpty() -> apps.name(item.apps.first())
+            else -> item.name.ifEmpty { activity.getString(R.string.folder) }
         }
 
+    /** What holding an empty part of a page offers. */
+    fun showMenu() =
+        activity.showSheet(style, activity.getString(R.string.home_menu)) { body, close ->
+            val add =
+                style.link(activity.getString(R.string.add_widget)) {
+                    close()
+                    widgets.pick()
+                }
+            body.addView(add, style.below(12))
+            val settings =
+                style.link(activity.getString(R.string.settings)) {
+                    close()
+                    activity.startActivity(Intent(activity, SettingsActivity::class.java))
+                }
+            body.addView(settings, style.below(8))
+        }
+
+    /** A widget the phone has let in goes on the page in sight, or the first one after the clock. */
+    fun addWidget(
+        id: Int,
+        width: Int,
+        height: Int,
+    ) {
+        val page = maxOf(pager.current - 1, 0)
+        val item = Item(0, 0, 0, widget = id, width = width, height = height)
+        val items = user.home.orEmpty().place(item, page)
+        user.home = items
+        show()
+        pager.post { pager.show(items.last().page + 1) }
+    }
+
+    /** True where a finger came down on a widget, whose own scrolling a swipe up belongs to. */
+    fun onWidget(
+        x: Float,
+        y: Float,
+    ): Boolean {
+        val grid = pager.pageAt(pager.current) as? CellGrid ?: return false
+        val (column, row) = grid.cellAt(x, y)
+        return user.home.orEmpty().any { it.widget != null && it.covers(pager.current - 1, column, row) }
+    }
+
+    private fun widgetView(
+        item: Item,
+        id: Int,
+    ): View? {
+        val inside = widgets.view(id) ?: return null
+        return WidgetFrame(activity) { lift(it, item) }.apply {
+            tag = item
+            addView(inside)
+            addOnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
+                widgets.resize(id, right - left, bottom - top)
+            }
+        }
+    }
+
     private fun view(item: Item): View? {
+        item.widget?.let { return widgetView(item, it) }
         val present = item.apps.filter { it in apps.all }
         if (present.isEmpty()) return null
         val single = item.apps.size == 1
@@ -105,7 +167,6 @@ class HomePages(
             style.appCell(nameOf(item), picture) {
                 if (single) apps.open(present.first()) else showFolder(item)
             }
-        cell.gravity = Gravity.CENTER
         cell.tag = item
         cell.setOnLongClickListener {
             lift(it, item)
@@ -293,12 +354,15 @@ class HomePages(
                     }
                 }
                 row(R.string.ungroup) { change { it.spread(item) } }
-            } else {
+            } else if (item.widget == null) {
                 row(R.string.app_info) { apps.details(item.apps.first()) }
             }
             if (item.page > 0) row(R.string.page_before) { change { it.minus(item).place(item, item.page - 1) } }
             row(R.string.page_after) { change { it.minus(item).place(item, item.page + 1) } }
-            row(R.string.remove_from_home) { change { it - item } }
+            row(R.string.remove_from_home) {
+                item.widget?.let(widgets::delete)
+                change { it - item }
+            }
         }
 
     private companion object {

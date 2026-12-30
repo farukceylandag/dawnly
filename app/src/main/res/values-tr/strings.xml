@@ -144,4 +144,6 @@
     <string name="page_before">Önceki sayfaya taşı</string>
     <string name="page_after">Sonraki sayfaya taşı</string>
     <string name="shelf_food">Yemek</string>
+    <string name="add_widget">Widget ekle</string>
+    <string name="home_menu">Ana ekran</string>
 </resources>

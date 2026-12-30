@@ -53,6 +53,7 @@ class HomeActivity : Activity() {
     private lateinit var dots: Dots
     private lateinit var dock: LinearLayout
     private lateinit var pages: HomePages
+    private lateinit var widgets: Widgets
     private var atEnd = true
     private val swipes by lazy {
         GestureDetector(
@@ -77,6 +78,7 @@ class HomeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         build()
+        savedInstanceState?.let { widgets.pending = it.getInt(STATE_WIDGET, widgets.pending) }
         // Back leads to the first page, and no further.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
@@ -85,6 +87,29 @@ class HomeActivity : Activity() {
         }
         DawnlyListener.reconnect(this)
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_WIDGET, widgets.pending)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        widgets.start()
+    }
+
+    override fun onStop() {
+        widgets.stop()
+        super.onStop()
+    }
+
+    /** The answers of the widget consent and setup screens. */
+    @Deprecated("The platform has no other way to hear them without a library")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) = widgets.onResult(requestCode, resultCode)
 
     override fun onResume() {
         super.onResume()
@@ -130,7 +155,12 @@ class HomeActivity : Activity() {
             insets
         }
         setContentView(root)
-        pages = HomePages(this, style, pager, launchables)
+        widgets = Widgets(this, style) { id, width, height -> pages.addWidget(id, width, height) }
+        pages = HomePages(this, style, pager, launchables, widgets)
+        screen.setOnLongClickListener {
+            pages.showMenu()
+            true
+        }
     }
 
     override fun onPause() {
@@ -141,7 +171,12 @@ class HomeActivity : Activity() {
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         // With large text the screen scrolls; a swipe up opens the list only from its end.
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            atEnd = pager.current != 0 || !first.canScrollVertically(1)
+            atEnd =
+                if (pager.current == 0) {
+                    !first.canScrollVertically(1)
+                } else {
+                    !pages.onWidget(event.x - pager.left, event.y - pager.top)
+                }
         }
         // What was a swipe must not also click what it started on.
         if (swipes.onTouchEvent(event)) event.action = MotionEvent.ACTION_CANCEL
@@ -414,6 +449,7 @@ class HomeActivity : Activity() {
         const val TILE_RADIUS = 28
         const val SHELF_RADIUS = 36
         const val DOTS_DP = 20
+        const val STATE_WIDGET = "widget"
         const val ASSISTANTS = 5
         const val CALENDAR_REQUEST = 1
         const val WEATHER_REQUEST = 2

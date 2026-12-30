@@ -147,4 +147,6 @@
     <string name="page_before">Pasar a la página anterior</string>
     <string name="page_after">Pasar a la página siguiente</string>
     <string name="shelf_food">Comida</string>
+    <string name="add_widget">Añadir un widget</string>
+    <string name="home_menu">Pantalla de inicio</string>
 </resources>

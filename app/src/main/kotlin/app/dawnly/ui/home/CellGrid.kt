@@ -37,9 +37,11 @@ class CellGrid(
         val cellHeight = (height - paddingTop - paddingBottom) / PAGE_ROWS
         children().forEach {
             val item = it.tag as Item
+            // A widget fills its cells; an icon and its name stay together in the middle of one.
+            val mode = if (item.widget != null) MeasureSpec.EXACTLY else MeasureSpec.AT_MOST
             it.measure(
                 MeasureSpec.makeMeasureSpec(cellWidth * item.width, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(cellHeight * item.height, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(cellHeight * item.height, mode),
             )
         }
         setMeasuredDimension(width, height)
@@ -56,7 +58,7 @@ class CellGrid(
             val item = it.tag as Item
             val column = if (mirrored) PAGE_COLUMNS - item.x - item.width else item.x
             val x = paddingLeft + column * wide
-            val y = paddingTop + item.y * high
+            val y = paddingTop + item.y * high + (item.height * high - it.measuredHeight) / 2
             it.layout(x, y, x + it.measuredWidth, y + it.measuredHeight)
         }
     }

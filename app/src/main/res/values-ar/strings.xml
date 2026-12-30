@@ -156,4 +156,6 @@
     <string name="page_before">نقل إلى الصفحة السابقة</string>
     <string name="page_after">نقل إلى الصفحة التالية</string>
     <string name="shelf_food">طعام</string>
+    <string name="add_widget">إضافة أداة</string>
+    <string name="home_menu">الشاشة الرئيسية</string>
 </resources>

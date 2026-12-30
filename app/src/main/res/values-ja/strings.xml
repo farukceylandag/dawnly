@@ -141,4 +141,6 @@
     <string name="page_before">前のページへ移動</string>
     <string name="page_after">次のページへ移動</string>
     <string name="shelf_food">グルメ</string>
+    <string name="add_widget">ウィジェットを追加</string>
+    <string name="home_menu">ホーム画面</string>
 </resources>

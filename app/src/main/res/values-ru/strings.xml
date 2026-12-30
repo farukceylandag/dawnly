@@ -150,4 +150,6 @@
     <string name="page_before">На предыдущую страницу</string>
     <string name="page_after">На следующую страницу</string>
     <string name="shelf_food">Еда</string>
+    <string name="add_widget">Добавить виджет</string>
+    <string name="home_menu">Главный экран</string>
 </resources>

@@ -144,4 +144,6 @@
     <string name="page_before">Eine Seite zurück</string>
     <string name="page_after">Eine Seite weiter</string>
     <string name="shelf_food">Essen</string>
+    <string name="add_widget">Widget hinzufügen</string>
+    <string name="home_menu">Startbildschirm</string>
 </resources>

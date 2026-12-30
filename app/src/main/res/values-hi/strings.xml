@@ -144,4 +144,6 @@
     <string name="page_before">पिछले पेज पर ले जाएँ</string>
     <string name="page_after">अगले पेज पर ले जाएँ</string>
     <string name="shelf_food">खाना</string>
+    <string name="add_widget">विजेट जोड़ें</string>
+    <string name="home_menu">होम स्क्रीन</string>
 </resources>

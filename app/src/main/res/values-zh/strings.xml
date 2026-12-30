@@ -141,4 +141,6 @@
     <string name="page_before">移到上一页</string>
     <string name="page_after">移到下一页</string>
     <string name="shelf_food">美食</string>
+    <string name="add_widget">添加小组件</string>
+    <string name="home_menu">主屏幕</string>
 </resources>

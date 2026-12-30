@@ -145,4 +145,6 @@
     <string name="page_before">Move a page back</string>
     <string name="page_after">Move a page on</string>
     <string name="shelf_food">Food</string>
+    <string name="add_widget">Add a widget</string>
+    <string name="home_menu">Home screen</string>
 </resources>
