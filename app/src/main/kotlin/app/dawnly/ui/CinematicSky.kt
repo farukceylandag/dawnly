@@ -122,7 +122,7 @@ class CinematicSky {
                 if (fog) high = float3(0.80, 0.83, 0.87);
                 if (wet) high = float3(0.47, 0.57, 0.72);
                 if (snowing) high = float3(0.66, 0.76, 0.91);
-                if (storm) high = float3(0.45, 0.47, 0.64);
+                if (storm) high = float3(0.52, 0.54, 0.70);
                 if (night > 0.5 && !storm) high = float3(0.52, 0.50, 0.78);
                 c = over(c, high, mix(0.85, 0.12, smoothstep(0.05, 0.95, down)));
 
