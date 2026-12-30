@@ -54,15 +54,18 @@ class IconStyle(
         return draw(if (shape == Shape.PHONE) Shape.CIRCLE else shape, listOf(ColorDrawable(tint), glyph))
     }
 
-    /** Only icons drawn in layers can be cut to another shape; an old flat one stays as it is. */
+    /** Some phones hand out finished pictures in place of layers, HyperOS among them: those are cut as they are. */
     private fun shaped(icon: Drawable): Drawable {
-        if (shape == Shape.PHONE || icon !is AdaptiveIconDrawable) return icon
+        if (shape == Shape.PHONE) return icon
+        if (icon !is AdaptiveIconDrawable) return draw(shape, listOf(icon), margin = 0)
         return draw(shape, listOfNotNull(icon.background, icon.foreground))
     }
 
     private fun draw(
         shape: Shape,
         layers: List<Drawable>,
+        // Layers are larger than what shows, by the margin the shape is cut from.
+        margin: Int = (SIZE * AdaptiveIconDrawable.getExtraInsetFraction()).toInt(),
     ): Drawable {
         val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -74,8 +77,6 @@ class IconStyle(
             else -> path.addRoundRect(0f, 0f, side, side, side * SHARP, side * SHARP, Path.Direction.CW)
         }
         canvas.clipPath(path)
-        // The layers are larger than what shows, by the margin the shape is cut from.
-        val margin = (SIZE * AdaptiveIconDrawable.getExtraInsetFraction()).toInt()
         layers.forEach {
             it.setBounds(-margin, -margin, SIZE + margin, SIZE + margin)
             it.draw(canvas)
