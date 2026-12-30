@@ -9,6 +9,7 @@ import app.dawnly.core.Sky
 import app.dawnly.core.toBottom
 import app.dawnly.ui.Background
 import app.dawnly.ui.Tone
+import app.dawnly.ui.home.IconStyle
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
@@ -206,6 +207,17 @@ class UserStore(
     var newsApps: Set<String>
         get() = preferences.getStringSet("newsApps", null).orEmpty().toSet()
         set(value) = preferences.edit().putStringSet("newsApps", value).apply()
+
+    var iconShape: IconStyle.Shape
+        get() =
+            IconStyle.Shape.entries.find { it.name == preferences.getString("iconShape", null) }
+                ?: IconStyle.Shape.PHONE
+        set(value) = preferences.edit().putString("iconShape", value.name).apply()
+
+    /** The package of the chosen icon pack; empty for none. */
+    var iconPack: String
+        get() = preferences.getString("iconPack", "").orEmpty()
+        set(value) = preferences.edit().putString("iconPack", value).apply()
 
     /** A sky picked by hand; null follows the weather outside. */
     var skyChoice: Sky?

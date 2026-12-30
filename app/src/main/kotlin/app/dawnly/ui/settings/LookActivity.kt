@@ -16,6 +16,7 @@ import app.dawnly.data.UserStore
 import app.dawnly.ui.Background
 import app.dawnly.ui.Style
 import app.dawnly.ui.Tone
+import app.dawnly.ui.home.IconStyle
 import app.dawnly.ui.home.Weather
 import app.dawnly.ui.keepPhoto
 import app.dawnly.ui.label
@@ -52,6 +53,17 @@ class LookActivity : Activity() {
             val swatch =
                 style.swatch(Style.ACCENTS[at], at == user.accent, label) {
                     user.accent = at
+                    show()
+                }
+            swatches.addView(swatch, style.filling(style.dp(SWATCH_DP)))
+        }
+        // One more swatch, in the colour of the phone's wallpaper, when it tells us one.
+        style.wallpaperAccent()?.let { colour ->
+            val from = Style.ACCENTS.size
+            val label = getString(R.string.background_wallpaper)
+            val swatch =
+                style.swatch(colour, user.accent == from, label) {
+                    user.accent = from
                     show()
                 }
             swatches.addView(swatch, style.filling(style.dp(SWATCH_DP)))
@@ -125,6 +137,21 @@ class LookActivity : Activity() {
         with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
 
         val sizes = listOf(R.string.size_small, R.string.size_normal, R.string.size_large).map(::getString)
+        section(R.string.icon_shape)
+        choices(IconStyle.Shape.entries.map { getString(it.label) }, user.iconShape.ordinal) {
+            user.iconShape = IconStyle.Shape.entries[it]
+            show()
+        }
+        val packs = IconStyle.packs(this)
+        if (packs.isNotEmpty()) {
+            section(R.string.icon_pack)
+            val ids = listOf("") + packs.map { it.first }
+            val named = listOf(getString(R.string.automatic)) + packs.map { it.second }
+            choices(named, ids.indexOf(user.iconPack)) {
+                user.iconPack = ids[it]
+                show()
+            }
+        }
         section(R.string.icon_size)
         choices(sizes, user.iconSize) {
             user.iconSize = it

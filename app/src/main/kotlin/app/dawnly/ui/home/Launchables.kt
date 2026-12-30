@@ -21,6 +21,7 @@ class Launchables(
 ) {
     private val launcher = activity.getSystemService(LauncherApps::class.java)
     private val icons = HashMap<String, Drawable>()
+    private var look = IconStyle(activity)
 
     /** In the order of their names. */
     var all: Map<String, LauncherActivityInfo> = emptyMap()
@@ -43,6 +44,7 @@ class Launchables(
                 .sortedWith { a, b -> order.compare(a.second, b.second) }
                 .associate { it.first.componentName.flattenToString() to it.first }
         icons.clear()
+        look = IconStyle(activity)
         pinned = loadPinned()
     }
 
@@ -61,10 +63,12 @@ class Launchables(
     fun current(id: String): String =
         if (id in all) id else all.keys.find { it.substringBefore('/') == id.substringBefore('/') } ?: id
 
-    fun icon(id: String): Drawable? = all[id]?.let { icons.getOrPut(id) { it.getBadgedIcon(0) } }
+    fun icon(id: String): Drawable? = all[id]?.let { icons.getOrPut(id) { styled(it) } }
+
+    private fun styled(app: LauncherActivityInfo) = look.apply(app.componentName, app.getBadgedIcon(0))
 
     /** A drawable of its own, for a picture that resizes it. */
-    fun freshIcon(id: String): Drawable? = all[id]?.getBadgedIcon(0) ?: pinned[id]?.let(::picture)
+    fun freshIcon(id: String): Drawable? = all[id]?.let(::styled) ?: pinned[id]?.let(::picture)
 
     private fun picture(shortcut: ShortcutInfo): Drawable? =
         try {

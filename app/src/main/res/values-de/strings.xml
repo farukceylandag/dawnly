@@ -209,4 +209,9 @@
     <string name="news">Nachrichten</string>
     <string name="news_choose">Nachrichten-Apps wählen</string>
     <string name="news_empty">Schlagzeilen erscheinen hier, sobald deine Nachrichten-Apps sie senden.</string>
+    <string name="icon_shape">Symbolform</string>
+    <string name="shape_circle">Kreis</string>
+    <string name="shape_rounded">Abgerundet</string>
+    <string name="shape_square">Eckig</string>
+    <string name="icon_pack">Symbolpaket</string>
 </resources>

@@ -221,4 +221,9 @@
     <string name="news">الأخبار</string>
     <string name="news_choose">اختر تطبيقات الأخبار</string>
     <string name="news_empty">تظهر العناوين هنا كلما أرسلتها تطبيقات الأخبار.</string>
+    <string name="icon_shape">شكل الأيقونة</string>
+    <string name="shape_circle">دائرة</string>
+    <string name="shape_rounded">مستدير</string>
+    <string name="shape_square">مربع</string>
+    <string name="icon_pack">حزمة الأيقونات</string>
 </resources>

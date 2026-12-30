@@ -212,4 +212,9 @@
     <string name="news">Actualités</string>
     <string name="news_choose">Choisir les applis d’actualité</string>
     <string name="news_empty">Les titres s’affichent ici quand vos applis d’actualité les envoient.</string>
+    <string name="icon_shape">Forme des icônes</string>
+    <string name="shape_circle">Rond</string>
+    <string name="shape_rounded">Arrondi</string>
+    <string name="shape_square">Carré</string>
+    <string name="icon_pack">Pack d’icônes</string>
 </resources>

@@ -206,4 +206,9 @@
     <string name="news">ニュース</string>
     <string name="news_choose">ニュースアプリを選ぶ</string>
     <string name="news_empty">ニュースアプリから届いた見出しがここに並びます。</string>
+    <string name="icon_shape">アイコンの形</string>
+    <string name="shape_circle">丸</string>
+    <string name="shape_rounded">角丸</string>
+    <string name="shape_square">四角</string>
+    <string name="icon_pack">アイコンパック</string>
 </resources>

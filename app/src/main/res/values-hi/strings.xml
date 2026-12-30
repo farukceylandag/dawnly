@@ -209,4 +209,9 @@
     <string name="news">समाचार</string>
     <string name="news_choose">समाचार ऐप चुनें</string>
     <string name="news_empty">आपके समाचार ऐप जैसे ही सुर्खियाँ भेजते हैं, वे यहाँ दिखती हैं।</string>
+    <string name="icon_shape">आइकन का आकार-रूप</string>
+    <string name="shape_circle">गोल</string>
+    <string name="shape_rounded">गोल कोने</string>
+    <string name="shape_square">चौकोर</string>
+    <string name="icon_pack">आइकन पैक</string>
 </resources>

@@ -212,4 +212,9 @@
     <string name="news">Notícias</string>
     <string name="news_choose">Escolher apps de notícias</string>
     <string name="news_empty">As manchetes aparecem aqui quando seus apps de notícias as enviam.</string>
+    <string name="icon_shape">Formato dos ícones</string>
+    <string name="shape_circle">Círculo</string>
+    <string name="shape_rounded">Arredondado</string>
+    <string name="shape_square">Quadrado</string>
+    <string name="icon_pack">Pacote de ícones</string>
 </resources>

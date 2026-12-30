@@ -212,4 +212,9 @@
     <string name="news">Notizie</string>
     <string name="news_choose">Scegli le app di notizie</string>
     <string name="news_empty">I titoli compaiono qui quando le tue app di notizie li inviano.</string>
+    <string name="icon_shape">Forma icone</string>
+    <string name="shape_circle">Cerchio</string>
+    <string name="shape_rounded">Arrotondata</string>
+    <string name="shape_square">Quadrata</string>
+    <string name="icon_pack">Pacchetto icone</string>
 </resources>

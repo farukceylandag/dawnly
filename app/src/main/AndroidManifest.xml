@@ -12,6 +12,10 @@
         android:required="false" />
 
     <queries>
+        <!-- Icon packs, to offer them in Look. -->
+        <intent>
+            <action android:name="org.adw.launcher.THEMES" />
+        </intent>
         <!-- AI apps are found through their share targets. -->
         <intent>
             <action android:name="android.intent.action.SEND" />

@@ -210,4 +210,9 @@
     <string name="news">News</string>
     <string name="news_choose">Choose news apps</string>
     <string name="news_empty">Headlines appear here as your news apps send them.</string>
+    <string name="icon_shape">Icon shape</string>
+    <string name="shape_circle">Circle</string>
+    <string name="shape_rounded">Rounded</string>
+    <string name="shape_square">Square</string>
+    <string name="icon_pack">Icon pack</string>
 </resources>

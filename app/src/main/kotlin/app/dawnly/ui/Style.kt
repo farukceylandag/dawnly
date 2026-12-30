@@ -1,5 +1,6 @@
 package app.dawnly.ui
 
+import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -31,6 +32,7 @@ import android.widget.Switch
 import android.widget.TextClock
 import android.widget.TextView
 import app.dawnly.R
+import app.dawnly.core.paleEnough
 import app.dawnly.data.UserStore
 import kotlin.math.roundToInt
 
@@ -43,7 +45,7 @@ class Style(
     val ink = color(R.color.ink)
     val muted = color(R.color.muted)
     val surface = color(R.color.surface)
-    val accent = ACCENTS.getOrElse(UserStore(context).accent) { ACCENTS[0] }
+    val accent = ACCENTS.getOrElse(UserStore(context).accent) { wallpaperAccent() ?: ACCENTS[0] }
     val onAccent = color(R.color.on_accent)
     private val solid = color(R.color.solid)
     private val onSolid = color(R.color.on_solid)
@@ -84,6 +86,14 @@ class Style(
         } else {
             rounded(surface, radius).apply { setStroke(dp(1), color(R.color.edge)) }
         }
+
+    /** The wallpaper's own colour, made pale enough for dark words; null when the phone does not say. */
+    fun wallpaperAccent(): Int? =
+        WallpaperManager
+            .getInstance(context)
+            .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+            ?.primaryColor
+            ?.let { paleEnough(it.toArgb()) }
 
     private fun picture(): Drawable {
         val photo = UserStore(context).background == Background.PHOTO

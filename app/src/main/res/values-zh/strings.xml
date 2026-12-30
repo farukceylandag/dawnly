@@ -206,4 +206,9 @@
     <string name="news">新闻</string>
     <string name="news_choose">选择新闻应用</string>
     <string name="news_empty">新闻应用发来的标题会显示在这里。</string>
+    <string name="icon_shape">图标形状</string>
+    <string name="shape_circle">圆形</string>
+    <string name="shape_rounded">圆角</string>
+    <string name="shape_square">方形</string>
+    <string name="icon_pack">图标包</string>
 </resources>

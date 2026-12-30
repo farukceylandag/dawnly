@@ -215,4 +215,9 @@
     <string name="news">Новости</string>
     <string name="news_choose">Выбрать новостные приложения</string>
     <string name="news_empty">Заголовки появляются здесь, когда их присылают новостные приложения.</string>
+    <string name="icon_shape">Форма значков</string>
+    <string name="shape_circle">Круг</string>
+    <string name="shape_rounded">Скруглённые</string>
+    <string name="shape_square">Квадрат</string>
+    <string name="icon_pack">Набор значков</string>
 </resources>
