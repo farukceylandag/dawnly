@@ -68,10 +68,10 @@
     <string name="search_apps">Chercher une appli</string>
     <string name="commands">Commandes</string>
     <string name="privacy">Confidentialité</string>
-    <string name="privacy_body">Les notifications sont lues et restent sur ce téléphone. Dawnly n\'a pas accès à internet. Texte et images ne partent que lorsque vous touchez envoyer, vers l\'appli choisie. La voix est transcrite par le service vocal du téléphone, qui peut utiliser internet.</string>
+    <string name="privacy_body">Les notifications sont lues et restent sur ce téléphone, sans être envoyées nulle part. Le texte et les images ne partent que lorsque vous touchez envoyer, vers l’appli choisie. Si vous activez la météo, votre position approximative est envoyée à open-meteo.com. Le service vocal du téléphone transcrit la voix et peut utiliser internet.</string>
     <string name="money_hidden">Les montants restent masqués jusqu\'au toucher</string>
     <string name="welcome_see_title">Tout ce qui arrive, au même endroit</string>
-    <string name="welcome_see_body">Dawnly lit vos notifications sur ce téléphone et les trie. Aucun accès à internet.</string>
+    <string name="welcome_see_body">Dawnly lit vos notifications sur ce téléphone et les trie. Elles n’en sortent jamais.</string>
     <string name="allow_notifications">Autoriser les notifications</string>
     <string name="not_now">Pas maintenant</string>
     <string name="welcome_keep_title">Pour continuer à recevoir les cartes</string>
@@ -118,7 +118,6 @@
     <string name="allow_calendar">Afficher mon agenda</string>
     <string name="nothing_else_today">Plus rien aujourd’hui</string>
     <string name="copied_title">Vous venez de copier quelque chose</string>
-    <string name="copied_note">Touchez pour poser une question</string>
     <string name="all_quiet">Rien en attente</string>
     <string name="event_at">%1$s à %2$s</string>
     <string name="alarm_at">Réveil à %s</string>
@@ -131,4 +130,12 @@
     </plurals>
     <string name="voice_note">Vous voyez le texte avant l’envoi.</string>
     <string name="apps_title">Applis</string>
+    <string name="show_weather">Afficher la météo</string>
+    <string name="sky_clear">dégagé</string>
+    <string name="sky_cloudy">nuageux</string>
+    <string name="sky_fog">brouillard</string>
+    <string name="sky_rain">pluie</string>
+    <string name="sky_snow">neige</string>
+    <string name="sky_storm">orage</string>
+    <string name="shared_from">Depuis %s</string>
 </resources>

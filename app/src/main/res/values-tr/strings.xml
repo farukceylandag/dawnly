@@ -67,10 +67,10 @@
     <string name="search_apps">Uygulama ara</string>
     <string name="commands">Komutlar</string>
     <string name="privacy">Gizlilik</string>
-    <string name="privacy_body">Bildirimler bu telefonda okunur ve burada kalır. Dawnly\'nin internet erişimi yok. Metin ve görseller yalnızca gönder dediğinde, seçtiğin uygulamaya gider. Sesi yazıya telefonun konuşma hizmeti çevirir; o hizmet interneti kullanabilir.</string>
+    <string name="privacy_body">Bildirimler bu telefonda okunur, burada kalır ve hiçbir yere gönderilmez. Metin ve görseller yalnız gönder’e dokunduğunda, seçtiğin uygulamaya gider. Hava durumunu açarsan yaklaşık konumun open-meteo.com’a gönderilir. Sesi yazıya telefonun konuşma hizmeti çevirir; o internet kullanabilir.</string>
     <string name="money_hidden">Tutarlar dokunana kadar gizli kalır</string>
     <string name="welcome_see_title">Gelen her şey tek yerde</string>
-    <string name="welcome_see_body">Dawnly bildirimlerini bu telefonda okuyup sıralar. İnternet erişimi yoktur.</string>
+    <string name="welcome_see_body">Dawnly bildirimlerini bu telefonda okur ve sıralar. Telefondan hiç çıkmazlar.</string>
     <string name="allow_notifications">Bildirimlere izin ver</string>
     <string name="not_now">Şimdi değil</string>
     <string name="welcome_keep_title">Kartlar gelmeye devam etsin</string>
@@ -116,7 +116,6 @@
     <string name="allow_calendar">Takvimimi göster</string>
     <string name="nothing_else_today">Bugün başka bir şey yok</string>
     <string name="copied_title">Az önce bir şey kopyaladın</string>
-    <string name="copied_note">Sormak için dokun</string>
     <string name="all_quiet">Bekleyen bir şey yok</string>
     <string name="event_at">%1$s saat %2$s</string>
     <string name="alarm_at">Alarm saat %s</string>
@@ -128,4 +127,12 @@
     </plurals>
     <string name="voice_note">Göndermeden önce metni görürsün.</string>
     <string name="apps_title">Uygulamalar</string>
+    <string name="show_weather">Havayı göster</string>
+    <string name="sky_clear">açık</string>
+    <string name="sky_cloudy">bulutlu</string>
+    <string name="sky_fog">sisli</string>
+    <string name="sky_rain">yağmurlu</string>
+    <string name="sky_snow">karlı</string>
+    <string name="sky_storm">fırtınalı</string>
+    <string name="shared_from">%s uygulamasından</string>
 </resources>

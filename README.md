@@ -8,7 +8,7 @@ A calm bridge between your phone and the AI apps already on it.
 - Quick Settings tiles, saved commands, a basket, second opinion.
 - Follows the phone's language (12 languages) and light or dark theme.
 
-No account, no server, no analytics, no internet permission. See `docs/privacy.md`.
+No account, no server, no analytics, the only request it makes is for the weather, if you turn that on. See `docs/privacy.md`.
 
 ## Build
     python scripts/check.py

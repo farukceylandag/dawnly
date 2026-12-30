@@ -68,10 +68,10 @@
     <string name="search_apps">Search apps</string>
     <string name="commands">Commands</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_body">Notifications are read and kept on this phone. Dawnly has no internet access. Text and images leave only when you tap send, to the app you picked. Voice is turned into text by the phone\'s speech service, which may use the internet.</string>
+    <string name="privacy_body">Notifications are read and kept on this phone and are never sent anywhere. Text and images leave only when you tap send, to the app you picked. If you turn on the weather, your rough location is sent to open-meteo.com. Voice is turned into text by the phone’s speech service, which may use the internet.</string>
     <string name="money_hidden">Amounts stay hidden until tapped</string>
     <string name="welcome_see_title">See what arrived, in one place</string>
-    <string name="welcome_see_body">Dawnly reads your notifications on this phone and sorts them. It has no internet access.</string>
+    <string name="welcome_see_body">Dawnly reads your notifications on this phone and sorts them. They never leave it.</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="not_now">Not now</string>
     <string name="welcome_keep_title">Let cards keep coming</string>
@@ -117,7 +117,6 @@
     <string name="allow_calendar">Show my calendar</string>
     <string name="nothing_else_today">Nothing else today</string>
     <string name="copied_title">You just copied something</string>
-    <string name="copied_note">Tap to ask about it</string>
     <string name="all_quiet">Nothing waiting</string>
     <string name="event_at">%1$s at %2$s</string>
     <string name="alarm_at">Alarm at %s</string>
@@ -129,4 +128,12 @@
     </plurals>
     <string name="voice_note">You see the text before it is sent.</string>
     <string name="apps_title">Apps</string>
+    <string name="show_weather">Show weather</string>
+    <string name="sky_clear">clear</string>
+    <string name="sky_cloudy">cloudy</string>
+    <string name="sky_fog">fog</string>
+    <string name="sky_rain">rain</string>
+    <string name="sky_snow">snow</string>
+    <string name="sky_storm">storm</string>
+    <string name="shared_from">From %s</string>
 </resources>

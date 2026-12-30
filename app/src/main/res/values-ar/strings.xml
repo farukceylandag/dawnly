@@ -71,10 +71,10 @@
     <string name="search_apps">ابحث في التطبيقات</string>
     <string name="commands">الأوامر</string>
     <string name="privacy">الخصوصية</string>
-    <string name="privacy_body">تُقرأ الإشعارات على هذا الهاتف وتبقى فيه. لا يتصل Dawnly بالإنترنت. لا يخرج النص والصور إلا حين تضغط إرسال، إلى التطبيق الذي اخترته. تحوّل خدمة الصوت في الهاتف كلامك إلى نص، وقد تستخدم الإنترنت.</string>
+    <string name="privacy_body">تُقرأ الإشعارات وتبقى على هذا الهاتف ولا تُرسل إلى أي مكان. لا يخرج النص والصور إلا عندما تضغط إرسال، إلى التطبيق الذي اخترته. إذا فعّلت الطقس يُرسل موقعك التقريبي إلى open-meteo.com. تحوّل خدمة الكلام في الهاتف الصوت إلى نص، وقد تستخدم الإنترنت.</string>
     <string name="money_hidden">تبقى المبالغ مخفية حتى تضغط</string>
     <string name="welcome_see_title">كل ما يصل في مكان واحد</string>
-    <string name="welcome_see_body">يقرأ Dawnly إشعاراتك على هذا الهاتف ويرتبها. ولا يتصل بالإنترنت.</string>
+    <string name="welcome_see_body">يقرأ Dawnly إشعاراتك على هذا الهاتف ويرتبها. لا تغادره أبدًا.</string>
     <string name="allow_notifications">السماح بالإشعارات</string>
     <string name="not_now">ليس الآن</string>
     <string name="welcome_keep_title">لتستمر البطاقات في الوصول</string>
@@ -124,7 +124,6 @@
     <string name="allow_calendar">اعرض تقويمي</string>
     <string name="nothing_else_today">لا شيء آخر اليوم</string>
     <string name="copied_title">نسخت شيئًا للتو</string>
-    <string name="copied_note">اضغط لتسأل عنه</string>
     <string name="all_quiet">لا شيء ينتظرك</string>
     <string name="event_at">%1$s الساعة %2$s</string>
     <string name="alarm_at">المنبه الساعة %s</string>
@@ -140,4 +139,12 @@
     </plurals>
     <string name="voice_note">سترى النص قبل إرساله.</string>
     <string name="apps_title">التطبيقات</string>
+    <string name="show_weather">اعرض الطقس</string>
+    <string name="sky_clear">صافٍ</string>
+    <string name="sky_cloudy">غائم</string>
+    <string name="sky_fog">ضباب</string>
+    <string name="sky_rain">مطر</string>
+    <string name="sky_snow">ثلج</string>
+    <string name="sky_storm">عاصفة</string>
+    <string name="shared_from">من %s</string>
 </resources>

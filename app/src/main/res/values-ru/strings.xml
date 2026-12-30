@@ -69,10 +69,10 @@
     <string name="search_apps">Поиск приложений</string>
     <string name="commands">Команды</string>
     <string name="privacy">Конфиденциальность</string>
-    <string name="privacy_body">Уведомления читаются и остаются на этом телефоне. У Dawnly нет доступа к интернету. Текст и изображения уходят, только когда вы нажимаете «Отправить», в выбранное приложение. Голос в текст переводит служба распознавания телефона, она может использовать интернет.</string>
+    <string name="privacy_body">Уведомления читаются и хранятся на этом телефоне и никуда не отправляются. Текст и изображения уходят только после нажатия «Отправить», в выбранное приложение. Если включить погоду, примерное местоположение отправляется на open-meteo.com. Голос в текст переводит служба распознавания телефона, она может использовать интернет.</string>
     <string name="money_hidden">Суммы скрыты, пока не нажмёте</string>
     <string name="welcome_see_title">Всё новое в одном месте</string>
-    <string name="welcome_see_body">Dawnly читает уведомления на этом телефоне и раскладывает их по группам. Доступа к интернету нет.</string>
+    <string name="welcome_see_body">Dawnly читает уведомления на этом телефоне и раскладывает их. Они его не покидают.</string>
     <string name="allow_notifications">Разрешить уведомления</string>
     <string name="not_now">Не сейчас</string>
     <string name="welcome_keep_title">Чтобы карточки приходили дальше</string>
@@ -120,7 +120,6 @@
     <string name="allow_calendar">Показать мой календарь</string>
     <string name="nothing_else_today">Сегодня больше ничего</string>
     <string name="copied_title">Вы только что что-то скопировали</string>
-    <string name="copied_note">Нажмите, чтобы спросить</string>
     <string name="all_quiet">Ничего не ждёт</string>
     <string name="event_at">%1$s в %2$s</string>
     <string name="alarm_at">Будильник в %s</string>
@@ -134,4 +133,12 @@
     </plurals>
     <string name="voice_note">Вы увидите текст до отправки.</string>
     <string name="apps_title">Приложения</string>
+    <string name="show_weather">Показать погоду</string>
+    <string name="sky_clear">ясно</string>
+    <string name="sky_cloudy">облачно</string>
+    <string name="sky_fog">туман</string>
+    <string name="sky_rain">дождь</string>
+    <string name="sky_snow">снег</string>
+    <string name="sky_storm">гроза</string>
+    <string name="shared_from">Из %s</string>
 </resources>

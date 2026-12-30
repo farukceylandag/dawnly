@@ -1,5 +1,6 @@
 # Privacy
-- The app has no internet permission.
+- The only thing the app itself fetches is the weather, from open-meteo.com, after you allow your rough
+  location. The request holds the location rounded to about 10 km and nothing else. Notifications are never sent.
 - Notification cards are kept on the phone for three days, 200 at most, and are not backed up.
 - Shared images are copied so the AI app can read them, and deleted after a day unless in the basket
   (checked when the panel opens).

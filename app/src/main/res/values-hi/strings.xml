@@ -67,10 +67,10 @@
     <string name="search_apps">ऐप खोजें</string>
     <string name="commands">कमांड</string>
     <string name="privacy">निजता</string>
-    <string name="privacy_body">सूचनाएँ इसी फ़ोन पर पढ़ी और रखी जाती हैं। Dawnly के पास इंटरनेट नहीं है। टेक्स्ट और तस्वीरें तभी बाहर जाती हैं जब आप भेजें दबाते हैं, आपके चुने ऐप को। आवाज़ को फ़ोन की स्पीच सेवा टेक्स्ट में बदलती है, जो इंटरनेट इस्तेमाल कर सकती है।</string>
+    <string name="privacy_body">सूचनाएँ इसी फ़ोन पर पढ़ी और रखी जाती हैं और कहीं नहीं भेजी जातीं। टेक्स्ट और तस्वीरें सिर्फ़ भेजें दबाने पर आपके चुने ऐप को जाती हैं। मौसम चालू करने पर आपकी अनुमानित जगह open-meteo.com को भेजी जाती है। आवाज़ को फ़ोन की स्पीच सेवा टेक्स्ट में बदलती है, जो इंटरनेट इस्तेमाल कर सकती है।</string>
     <string name="money_hidden">रकम दबाने तक छिपी रहती है</string>
     <string name="welcome_see_title">जो भी आया, एक जगह</string>
-    <string name="welcome_see_body">Dawnly इसी फ़ोन पर आपकी सूचनाएँ पढ़कर उन्हें छाँटता है। इसके पास इंटरनेट नहीं है।</string>
+    <string name="welcome_see_body">Dawnly इसी फ़ोन पर आपकी सूचनाएँ पढ़कर छाँटता है। वे फ़ोन से बाहर नहीं जातीं।</string>
     <string name="allow_notifications">सूचनाओं की अनुमति दें</string>
     <string name="not_now">अभी नहीं</string>
     <string name="welcome_keep_title">ताकि कार्ड आते रहें</string>
@@ -116,7 +116,6 @@
     <string name="allow_calendar">मेरा कैलेंडर दिखाएँ</string>
     <string name="nothing_else_today">आज और कुछ नहीं</string>
     <string name="copied_title">आपने अभी कुछ कॉपी किया</string>
-    <string name="copied_note">पूछने के लिए टैप करें</string>
     <string name="all_quiet">कुछ बाकी नहीं</string>
     <string name="event_at">%2$s बजे %1$s</string>
     <string name="alarm_at">अलार्म %s बजे</string>
@@ -128,4 +127,12 @@
     </plurals>
     <string name="voice_note">भेजने से पहले आप टेक्स्ट देखेंगे।</string>
     <string name="apps_title">ऐप</string>
+    <string name="show_weather">मौसम दिखाएँ</string>
+    <string name="sky_clear">साफ़</string>
+    <string name="sky_cloudy">बादल</string>
+    <string name="sky_fog">कोहरा</string>
+    <string name="sky_rain">बारिश</string>
+    <string name="sky_snow">बर्फ़</string>
+    <string name="sky_storm">तूफ़ान</string>
+    <string name="shared_from">%s से</string>
 </resources>

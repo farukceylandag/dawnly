@@ -14,12 +14,14 @@ import android.provider.Telephony
 import android.telecom.TelecomManager
 import android.text.format.DateFormat
 import android.view.GestureDetector
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import android.window.OnBackInvokedDispatcher
 import app.dawnly.R
 import app.dawnly.ai.AiApps
+import app.dawnly.core.Sky
 import app.dawnly.data.CardStore
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
@@ -38,6 +40,7 @@ class HomeActivity : Activity() {
     private val apps by lazy { AiApps(this) }
     private val store by lazy { CardStore(this) }
     private val today by lazy { Today(this) }
+    private val weather by lazy { Weather(this) }
     private lateinit var screen: LinearLayout
     private var atEnd = true
     private val swipes by lazy {
@@ -74,6 +77,7 @@ class HomeActivity : Activity() {
         super.onResume()
         DawnlyListener.onChange = ::show
         show()
+        weather.refresh(::show)
     }
 
     override fun onPause() {
@@ -99,7 +103,7 @@ class HomeActivity : Activity() {
         screen.removeAllViews()
         screen.addView(style.clock(null, CLOCK_SP, thin = true), style.below(20))
         val day = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMMM")
-        screen.addView(style.clock(day, Style.Text.BODY.size))
+        screen.addView(dateLine(day))
         val event = today.nextEvent()
         val alarm = today.alarm()
         screen.addView(greeting(event, alarm), style.below(18))
@@ -108,6 +112,47 @@ class HomeActivity : Activity() {
         screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
         screen.addView(shelf(), style.below(14))
     }
+
+    private fun dateLine(day: String) =
+        style.row().apply {
+            addView(style.clock(day, Style.Text.BODY.size))
+            val now = weather.last()
+            val words =
+                when {
+                    now != null -> {
+                        val degrees = NumberFormat.getIntegerInstance().format(now.degrees)
+                        "  ·  $degrees°, ${getString(now.sky.label)}"
+                    }
+
+                    !weather.allowed -> {
+                        "  ·  ${getString(R.string.show_weather)}"
+                    }
+
+                    else -> {
+                        ""
+                    }
+                }
+            val sky = style.text(words, Style.Text.BODY, maxLines = 1)
+            sky.minHeight = style.dp(48)
+            sky.gravity = Gravity.CENTER_VERTICAL
+            if (!weather.allowed) {
+                sky.setOnClickListener {
+                    requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), WEATHER_REQUEST)
+                }
+            }
+            addView(sky, style.filling())
+        }
+
+    private val Sky.label
+        get() =
+            when (this) {
+                Sky.CLEAR -> R.string.sky_clear
+                Sky.CLOUDY -> R.string.sky_cloudy
+                Sky.FOG -> R.string.sky_fog
+                Sky.RAIN -> R.string.sky_rain
+                Sky.SNOW -> R.string.sky_snow
+                Sky.STORM -> R.string.sky_storm
+            }
 
     /** Hello, and under it the one thing worth knowing now. */
     private fun greeting(
@@ -192,7 +237,8 @@ class HomeActivity : Activity() {
             words.addView(
                 style.text(getString(R.string.copied_title), Style.Text.CAPTION, Style.Weight.STRONG, style.muted),
             )
-            words.addView(style.text(getString(R.string.copied_note), Style.Text.BODY, Style.Weight.MEDIUM))
+            val quote = "“${today.copiedText().trim()}”"
+            words.addView(style.text(quote, Style.Text.BODY, Style.Weight.MEDIUM, maxLines = 1))
             addView(words, style.filling())
             val go = style.iconButton(R.drawable.ic_next, getString(R.string.widget_ask), style.accent, style.onAccent)
             go.setOnClickListener { askCopied() }
@@ -274,7 +320,10 @@ class HomeActivity : Activity() {
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray,
-    ) = show()
+    ) {
+        show()
+        weather.refresh(::show)
+    }
 
     private fun phone() = getSystemService(TelecomManager::class.java).defaultDialerPackage
 
@@ -307,6 +356,7 @@ class HomeActivity : Activity() {
         const val SHELF_RADIUS = 36
         const val ASSISTANTS = 5
         const val CALENDAR_REQUEST = 1
+        const val WEATHER_REQUEST = 2
         val MORNING = 5..11
         val AFTERNOON = 12..17
         val EVENING = 18..22

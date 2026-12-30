@@ -66,10 +66,10 @@
     <string name="search_apps">搜索应用</string>
     <string name="commands">指令</string>
     <string name="privacy">隐私</string>
-    <string name="privacy_body">通知只在本机读取和保存。Dawnly 不联网。只有当你点发送时，文字和图片才会发给你选的应用。语音由手机的语音识别服务转成文字，该服务可能会联网。</string>
+    <string name="privacy_body">通知只在本机读取和保存，不会发送到任何地方。文字和图片只有在你点按发送后才会交给所选应用。开启天气后，你的大致位置会发送到 open-meteo.com。语音由手机的语音服务转成文字，该服务可能联网。</string>
     <string name="money_hidden">金额会隐藏，点按后显示</string>
     <string name="welcome_see_title">新消息都在一处</string>
-    <string name="welcome_see_body">Dawnly 在本机读取并整理你的通知。它不联网。</string>
+    <string name="welcome_see_body">Dawnly 在本机读取并整理通知，通知不会离开手机。</string>
     <string name="allow_notifications">允许读取通知</string>
     <string name="not_now">暂不</string>
     <string name="welcome_keep_title">让卡片持续送达</string>
@@ -114,7 +114,6 @@
     <string name="allow_calendar">显示我的日历</string>
     <string name="nothing_else_today">今天没有其他安排</string>
     <string name="copied_title">你刚复制了内容</string>
-    <string name="copied_note">点按即可提问</string>
     <string name="all_quiet">没有待处理的事项</string>
     <string name="event_at">%2$s %1$s</string>
     <string name="alarm_at">%s 响铃</string>
@@ -125,4 +124,12 @@
     </plurals>
     <string name="voice_note">发送前你会先看到文字。</string>
     <string name="apps_title">应用</string>
+    <string name="show_weather">显示天气</string>
+    <string name="sky_clear">晴</string>
+    <string name="sky_cloudy">多云</string>
+    <string name="sky_fog">雾</string>
+    <string name="sky_rain">雨</string>
+    <string name="sky_snow">雪</string>
+    <string name="sky_storm">雷暴</string>
+    <string name="shared_from">来自 %s</string>
 </resources>

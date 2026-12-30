@@ -134,7 +134,7 @@ class PanelActivity :
     private fun build() {
         val sheet = style.sheetBody()
         sheet.addView(style.handle())
-        if (shared.isNotEmpty()) sheet.addView(style.caption(getString(R.string.selected_text)), style.below(10))
+        if (shared.isNotEmpty()) sheet.addView(style.caption(source()), style.below(10))
         if (attached.isNotEmpty()) sheet.addView(thumbnails(), style.below(12))
         input = textField()
         sheet.addView(input, style.below(8))
@@ -163,6 +163,12 @@ class PanelActivity :
             .translationY(0f)
             .setDuration(SLIDE_MILLIS)
             .start()
+    }
+
+    /** Names the AI app an answer came back from. */
+    private fun source(): String {
+        val from = referrer?.host?.takeIf { it in apps.targets(false) }
+        return from?.let { getString(R.string.shared_from, apps.name(it)) } ?: getString(R.string.selected_text)
     }
 
     private fun whoToAsk() =

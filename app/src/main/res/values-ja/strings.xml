@@ -66,10 +66,10 @@
     <string name="search_apps">アプリを検索</string>
     <string name="commands">コマンド</string>
     <string name="privacy">プライバシー</string>
-    <string name="privacy_body">通知はこのスマホの中で読み取り、保存します。Dawnlyはインターネットに接続しません。テキストと画像が外に出るのは、送信を押したときに選んだアプリへだけです。音声はスマホの音声認識サービスが文字にします。このサービスは通信することがあります。</string>
+    <string name="privacy_body">通知はこの端末内で読み取り、保存し、どこにも送りません。文章と画像は送信を押したときだけ、選んだアプリに渡ります。天気をオンにすると、おおよその位置が open-meteo.com に送られます。音声は端末の音声認識サービスが文字にします。その際インターネットを使うことがあります。</string>
     <string name="money_hidden">金額はタップするまで隠れます</string>
     <string name="welcome_see_title">届いたものをまとめて</string>
-    <string name="welcome_see_body">Dawnlyはこのスマホの中で通知を読んで仕分けます。インターネットには接続しません。</string>
+    <string name="welcome_see_body">Dawnly はこの端末で通知を読み取り、整理します。通知が外に出ることはありません。</string>
     <string name="allow_notifications">通知を許可</string>
     <string name="not_now">後で</string>
     <string name="welcome_keep_title">カードが届き続けるように</string>
@@ -114,7 +114,6 @@
     <string name="allow_calendar">カレンダーを表示</string>
     <string name="nothing_else_today">今日の予定はもうありません</string>
     <string name="copied_title">コピーしたばかりです</string>
-    <string name="copied_note">タップして質問</string>
     <string name="all_quiet">待っているものはありません</string>
     <string name="event_at">%2$sから%1$s</string>
     <string name="alarm_at">%sにアラーム</string>
@@ -125,4 +124,12 @@
     </plurals>
     <string name="voice_note">送信する前に文章を確認できます。</string>
     <string name="apps_title">アプリ</string>
+    <string name="show_weather">天気を表示</string>
+    <string name="sky_clear">晴れ</string>
+    <string name="sky_cloudy">くもり</string>
+    <string name="sky_fog">霧</string>
+    <string name="sky_rain">雨</string>
+    <string name="sky_snow">雪</string>
+    <string name="sky_storm">雷雨</string>
+    <string name="shared_from">%sから</string>
 </resources>

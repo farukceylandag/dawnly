@@ -68,10 +68,10 @@
     <string name="search_apps">Buscar apps</string>
     <string name="commands">Comandos</string>
     <string name="privacy">Privacidade</string>
-    <string name="privacy_body">As notificações são lidas e ficam neste telefone. O Dawnly não tem acesso à internet. Texto e imagens só saem quando você toca em enviar, para o app escolhido. A voz é transcrita pelo serviço de voz do telefone, que pode usar a internet.</string>
+    <string name="privacy_body">As notificações são lidas, ficam neste telefone e não são enviadas a lugar nenhum. Texto e imagens só saem quando você toca em enviar, para o app escolhido. Se ativar o tempo, sua localização aproximada é enviada ao open-meteo.com. A voz vira texto pelo serviço de fala do telefone, que pode usar a internet.</string>
     <string name="money_hidden">Os valores ficam ocultos até você tocar</string>
     <string name="welcome_see_title">Tudo o que chega, em um lugar</string>
-    <string name="welcome_see_body">O Dawnly lê suas notificações neste telefone e as organiza. Não tem acesso à internet.</string>
+    <string name="welcome_see_body">O Dawnly lê suas notificações neste telefone e as organiza. Elas nunca saem dele.</string>
     <string name="allow_notifications">Permitir notificações</string>
     <string name="not_now">Agora não</string>
     <string name="welcome_keep_title">Para os cartões continuarem chegando</string>
@@ -118,7 +118,6 @@
     <string name="allow_calendar">Mostrar minha agenda</string>
     <string name="nothing_else_today">Nada mais hoje</string>
     <string name="copied_title">Você acabou de copiar algo</string>
-    <string name="copied_note">Toque para perguntar sobre isso</string>
     <string name="all_quiet">Nada esperando</string>
     <string name="event_at">%1$s às %2$s</string>
     <string name="alarm_at">Alarme às %s</string>
@@ -131,4 +130,12 @@
     </plurals>
     <string name="voice_note">Você vê o texto antes de enviar.</string>
     <string name="apps_title">Apps</string>
+    <string name="show_weather">Mostrar o tempo</string>
+    <string name="sky_clear">limpo</string>
+    <string name="sky_cloudy">nublado</string>
+    <string name="sky_fog">neblina</string>
+    <string name="sky_rain">chuva</string>
+    <string name="sky_snow">neve</string>
+    <string name="sky_storm">tempestade</string>
+    <string name="shared_from">Do %s</string>
 </resources>
