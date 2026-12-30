@@ -2,7 +2,7 @@ package app.dawnly.core
 
 /** Cells across and down on a home page. */
 const val PAGE_COLUMNS = 4
-const val PAGE_ROWS = 5
+const val PAGE_ROWS = 7
 
 /**
  * Something on a home page: one app, a folder of several, or a widget, on a grid of cells.

@@ -245,7 +245,7 @@ class UserStore(
         const val PENDING_WIDGET = "pendingWidget"
         const val ACCENT = "accent"
         const val BACKGROUND = "background"
-        const val ANCHORED = "anchored"
+        const val ANCHORED = "sevenRows"
         const val DEGREES = "degrees"
         const val SKY = "sky"
         const val APP_NAMES = "appNames"
