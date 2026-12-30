@@ -30,7 +30,7 @@ enum class Background { SUNRISE, WALLPAPER, PHOTO, GLASS }
 const val WASH = 0x99FFF3EC.toInt()
 
 /** Barely white: with the wallpaper blurred behind it, this reads as a sheet of clear glass. */
-const val CLEAR = 0x73FFFFFF
+const val CLEAR = 0xA6FFFFFF.toInt()
 
 private const val BLUR_DP = 24
 

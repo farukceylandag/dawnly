@@ -23,6 +23,7 @@
 - **Home screen.** Pages, folders, an app list with groups, other apps' widgets and shortcuts, a count of new
   notifications on each icon, icon shapes and packs, moving weather behind the glass, four tones of glass or
   your wallpaper or photo on every screen.
+- **Make it yours.** Saved looks, one-colour icons, fonts, home gestures, picture, countdown and to-do widgets.
 - **News.** Swipe past the first page for the feeds you add (RSS or Atom) and your news apps' headlines.
 - **Widgets and tiles.** Ask bar, clock, Today, next event, battery, weather, now playing, and Quick Settings tiles.
 - **Saved commands** and a basket for collecting several things before asking.

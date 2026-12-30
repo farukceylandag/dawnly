@@ -11,6 +11,12 @@
 - Screens and pop-ups close when pulled down.
 - Settings can be saved to a file and restored.
 - The app's icon opens the home screen.
+- Picture, countdown and to-do widgets.
+- A swipe down or double tap on the home screen can open what you choose; looks can be saved; one-colour
+  icons; a choice of font.
+- In the app list: a row of first letters, contacts in search, a lock for hidden apps, and work profile and
+  private space apps.
+- A new chat button on each Chats page.
 
 ## 0.1.0, 2026-12-30
 - Share panel for text, images and voice, with saved commands, a basket and a second opinion.

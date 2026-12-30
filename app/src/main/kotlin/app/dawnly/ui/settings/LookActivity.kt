@@ -164,6 +164,7 @@ class LookActivity : Activity() {
         section(R.string.pages)
         newPane()
         toggle(R.string.app_names, user.appNames) { user.appNames = it }
+        toggle(R.string.one_colour, user.oneColour) { user.oneColour = it }
         toggle(R.string.icon_dots, user.dots) { user.dots = it }
         toggle(R.string.lock_hidden, user.lockHidden) { user.lockHidden = it }
         with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
@@ -184,9 +185,6 @@ class LookActivity : Activity() {
                 show()
             }
         }
-        section(R.string.one_colour)
-        newPane()
-        toggle(R.string.one_colour, user.oneColour) { user.oneColour = it }
         section(R.string.font)
         choices(Style.Font.entries.map { getString(it.label) }, user.font.ordinal) {
             user.font = Style.Font.entries[it]
