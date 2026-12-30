@@ -64,7 +64,11 @@ class HomeActivity : Activity() {
     private lateinit var widgets: Widgets
     private var atEnd = true
     private var made = ""
-    private val redraw = Runnable(::show)
+    private val redraw =
+        Runnable {
+            show()
+            pages.show()
+        }
     private val swipes by lazy {
         GestureDetector(
             this,

@@ -164,6 +164,10 @@ class UserStore(
         get() = preferences.getBoolean(SKY, true)
         set(value) = preferences.edit().putBoolean(SKY, value).apply()
 
+    var dots: Boolean
+        get() = preferences.getBoolean(DOTS, true)
+        set(value) = preferences.edit().putBoolean(DOTS, value).apply()
+
     var appNames: Boolean
         get() = preferences.getBoolean(APP_NAMES, true)
         set(value) = preferences.edit().putBoolean(APP_NAMES, value).apply()
@@ -228,6 +232,7 @@ class UserStore(
         const val DEGREES = "degrees"
         const val SKY = "sky"
         const val APP_NAMES = "appNames"
+        const val DOTS = "dots"
         const val HIDDEN_PARTS = "hiddenParts"
         const val LAST_SHELF = "lastShelf"
         const val HIDDEN_GROUPS = "hiddenGroups"

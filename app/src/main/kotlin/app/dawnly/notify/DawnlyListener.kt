@@ -21,6 +21,7 @@ class DawnlyListener : NotificationListenerService() {
     override fun onListenerConnected() {
         isConnected = true
         activeNotifications?.let { active ->
+            waiting = dotted(active)
             store.keepLive(active.mapTo(HashSet()) { it.key })
             active.forEach(::keep)
         }
@@ -34,14 +35,22 @@ class DawnlyListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(notification: StatusBarNotification) {
-        if (keep(notification)) changed()
+        val news = notification.isClearable && notification.packageName !in waiting
+        if (news) waiting += notification.packageName
+        if (keep(notification) || news) changed()
     }
 
     override fun onNotificationRemoved(notification: StatusBarNotification) {
-        if (!store.onNotificationRemoved(notification.key)) return
-        openIntents.remove(notification.key)
-        changed()
+        val before = waiting
+        waiting = activeNotifications?.let(::dotted).orEmpty()
+        val card = store.onNotificationRemoved(notification.key)
+        if (card) openIntents.remove(notification.key)
+        if (card || waiting != before) changed()
     }
+
+    /** The apps with something that can be swiped away: what a dot on an icon stands for. */
+    private fun dotted(active: Array<StatusBarNotification>) =
+        active.filter { it.isClearable }.mapTo(HashSet()) { it.packageName }.toSet()
 
     /** Whoever shows the cards hears about it: an open screen and the widget. */
     private fun changed() {
@@ -62,6 +71,10 @@ class DawnlyListener : NotificationListenerService() {
 
         /** False while the system has not bound the service, for example without Autostart on HyperOS. */
         var isConnected = false
+            private set
+
+        /** Package names with a notification waiting. */
+        var waiting: Set<String> = emptySet()
             private set
 
         /** Set by the screen that is showing cards. Listener callbacks arrive on the main thread. */

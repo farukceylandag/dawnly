@@ -175,4 +175,5 @@
     <string name="background_sunrise">Amanhecer</string>
     <string name="background_wallpaper">Papel de parede</string>
     <string name="background_photo">Sua foto</string>
+    <string name="icon_dots">Pontos de notificação</string>
 </resources>

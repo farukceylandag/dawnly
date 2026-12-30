@@ -81,6 +81,7 @@ class LookActivity : Activity() {
 
         section(R.string.pages)
         toggle(R.string.app_names, user.appNames) { user.appNames = it }
+        toggle(R.string.icon_dots, user.dots) { user.dots = it }
         list.addView(style.link(getString(R.string.arrange_again)) { confirmArrange() }, style.below(8))
     }
 

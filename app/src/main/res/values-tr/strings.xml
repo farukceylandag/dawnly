@@ -172,4 +172,5 @@
     <string name="background_sunrise">Gün doğumu</string>
     <string name="background_wallpaper">Telefon duvar kağıdı</string>
     <string name="background_photo">Fotoğrafın</string>
+    <string name="icon_dots">Yeni bildirimde nokta</string>
 </resources>

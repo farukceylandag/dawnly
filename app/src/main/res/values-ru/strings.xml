@@ -178,4 +178,5 @@
     <string name="background_sunrise">Рассвет</string>
     <string name="background_wallpaper">Обои телефона</string>
     <string name="background_photo">Ваше фото</string>
+    <string name="icon_dots">Точки уведомлений</string>
 </resources>

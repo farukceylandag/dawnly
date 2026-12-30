@@ -7,8 +7,11 @@ import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.os.Process
+import android.view.ViewGroup
 import android.widget.Toast
 import app.dawnly.R
+import app.dawnly.notify.DawnlyListener
+import app.dawnly.ui.Style
 import java.text.Collator
 
 /** The apps that can be opened from a launcher, by component name, and the ways to open them. */
@@ -44,6 +47,54 @@ class Launchables(
     /** A drawable of its own, for a picture that resizes it. */
     fun freshIcon(id: String): Drawable? = all[id]?.getBadgedIcon(0)
 
+    /** True if this app has a notification waiting. */
+    fun waiting(id: String) = id.substringBefore('/') in DawnlyListener.waiting
+
+    /**
+     * The app's own shortcuts, as rows for its sheet. The phone only tells the home app about them,
+     * so there are none until Dawnly is that.
+     */
+    fun addShortcuts(
+        id: String,
+        style: Style,
+        body: ViewGroup,
+        close: () -> Unit,
+    ) {
+        val app = all[id] ?: return
+        if (!launcher.hasShortcutHostPermission()) return
+        val query =
+            LauncherApps
+                .ShortcutQuery()
+                .setPackage(app.componentName.packageName)
+                .setActivity(app.componentName)
+                .setQueryFlags(
+                    LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC,
+                )
+        val found =
+            try {
+                launcher.getShortcuts(query, app.user).orEmpty()
+            } catch (_: IllegalStateException) {
+                emptyList()
+            } catch (_: SecurityException) {
+                emptyList()
+            }
+        found.filter { it.isEnabled }.sortedBy { it.rank }.take(SHORTCUTS).forEach { shortcut ->
+            val words = (shortcut.shortLabel ?: shortcut.longLabel ?: return@forEach).toString()
+            val row =
+                style.link(words, picture = launcher.getShortcutIconDrawable(shortcut, 0)) {
+                    close()
+                    try {
+                        launcher.startShortcut(shortcut, null, null)
+                    } catch (_: ActivityNotFoundException) {
+                        refused()
+                    } catch (_: IllegalStateException) {
+                        refused()
+                    }
+                }
+            body.addView(row, style.below(8))
+        }
+    }
+
     fun name(id: String): String = all[id]?.label?.toString().orEmpty()
 
     /** False once the app is gone from the phone, not while it is only being updated or switched off. */
@@ -78,4 +129,8 @@ class Launchables(
     }
 
     private fun refused() = Toast.makeText(activity, R.string.app_refused, Toast.LENGTH_LONG).show()
+
+    private companion object {
+        const val SHORTCUTS = 4
+    }
 }

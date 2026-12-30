@@ -250,6 +250,15 @@ class Style(
         setOnClickListener(onClick)
     }
 
+    /** An app's icon with a mark in its corner: something there is waiting. */
+    fun dotted(picture: Drawable): Drawable {
+        val dot = rounded(accent, PILL).apply { setStroke(dp(2), solid) }
+        return LayerDrawable(arrayOf(picture, dot)).apply {
+            setLayerSize(1, dp(DOT_DP), dp(DOT_DP))
+            setLayerGravity(1, Gravity.TOP or Gravity.END)
+        }
+    }
+
     /** A folder's face: its first four apps on a pane. The icons passed in are resized, so pass fresh ones. */
     fun folderPicture(apps: List<Drawable>): Drawable {
         val size = dp(APP_DP)
@@ -526,6 +535,7 @@ class Style(
         private const val TILE_DP = 36
         private const val APP_DP = 64
         private const val SWATCH_DP = 36
+        private const val DOT_DP = 16
         private const val SWITCH_DP = 28
         private const val FROST = 0xB3FFF8F3.toInt()
 

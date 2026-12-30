@@ -22,6 +22,7 @@ import app.dawnly.core.place
 import app.dawnly.core.spread
 import app.dawnly.core.takeFrom
 import app.dawnly.data.UserStore
+import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
 import app.dawnly.ui.settings.SettingsActivity
@@ -49,6 +50,7 @@ class HomePages(
         }
 
     private var stale = true
+    private var carrying = false
     private var drawn: Any? = null
     private var grabbed = 0 to 0
     private var lifted = 0f to 0f
@@ -97,6 +99,8 @@ class HomePages(
 
     /** Draws the pages again if apps or what is stored changed; the first time it lays them out. */
     fun show() {
+        // Not under a finger that is carrying something.
+        if (carrying) return
         if (stale) {
             apps.load()
             stale = false
@@ -117,7 +121,8 @@ class HomePages(
                 .compact()
         if (items != user.home) user.home = items
         widgets.keepOnly(items.mapNotNull { it.widget }.toSet())
-        val wanted = items to user.appNames
+        val marked = if (user.dots) DawnlyListener.waiting else emptySet()
+        val wanted = Triple(items, user.appNames, marked)
         if (wanted == drawn) return
         drawn = wanted
         pager.cut(1)
@@ -223,12 +228,13 @@ class HomePages(
         val present = item.apps.filter { it in apps.all }
         if (present.isEmpty()) return null
         val single = item.apps.size == 1
-        val picture =
+        val face =
             if (single) {
-                apps.icon(present.first())
+                apps.freshIcon(present.first())
             } else {
                 style.folderPicture(present.take(FACES).mapNotNull(apps::freshIcon))
             }
+        val picture = if (user.dots && present.any(apps::waiting)) face?.let(style::dotted) else face
         val cell =
             style.appCell(if (user.appNames) nameOf(item) else "", picture) {
                 if (single) apps.open(present.first()) else showFolder(item)
@@ -263,6 +269,7 @@ class HomePages(
         when (event.action) {
             // Where on the item the finger holds it: a wide widget moves by that cell, not its corner.
             DragEvent.ACTION_DRAG_STARTED -> {
+                carrying = true
                 grabbed = cell?.let { item.grabbedAt(it.first, it.second) } ?: (0 to 0)
                 lifted = event.x to event.y
             }
@@ -289,6 +296,7 @@ class HomePages(
             }
 
             DragEvent.ACTION_DRAG_ENDED -> {
+                carrying = false
                 turnTowards(0)
                 hover(null)
                 // The pages are rebuilt after the drag has been dealt with, not under it.
@@ -434,6 +442,7 @@ class HomePages(
                 )
                 row(R.string.ungroup) { change { it.spread(item) } }
             } else if (item.widget == null) {
+                apps.addShortcuts(item.apps.first(), style, body, close)
                 row(R.string.app_info) { apps.details(item.apps.first()) }
             }
             if (item.widget == null) row(R.string.group_with) { pickPartner(item) }

@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.Intent
 import android.content.pm.LauncherActivityInfo
 import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -391,7 +392,7 @@ class DrawerActivity : Activity() {
         app: LauncherActivityInfo,
         name: String,
     ): TextView =
-        style.appCell(name, launchables.icon(id(app))) { launchables.open(id(app)) }.apply {
+        style.appCell(name, face(id(app))) { launchables.open(id(app)) }.apply {
             tag = id(app)
             setOnLongClickListener {
                 val grouping = shelf != null && query.isEmpty()
@@ -403,12 +404,18 @@ class DrawerActivity : Activity() {
             }
         }
 
+    private fun face(id: String): Drawable? {
+        val picture = launchables.freshIcon(id) ?: return null
+        return if (user.dots && launchables.waiting(id)) style.dotted(picture) else picture
+    }
+
     private fun showActions(
         app: LauncherActivityInfo,
         name: String,
     ) {
         val id = id(app)
         showSheet(style, name) { body, close ->
+            launchables.addShortcuts(id, style, body, close)
             val info =
                 style.link(getString(R.string.app_info)) {
                     close()
