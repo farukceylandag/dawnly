@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import app.dawnly.core.Dictation
 
 /** Push to talk with the phone's own speech recognition. */
 class VoiceInput(
@@ -30,7 +31,16 @@ class VoiceInput(
 
     fun isAvailable() = SpeechRecognizer.isRecognitionAvailable(context)
 
+    private var dictation = Dictation()
+    private var wanted = false
+
     fun start() {
+        dictation = Dictation()
+        wanted = true
+        turn()
+    }
+
+    private fun turn() {
         recognizer?.destroy()
         recognizer =
             SpeechRecognizer.createSpeechRecognizer(context).apply {
@@ -43,24 +53,48 @@ class VoiceInput(
             }
     }
 
+    /** What was heard until now is still delivered. */
     fun stop() {
+        wanted = false
         recognizer?.stopListening()
     }
 
     fun release() {
+        wanted = false
         recognizer?.destroy()
         recognizer = null
+    }
+
+    private fun turnEnded(
+        heard: String,
+        canGoOn: Boolean,
+    ) {
+        val more = dictation.take(heard)
+        if (wanted && canGoOn && more) {
+            turn()
+        } else if (dictation.said.isEmpty() && !canGoOn) {
+            listener.onFailed()
+        } else {
+            listener.onWords(dictation.said, true)
+        }
     }
 
     private val callbacks =
         object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) = listener.onListening()
 
-            override fun onPartialResults(partialResults: Bundle?) = deliver(partialResults, final = false)
+            override fun onPartialResults(partialResults: Bundle?) {
+                val heard = words(partialResults)
+                if (heard.isNotEmpty()) listener.onWords(dictation.with(heard), false)
+            }
 
-            override fun onResults(results: Bundle?) = deliver(results, final = true)
+            override fun onResults(results: Bundle?) = turnEnded(words(results), canGoOn = true)
 
-            override fun onError(error: Int) = listener.onFailed()
+            override fun onError(error: Int) {
+                val silence =
+                    error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                turnEnded("", canGoOn = silence)
+            }
 
             override fun onBeginningOfSpeech() = Unit
 
@@ -76,11 +110,6 @@ class VoiceInput(
             ) = Unit
         }
 
-    private fun deliver(
-        results: Bundle?,
-        final: Boolean,
-    ) {
-        val words = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
-        if (words.isNotEmpty() || final) listener.onWords(words, final)
-    }
+    private fun words(results: Bundle?) =
+        results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
 }
