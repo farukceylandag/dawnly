@@ -135,4 +135,7 @@
     <string name="sky_snow">karlı</string>
     <string name="sky_storm">fırtınalı</string>
     <string name="shared_from">%s uygulamasından</string>
+    <string name="folder">Klasör</string>
+    <string name="ungroup">Grubu dağıt</string>
+    <string name="take_out">Klasörden çıkar</string>
 </resources>

@@ -138,4 +138,7 @@
     <string name="sky_snow">neige</string>
     <string name="sky_storm">orage</string>
     <string name="shared_from">Depuis %s</string>
+    <string name="folder">Dossier</string>
+    <string name="ungroup">Dissocier</string>
+    <string name="take_out">Sortir du dossier</string>
 </resources>

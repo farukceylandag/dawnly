@@ -2,17 +2,21 @@ package app.dawnly.ui.home
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Process
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.DragEvent
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -20,8 +24,15 @@ import android.widget.TextView
 import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.ai.AiApps
+import app.dawnly.core.Folder
 import app.dawnly.core.Shelf
 import app.dawnly.core.Shelves
+import app.dawnly.core.arrange
+import app.dawnly.core.holding
+import app.dawnly.core.join
+import app.dawnly.core.leave
+import app.dawnly.core.rename
+import app.dawnly.core.ungroup
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
@@ -36,6 +47,7 @@ import kotlin.math.abs
 /**
  * Every app, on tabs by kind, with search across all of them. Swiping sideways changes the tab.
  * A held app can be moved to another tab or hidden; typing its name still finds it.
+ * On a tab, an app dragged onto another makes a folder.
  */
 class DrawerActivity : Activity() {
     private val style by lazy { Style(this) }
@@ -49,6 +61,7 @@ class DrawerActivity : Activity() {
     private lateinit var tabScroll: HorizontalScrollView
     private lateinit var installed: List<Pair<LauncherActivityInfo, String>>
     private var query = ""
+    private var hovered: View? = null
     private lateinit var search: EditText
     private val icons = HashMap<String, Drawable>()
 
@@ -100,6 +113,7 @@ class DrawerActivity : Activity() {
         grid = style.column()
         grid.background = style.glass(CARD_RADIUS)
         grid.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(12))
+        grid.setOnDragListener(::onDrag)
         screen.addView(grid, style.below(10))
         search.addTextChangedListener(
             object : TextWatcher {
@@ -233,14 +247,150 @@ class DrawerActivity : Activity() {
                 shown().filter { shelf == null || shelfFor(it.first) == shelf }
             }
         grid.visibility = if (found.isEmpty()) View.GONE else View.VISIBLE
+        val cells = cells(found)
         // As many as fit side by side, so that the icons sit close at any width.
         val columns = (resources.configuration.screenWidthDp / CELL_DP).coerceIn(MIN_COLUMNS, MAX_COLUMNS)
-        found.chunked(columns).forEach { apps ->
-            val line = style.row()
-            apps.forEach { (app, name) -> line.addView(cell(app, name), style.filling()) }
-            repeat(columns - apps.size) { line.addView(style.column(), style.filling()) }
-            grid.addView(line, style.below(12))
+        lines(grid, cells, columns)
+    }
+
+    /** A tab shows its folders first. All apps and search stay flat, so everything is found there. */
+    private fun cells(found: List<Pair<LauncherActivityInfo, String>>): List<View> {
+        val tab = shelf?.takeIf { query.isEmpty() } ?: return found.map { cell(it.first, it.second) }
+        val byId = found.associateBy { id(it.first) }
+        val (folders, loose) = user.folders.arrange(tab, found.map { id(it.first) })
+        return folders.map { folder -> folderCell(folder, folder.apps.mapNotNull(byId::get)) } +
+            loose.mapNotNull(byId::get).map { cell(it.first, it.second) }
+    }
+
+    private fun lines(
+        into: LinearLayout,
+        cells: List<View>,
+        columns: Int,
+    ) = cells.chunked(columns).forEach { row ->
+        val line = style.row()
+        row.forEach { line.addView(it, style.filling()) }
+        repeat(columns - row.size) { line.addView(style.column(), style.filling()) }
+        into.addView(line, style.below(12))
+    }
+
+    private fun nameOf(folder: Folder) = folder.name.ifEmpty { getString(R.string.folder) }
+
+    private fun folderCell(
+        folder: Folder,
+        members: List<Pair<LauncherActivityInfo, String>>,
+    ): TextView {
+        val face = style.folderPicture(members.take(FACES).map { it.first.getBadgedIcon(0) })
+        return style.appCell(nameOf(folder), face) { showFolder(folder, members) }.apply {
+            tag = folder.apps.first()
+            setOnLongClickListener {
+                showFolderActions(folder)
+                true
+            }
         }
+    }
+
+    private fun showFolder(
+        folder: Folder,
+        members: List<Pair<LauncherActivityInfo, String>>,
+    ) = showSheet(style, nameOf(folder)) { body, close ->
+        val cells =
+            members.map { (app, name) ->
+                cell(app, name).apply {
+                    setOnClickListener {
+                        close()
+                        launch { launcher.startMainActivity(app.componentName, app.user, null, null) }
+                    }
+                    setOnLongClickListener {
+                        close()
+                        showActions(app, name)
+                        true
+                    }
+                }
+            }
+        val box = style.column()
+        lines(box, cells, MIN_COLUMNS)
+        body.addView(box, style.below(4))
+    }
+
+    private fun showFolderActions(folder: Folder) =
+        showSheet(style, nameOf(folder)) { body, close ->
+            val member = folder.apps.first()
+            val name = style.field(getString(R.string.folder), maxLines = 1)
+            name.setText(folder.name)
+            body.addView(name, style.below(12))
+            val save =
+                style.button(getString(R.string.save), drawable = R.drawable.ic_check) {
+                    user.folders = user.folders.rename(member, name.text.toString().trim())
+                    close()
+                    show()
+                }
+            body.addView(save, style.below(8))
+            val apart =
+                style.link(getString(R.string.ungroup)) {
+                    user.folders = user.folders.ungroup(member)
+                    close()
+                    show()
+                }
+            body.addView(apart, style.below(8))
+        }
+
+    /** Held and let go: the app's choices. Held and dragged onto another: the two are grouped. */
+    private fun onDrag(
+        view: View,
+        event: DragEvent,
+    ): Boolean {
+        val app = event.localState as? String ?: return false
+        val line = (0 until grid.childCount).map(grid::getChildAt).find { event.y < it.bottom } as? ViewGroup
+        val target =
+            line?.let { row ->
+                (0 until row.childCount)
+                    .map(row::getChildAt)
+                    .find { event.x >= it.left && event.x < it.right && it.tag != null }
+            }
+        when (event.action) {
+            DragEvent.ACTION_DRAG_LOCATION -> {
+                hover(target?.takeIf { it.tag != app })
+                // The row above and below are asked into view too, so that a long tab scrolls along.
+                line?.requestRectangleOnScreen(Rect(0, -line.height, line.width, 2 * line.height))
+            }
+
+            DragEvent.ACTION_DROP -> {
+                drop(app, target?.tag as? String)
+            }
+
+            DragEvent.ACTION_DRAG_ENDED, DragEvent.ACTION_DRAG_EXITED -> {
+                hover(null)
+            }
+        }
+        return true
+    }
+
+    private fun drop(
+        app: String,
+        target: String?,
+    ) {
+        val tab = shelf ?: return
+        // The grid is rebuilt after the drag has been dealt with, not under it.
+        grid.post {
+            if (target == app) {
+                installed.find { id(it.first) == app }?.let { showActions(it.first, it.second) }
+            } else if (target != null) {
+                user.folders = user.folders.join(app, target, tab)
+                show()
+            }
+        }
+    }
+
+    private fun hover(cell: View?) {
+        if (cell === hovered) return
+        listOf(hovered to 1f, cell to HOVER_SCALE).forEach { (view, scale) ->
+            view
+                ?.animate()
+                ?.scaleX(scale)
+                ?.scaleY(scale)
+                ?.start()
+        }
+        hovered = cell
     }
 
     private fun showTabs() {
@@ -267,8 +417,13 @@ class DrawerActivity : Activity() {
         val icon = icons.getOrPut(id(app)) { app.getBadgedIcon(0) }
         val open = { launch { launcher.startMainActivity(app.componentName, app.user, null, null) } }
         return style.appCell(name, icon) { open() }.apply {
+            tag = id(app)
             setOnLongClickListener {
-                showActions(app, name)
+                val grouping = shelf != null && query.isEmpty()
+                val nothing = ClipData.newPlainText("", "")
+                if (!grouping || !startDragAndDrop(nothing, View.DragShadowBuilder(this), id(app), 0)) {
+                    showActions(app, name)
+                }
                 true
             }
         }
@@ -292,6 +447,15 @@ class DrawerActivity : Activity() {
                     pickShelf(app, name)
                 }
             body.addView(move, style.below(8))
+            if (user.folders.holding(id) != null) {
+                val out =
+                    style.link(getString(R.string.take_out)) {
+                        user.folders = user.folders.leave(id)
+                        close()
+                        show()
+                    }
+                body.addView(out, style.below(8))
+            }
             val hidden = id in user.hiddenFromDrawer
             val toggle =
                 style.link(getString(if (hidden) R.string.show_app else R.string.hide_app)) {
@@ -313,6 +477,7 @@ class DrawerActivity : Activity() {
             val chip =
                 style.chip(getString(each.label), each.icon, each == current) {
                     user.shelfOf += id(app) to each.name
+                    if (each != current) user.folders = user.folders.leave(id(app))
                     close()
                     show()
                 }
@@ -328,6 +493,8 @@ class DrawerActivity : Activity() {
         const val SWIPE_DP = 64
         const val CARD_RADIUS = 28
         const val ASSISTANTS = 5
+        const val FACES = 4
+        const val HOVER_SCALE = 1.15f
         const val ALL = "ALL"
     }
 }

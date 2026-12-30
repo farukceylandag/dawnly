@@ -135,4 +135,7 @@
     <string name="sky_snow">Schnee</string>
     <string name="sky_storm">Gewitter</string>
     <string name="shared_from">Von %s</string>
+    <string name="folder">Ordner</string>
+    <string name="ungroup">Auflösen</string>
+    <string name="take_out">Aus dem Ordner nehmen</string>
 </resources>

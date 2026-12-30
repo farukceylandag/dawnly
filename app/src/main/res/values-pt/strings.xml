@@ -138,4 +138,7 @@
     <string name="sky_snow">neve</string>
     <string name="sky_storm">tempestade</string>
     <string name="shared_from">Do %s</string>
+    <string name="folder">Pasta</string>
+    <string name="ungroup">Desagrupar</string>
+    <string name="take_out">Tirar da pasta</string>
 </resources>

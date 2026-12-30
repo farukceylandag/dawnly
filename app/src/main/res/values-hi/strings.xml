@@ -135,4 +135,7 @@
     <string name="sky_snow">बर्फ़</string>
     <string name="sky_storm">तूफ़ान</string>
     <string name="shared_from">%s से</string>
+    <string name="folder">फ़ोल्डर</string>
+    <string name="ungroup">अलग करें</string>
+    <string name="take_out">फ़ोल्डर से निकालें</string>
 </resources>

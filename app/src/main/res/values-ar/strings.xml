@@ -147,4 +147,7 @@
     <string name="sky_snow">ثلج</string>
     <string name="sky_storm">عاصفة</string>
     <string name="shared_from">من %s</string>
+    <string name="folder">مجلد</string>
+    <string name="ungroup">فك التجميع</string>
+    <string name="take_out">إخراج من المجلد</string>
 </resources>

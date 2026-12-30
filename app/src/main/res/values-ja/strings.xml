@@ -132,4 +132,7 @@
     <string name="sky_snow">雪</string>
     <string name="sky_storm">雷雨</string>
     <string name="shared_from">%sから</string>
+    <string name="folder">フォルダ</string>
+    <string name="ungroup">グループを解除</string>
+    <string name="take_out">フォルダから出す</string>
 </resources>

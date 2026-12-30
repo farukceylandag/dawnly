@@ -138,4 +138,7 @@
     <string name="sky_snow">neve</string>
     <string name="sky_storm">temporale</string>
     <string name="shared_from">Da %s</string>
+    <string name="folder">Cartella</string>
+    <string name="ungroup">Separa</string>
+    <string name="take_out">Togli dalla cartella</string>
 </resources>

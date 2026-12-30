@@ -53,6 +53,8 @@ class Today(
     /** Whether text was copied a moment ago. Looks at the label only, so nothing is read. */
     fun justCopied(now: Long = System.currentTimeMillis()): Boolean {
         val clip = context.getSystemService(ClipboardManager::class.java).primaryClipDescription ?: return false
+        // Password managers mark what they copy: that is never shown.
+        if (clip.extras?.getBoolean(SENSITIVE) == true) return false
         return clip.hasMimeType("text/*") && now - clip.timestamp < FRESH_MILLIS
     }
 
@@ -68,5 +70,8 @@ class Today(
 
     private companion object {
         const val FRESH_MILLIS = 10 * 60 * 1000L
+
+        /** `ClipDescription.EXTRA_IS_SENSITIVE`, which older phones ignore. */
+        const val SENSITIVE = "android.content.extra.IS_SENSITIVE"
     }
 }

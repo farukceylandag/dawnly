@@ -132,4 +132,7 @@
     <string name="sky_snow">雪</string>
     <string name="sky_storm">雷暴</string>
     <string name="shared_from">来自 %s</string>
+    <string name="folder">文件夹</string>
+    <string name="ungroup">解散</string>
+    <string name="take_out">移出文件夹</string>
 </resources>

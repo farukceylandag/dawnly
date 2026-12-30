@@ -2,7 +2,10 @@ package app.dawnly.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -226,6 +229,25 @@ class Style(
         setOnClickListener(onClick)
     }
 
+    /** A folder's face: its first four apps on a pane. The icons passed in are resized, so pass fresh ones. */
+    fun folderPicture(apps: List<Drawable>): Drawable {
+        val size = dp(APP_DP)
+        val picture = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(picture)
+        val pane = rounded(surface, FOLDER_RADIUS)
+        pane.setBounds(0, 0, size, size)
+        pane.draw(canvas)
+        val gap = dp(FOLDER_GAP_DP)
+        val small = (size - 3 * gap) / 2
+        apps.take(4).forEachIndexed { place, app ->
+            val left = gap + (place % 2) * (small + gap)
+            val top = gap + (place / 2) * (small + gap)
+            app.setBounds(left, top, left + small, top + small)
+            app.draw(canvas)
+        }
+        return BitmapDrawable(context.resources, picture)
+    }
+
     /** A small heading over a part of a sheet. */
     fun caption(value: CharSequence) =
         text(value, Text.CAPTION, Weight.STRONG, muted).apply { setPaddingRelative(dp(6), 0, 0, 0) }
@@ -439,6 +461,8 @@ class Style(
         private const val SQUARE_RADIUS = 20
         private const val TILE_DP = 36
         private const val APP_DP = 64
+        private const val FOLDER_RADIUS = 18
+        private const val FOLDER_GAP_DP = 8
         private const val LABEL_TILE_DP = 24
         private const val TILE_PADDING = 5
         private const val LAST_DELAYED = 8

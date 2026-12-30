@@ -141,4 +141,7 @@
     <string name="sky_snow">снег</string>
     <string name="sky_storm">гроза</string>
     <string name="shared_from">Из %s</string>
+    <string name="folder">Папка</string>
+    <string name="ungroup">Разгруппировать</string>
+    <string name="take_out">Убрать из папки</string>
 </resources>

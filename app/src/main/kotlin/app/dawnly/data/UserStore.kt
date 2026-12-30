@@ -1,6 +1,8 @@
 package app.dawnly.data
 
 import android.content.Context
+import app.dawnly.core.Folder
+import app.dawnly.core.Shelf
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
@@ -81,6 +83,22 @@ class UserStore(
         get() = preferences.getString(LAST_SHELF, "").orEmpty()
         set(value) = preferences.edit().putString(LAST_SHELF, value).apply()
 
+    /** Folders of the app list, in the order they were made. */
+    var folders: List<Folder>
+        get() =
+            read(FOLDERS) { json ->
+                val apps = json.getJSONArray("apps")
+                Folder(
+                    Shelf.valueOf(json.getString("shelf")),
+                    json.getString("name"),
+                    List(apps.length()) { apps.getString(it) },
+                )
+            }
+        set(value) =
+            write(FOLDERS, value) {
+                JSONObject().put("shelf", it.shelf.name).put("name", it.name).put("apps", JSONArray(it.apps))
+            }
+
     /** True once the first-run screens are done. */
     var welcomed: Boolean
         get() = preferences.getBoolean(WELCOMED, false)
@@ -120,6 +138,7 @@ class UserStore(
         const val WELCOMED = "welcomed"
         const val HIDDEN_DRAWER = "hiddenFromDrawer"
         const val SHELF_OF = "shelfOf"
+        const val FOLDERS = "folders"
         const val LAST_SHELF = "lastShelf"
         const val HIDDEN_GROUPS = "hiddenGroups"
         const val HIDDEN_APPS = "hiddenApps"
