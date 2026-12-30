@@ -2,6 +2,7 @@ package app.dawnly.ui
 
 import android.app.Activity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -21,7 +22,9 @@ fun Activity.showScreen(
             addView(list)
         }
     val page = style.column()
-    page.background = style.glow()
+    page.background = style.backdrop()
+    // Glass shows what is behind it, so it is drawn again when it moves.
+    scroll.setOnScrollChangeListener { _, _, _, _, _ -> list.redraw() }
     header?.let(page::addView)
     page.addView(scroll, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
     page.setOnApplyWindowInsetsListener { _, insets ->
@@ -33,4 +36,9 @@ fun Activity.showScreen(
     }
     setContentView(page)
     return list
+}
+
+private fun View.redraw() {
+    invalidate()
+    if (this is ViewGroup) for (index in 0 until childCount) getChildAt(index).redraw()
 }

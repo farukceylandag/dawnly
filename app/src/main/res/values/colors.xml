@@ -1,19 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ink">#24161A</color>
-    <color name="muted">#B324161A</color>
-    <color name="surface">#99FFFFFF</color>
-    <color name="accent">#DCFF4F</color>
-    <color name="on_accent">#24161A</color>
-    <color name="glow_start">#FFD6BC</color>
-    <color name="glow_middle">#F7ECE7</color>
-    <color name="glow_end">#F4D2DC</color>
-    <color name="edge">#80FFFFFF</color>
-    <color name="warm_start">#FFB25E</color>
-    <color name="warm_end">#FF7A93</color>
-    <color name="bloom_one">#8CFF9A62</color>
-    <color name="bloom_two">#66FF6FA5</color>
-    <color name="bloom_three">#59B79CFF</color>
+    <color name="ink">#1E1030</color>
+    <color name="muted">#C71E1030</color>
+    <color name="surface">#8CFFFFFF</color>
+    <color name="accent">#4B1F8F</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="glow_start">#C9BEFF</color>
+    <color name="glow_middle">#FFD0E4</color>
+    <color name="glow_end">#FFDCA8</color>
+    <color name="edge">#B3FFFFFF</color>
     <color name="group_live">#DCFF4F</color>
     <color name="group_messages">#5FE39A</color>
     <color name="group_mail">#6FC3FF</color>
@@ -23,4 +18,10 @@
     <color name="group_developer">#B7A2FF</color>
     <color name="group_social">#FF85C0</color>
     <color name="group_other">#C9BFC2</color>
+    <color name="sky_low">#FFC4B0</color>
+    <color name="blob_one">#B3FFD36E</color>
+    <color name="blob_two">#9972DDFF</color>
+    <color name="blob_three">#80FF6FA5</color>
+    <color name="glass_tint">#66FFFFFF</color>
+    <color name="sheet_tint">#B3FFF7FB</color>
 </resources>

@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ink">#F8EFEB</color>
-    <color name="muted">#B3F8EFEB</color>
-    <color name="surface">#1FFFFFFF</color>
-    <color name="glow_start">#4A2016</color>
-    <color name="glow_middle">#1C1218</color>
-    <color name="glow_end">#341A34</color>
-    <color name="edge">#24FFFFFF</color>
-    <color name="bloom_one">#73E2622B</color>
-    <color name="bloom_two">#59C0336F</color>
-    <color name="bloom_three">#4D5A3BD6</color>
+    <color name="ink">#FFFFFF</color>
+    <color name="muted">#CCFFFFFF</color>
+    <color name="surface">#2EFFFFFF</color>
+    <color name="glow_start">#1C1159</color>
+    <color name="glow_middle">#5B2496</color>
+    <color name="glow_end">#D9603F</color>
+    <color name="edge">#4DFFFFFF</color>
+    <color name="accent">#FFFFFF</color>
+    <color name="on_accent">#3B1570</color>
+    <color name="sky_low">#B03572</color>
+    <color name="blob_one">#D9FFB53D</color>
+    <color name="blob_two">#B32BC4F5</color>
+    <color name="blob_three">#CCFF2E7E</color>
+    <color name="glass_tint">#38140630</color>
+    <color name="sheet_tint">#B31E0C3D</color>
 </resources>

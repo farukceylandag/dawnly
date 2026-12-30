@@ -186,7 +186,7 @@ class PanelActivity :
                     setImageBitmap(BitmapFactory.decodeFile(images.file(name).path, options))
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     contentDescription = getString(R.string.attached_image)
-                    background = style.rounded(style.surface, 18)
+                    background = style.glass(18)
                     clipToOutline = true
                 }
             row.addView(view, LinearLayout.LayoutParams(style.dp(96), style.dp(96)).apply { marginEnd = style.dp(8) })

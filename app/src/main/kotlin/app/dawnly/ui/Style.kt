@@ -2,9 +2,11 @@ package app.dawnly.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.os.Build
 import android.text.InputType
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -57,46 +59,27 @@ class Style(
     ) = GradientDrawable().apply {
         setColor(fill)
         cornerRadius = dp(radius).toFloat()
-        // Frosted surfaces get a lit edge, so that they read as glass on the glow.
-        if (fill == surface) setStroke(dp(1), color(R.color.edge))
     }
 
-    /** The warm glow behind every screen and sheet: a base with three soft lights on it. */
-    fun glow(radius: Int = 0): Drawable {
-        val corner = dp(radius).toFloat()
-        val base =
-            GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(color(R.color.glow_start), color(R.color.glow_middle), color(R.color.glow_end)),
-            ).apply { cornerRadius = corner }
-        val lights =
-            listOf(
-                bloom(R.color.bloom_one, 0.05f, 0.02f),
-                bloom(R.color.bloom_two, 1f, 0.55f),
-                bloom(R.color.bloom_three, 0.1f, 1f),
-            )
-        lights.forEach { it.cornerRadius = corner }
-        return LayerDrawable(arrayOf(base, *lights.toTypedArray()))
-    }
+    /** A pane of glass. Older phones get a flat frosted fill. */
+    fun glass(radius: Int): Drawable =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Glass(context, dp(radius).toFloat(), Glass.Kind.PANE)
+        } else {
+            rounded(surface, radius).apply { setStroke(dp(1), color(R.color.edge)) }
+        }
 
-    private fun bloom(
-        resource: Int,
-        x: Float,
-        y: Float,
-    ) = GradientDrawable().apply {
-        val tint = color(resource)
-        colors = intArrayOf(tint, tint and 0x00FFFFFF)
-        gradientType = GradientDrawable.RADIAL_GRADIENT
-        gradientRadius = dp(BLOOM_DP).toFloat()
-        setGradientCenter(x, y)
+    /** The sunrise behind a screen, or with a [radius] the thicker glass of a sheet. */
+    fun backdrop(radius: Int = 0): Drawable {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val kind = if (radius == 0) Glass.Kind.SKY else Glass.Kind.SHEET
+            return Glass(context, dp(radius).toFloat(), kind)
+        }
+        val colours = intArrayOf(color(R.color.glow_start), color(R.color.glow_middle), color(R.color.glow_end))
+        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colours).apply {
+            cornerRadius = dp(radius).toFloat()
+        }
     }
-
-    /** The colour of the main action: a sunrise. */
-    private fun sunrise(radius: Int) =
-        GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(color(R.color.warm_start), color(R.color.warm_end)),
-        ).apply { cornerRadius = dp(radius).toFloat() }
 
     /** One of our glyphs on a rounded square of [fill]. */
     fun tile(
@@ -167,7 +150,7 @@ class Style(
         ImageView(context).apply {
             setImageDrawable(icon(drawable, onAccent, 34))
             scaleType = ImageView.ScaleType.CENTER
-            background = sunrise(24)
+            background = rounded(accent, 24)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
@@ -200,7 +183,7 @@ class Style(
             gravity = Gravity.CENTER_VERTICAL
             minHeight = dp(48)
             setPaddingRelative(dp(13), dp(8), dp(14), dp(8))
-            background = rounded(if (selected) accent else surface, 16)
+            background = if (selected) rounded(accent, PILL) else glass(PILL)
             setOnClickListener(onClick)
             isSelected = selected
         }
@@ -210,13 +193,16 @@ class Style(
     fun clock(
         pattern: CharSequence?,
         size: Float,
+        thin: Boolean = false,
     ) = TextClock(context).apply {
         pattern?.let {
             format12Hour = it
             format24Hour = it
         }
         textSize = size
-        typeface = medium
+        typeface = if (thin) Typeface.create(Typeface.SANS_SERIF, THIN, false) else medium
+        gravity = Gravity.CENTER_HORIZONTAL
+        textAlignment = View.TEXT_ALIGNMENT_GRAVITY
         setTextColor(ink)
     }
 
@@ -236,6 +222,13 @@ class Style(
         minHeight = dp(72)
         setOnClickListener(onClick)
     }
+
+    /** A hairline between rows that share a pane. */
+    fun divider() =
+        View(context).apply {
+            setBackgroundColor(color(R.color.surface))
+            layoutParams = LinearLayout.LayoutParams(MATCH, dp(1)).apply { setMargins(dp(16), 0, dp(16), 0) }
+        }
 
     /** A round icon-only button. [description] is what a screen reader says. */
     fun iconButton(
@@ -262,7 +255,7 @@ class Style(
         if (drawable != 0) text = withIcon(value, icon(drawable, if (primary) onAccent else ink, 18))
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_GRAVITY
-        if (primary) background = sunrise(BUTTON_RADIUS)
+        if (primary) background = rounded(accent, BUTTON_RADIUS)
         minHeight = dp(48)
         setOnClickListener(onClick)
     }
@@ -294,14 +287,14 @@ class Style(
             InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
             if (maxLines > 1) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-        background = rounded(surface, 20)
+        background = glass(24)
         setPadding(dp(16), dp(12), dp(16), dp(12))
     }
 
     /** A frosted row that holds other views. */
     fun panelRow() =
         row().apply {
-            background = rounded(surface, 20)
+            background = glass(24)
             minimumHeight = dp(56)
             setPaddingRelative(dp(14), dp(4), dp(6), dp(4))
         }
@@ -320,7 +313,7 @@ class Style(
         gravity = Gravity.CENTER_VERTICAL
         minHeight = dp(56)
         setPaddingRelative(dp(12), dp(8), dp(16), dp(8))
-        background = rounded(surface, 20).apply { if (selected) setStroke(dp(2), accent) }
+        background = if (selected) rounded(surface, 24).apply { setStroke(dp(2), accent) } else glass(24)
         this.isSelected = selected
         setOnClickListener(onClick)
     }
@@ -347,7 +340,7 @@ class Style(
         thumbTintList = ColorStateList(states, intArrayOf(accent, ink))
         trackTintList = ColorStateList(states, intArrayOf(accent, muted))
         setPaddingRelative(dp(16), dp(8), dp(12), dp(8))
-        background = rounded(surface, 20)
+        background = glass(24)
         setOnCheckedChangeListener { _, value -> onChange(value) }
     }
 
@@ -363,7 +356,7 @@ class Style(
         gravity = Gravity.CENTER_VERTICAL
         minHeight = dp(56)
         setPaddingRelative(dp(16), dp(8), dp(12), dp(8))
-        background = rounded(surface, 20)
+        background = glass(24)
         setOnClickListener(onClick)
     }
 
@@ -405,8 +398,9 @@ class Style(
     companion object {
         const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
-        private const val BUTTON_RADIUS = 26
-        private const val BLOOM_DP = 320
+        private const val BUTTON_RADIUS = 28
+        private const val PILL = 28
+        private const val THIN = 200
         private const val TILE_DP = 36
         private const val APP_DP = 64
         private const val LABEL_TILE_DP = 24

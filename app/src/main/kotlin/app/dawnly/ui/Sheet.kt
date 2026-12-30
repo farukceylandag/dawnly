@@ -15,7 +15,7 @@ import app.dawnly.R
 fun Style.sheetBody(): LinearLayout =
     column().apply {
         setPadding(dp(16), dp(14), dp(16), dp(18))
-        background = glow(SHEET_RADIUS)
+        background = backdrop(SHEET_RADIUS)
         isClickable = true
     }
 

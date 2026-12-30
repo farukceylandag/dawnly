@@ -29,14 +29,17 @@ class CardViews(
 
     fun hideAgain() = revealed.clear()
 
-    fun view(card: Card): View {
+    fun view(
+        card: Card,
+        pane: Boolean = true,
+    ): View {
         val hidden = isSecret(card) && card.key !in revealed
         val shown = if (hidden) masked(card) else card
         val title = shown.title
         val body = shown.text
 
         val box = style.row()
-        box.background = style.rounded(style.surface, 22)
+        if (pane) box.background = style.glass(PANE_RADIUS)
         box.setPadding(style.dp(14), style.dp(12), style.dp(10), style.dp(12))
         box.addView(appIcon(card.packageName), LinearLayout.LayoutParams(style.dp(46), style.dp(46)))
 
@@ -64,6 +67,8 @@ class CardViews(
     }
 
     companion object {
+        private const val PANE_RADIUS = 26
+
         private fun isSecret(card: Card) =
             card.group == Group.MONEY || Redactor.hasAmount("${card.title}\n${card.text}")
 

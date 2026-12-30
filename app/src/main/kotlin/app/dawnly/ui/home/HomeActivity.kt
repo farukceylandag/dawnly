@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.window.OnBackInvokedDispatcher
 import app.dawnly.R
 import app.dawnly.ai.AiApps
+import app.dawnly.data.Card
 import app.dawnly.data.CardStore
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
@@ -94,13 +95,13 @@ class HomeActivity : Activity() {
 
     private fun show() {
         screen.removeAllViews()
-        screen.addView(style.clock(null, CLOCK_SP), style.below(16))
+        screen.addView(style.clock(null, CLOCK_SP, thin = true), style.below(20))
         val day = DateFormat.getBestDateTimePattern(resources.configuration.locales[0], "EEEEdMMMM")
         screen.addView(style.clock(day, Style.Text.BODY.size))
         screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
 
         val cards = store.load().filter(UserStore(this)::shows)
-        cards.take(CARDS).forEach { screen.addView(cardViews.view(it), style.below(8)) }
+        if (cards.isNotEmpty()) screen.addView(slab(cards.take(CARDS)), style.below(8))
         if (cards.size > CARDS) {
             val rest = cards.size - CARDS
             val more = resources.getQuantityString(R.plurals.more_in_today, rest, rest)
@@ -109,6 +110,17 @@ class HomeActivity : Activity() {
         screen.addView(askBar(), style.below(12))
         screen.addView(dock(), style.below(10))
     }
+
+    /** The newest cards share one pane, parted by hairlines. */
+    private fun slab(cards: List<Card>) =
+        style.column().apply {
+            background = style.glass(SLAB_RADIUS)
+            setPadding(0, style.dp(4), 0, style.dp(4))
+            cards.forEachIndexed { index, card ->
+                if (index > 0) addView(style.divider())
+                addView(cardViews.view(card, pane = false))
+            }
+        }
 
     private fun askBar() =
         style.panelRow().apply {
@@ -128,7 +140,7 @@ class HomeActivity : Activity() {
 
     private fun dock() =
         style.row().apply {
-            background = style.rounded(style.surface, TRAY_RADIUS)
+            background = style.glass(TRAY_RADIUS)
             setPadding(style.dp(4), style.dp(12), style.dp(4), style.dp(10))
             val user = UserStore(this@HomeActivity)
             val assistant = apps.shown(apps.targets(false), user.chosenApps).firstOrNull()
@@ -169,8 +181,9 @@ class HomeActivity : Activity() {
 
     private companion object {
         const val CARDS = 3
-        const val TRAY_RADIUS = 30
-        const val CLOCK_SP = 64f
+        const val SLAB_RADIUS = 30
+        const val TRAY_RADIUS = 34
+        const val CLOCK_SP = 84f
         const val SWIPE_DP = 96
     }
 }
