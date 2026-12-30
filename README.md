@@ -1,22 +1,58 @@
-# Dawnly
+<p align="center"><img src="docs/logo.svg" width="96" alt=""></p>
+<h1 align="center">Dawnly</h1>
+<p align="center">A calm home screen for Android that hands text, images and voice to the AI apps you already have.</p>
+<p align="center">
+  <a href="https://github.com/farukceylandag/dawnly/actions/workflows/ci.yml"><img src="https://github.com/farukceylandag/dawnly/actions/workflows/ci.yml/badge.svg" alt="check"></a>
+  <img src="https://img.shields.io/badge/Android-12%2B-24161A" alt="Android 12 or newer">
+  <img src="https://img.shields.io/badge/languages-12-24161A" alt="12 languages">
+  <img src="https://img.shields.io/badge/licence-MIT-24161A" alt="MIT licence">
+</p>
 
-A calm bridge between your phone and the AI apps already on it.
+<p align="center">
+  <img src="docs/images/home.png" width="240" alt="Home screen with clock, next event, battery and the ask bar">
+  <img src="docs/images/panel.png" width="240" alt="Share panel with actions and a choice of AI apps">
+  <img src="docs/images/colours.gif" width="180" alt="The look screen changing its accent colour">
+</p>
 
-- Select text, share an image, or hold to talk; pick an action and the AI app; send.
-- Today: notifications grouped into live, messages, mail, calendar, money, shopping, developer and social.
-  Codes are masked, money amounts stay hidden until tapped.
-- Quick Settings tiles, saved commands, a basket, second opinion.
-- Follows the phone's language (12 languages).
+## What it does
+- **Ask.** Select text, share an image or hold the mic. Pick an action, pick the app, send.
+- **Today.** Notifications sorted into live, messages, mail, calendar, money, shopping, developer and social.
+  One-time codes are masked, amounts stay hidden until tapped.
+- **Home screen.** Pages, folders, an app list with groups, other apps' widgets and shortcuts, dots for new
+  notifications, weather behind the glass, your wallpaper or photo behind everything.
+- **Widgets and tiles.** Ask bar, clock, Today, and Quick Settings tiles.
+- **Saved commands** and a basket for collecting several things before asking.
 
-No account, no server, no analytics, the only request it makes is for the weather, if you turn that on. See `docs/privacy.md`.
+<p align="center">
+  <img src="docs/images/welcome.png" width="200" alt="Choosing which AI apps to ask">
+  <img src="docs/images/settings.png" width="200" alt="Settings with a switch for each group">
+  <img src="docs/images/look.png" width="200" alt="Colour, background and first page choices">
+</p>
 
-## Build
+## Install
+There is no published build yet. Build it yourself:
+
     python scripts/check.py
     python scripts/device.py install
 
-Before committing: `git config core.hooksPath .githooks`. Android 12 or newer. On Xiaomi HyperOS, turn on Autostart so notification cards arrive.
+You need a JDK 17 or newer and the Android SDK. See `playbooks/build.md`.
 
-## More
-`docs/architecture.md`, `docs/design.md`, `docs/privacy.md`, and `AGENTS.md` for coding assistants.
+## First run
+1. Choose which AI apps you ask.
+2. Allow notification access if you want Today. You can skip it.
+3. On Xiaomi HyperOS, turn on Autostart for Dawnly, or notification cards stop arriving.
+4. To use it as your home screen, pick Dawnly as the default home app. You can switch back at any time.
 
-Next: home screen widget for Today, per-app switches, parcel and ticket cards, then an iOS share extension.
+## What to know first
+- Notification access lets an app read every notification. Dawnly keeps cards on the phone and sends none of them.
+- Text and images reach an AI app only when you tap send. That app's terms then apply.
+- The only request Dawnly makes itself is for the weather, if you allow your rough location.
+
+The details are in [docs/privacy.md](docs/privacy.md).
+
+## Docs
+[Architecture](docs/architecture.md), [design](docs/design.md), [checked on a device](docs/verified-on-device.md),
+[what is left](docs/backlog.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [changes](CHANGELOG.md).
+Coding assistants start at [AGENTS.md](AGENTS.md).
+
+MIT licence. The Geist font is under the [OFL](licenses/Geist-OFL.txt).
