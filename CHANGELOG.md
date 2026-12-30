@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.2.0, 2026-12-30
 - No more thin line in the moving cloud on some phones.
 - Adding a widget another app asks for holds up when the screen is remade or tapped twice.
 - A widget another app asks to add now appears on the page; it stayed empty before.

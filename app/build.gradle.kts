@@ -10,8 +10,8 @@ android {
         applicationId = "app.dawnly"
         minSdk = 31
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.2.0"
     }
 
     // The owner's key is named in ~/.gradle/gradle.properties. Without it the release APK is unsigned.
