@@ -115,7 +115,10 @@ class HomeActivity : Activity() {
 
     private fun dateLine(day: String) =
         style.row().apply {
-            addView(style.clock(day, Style.Text.BODY.size))
+            val date = style.clock(day, Style.Text.BODY.size)
+            date.minHeight = style.dp(48)
+            date.gravity = Gravity.CENTER_VERTICAL
+            addView(date)
             val now = weather.last()
             val words =
                 when {

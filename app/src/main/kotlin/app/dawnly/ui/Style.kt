@@ -240,7 +240,7 @@ class Style(
     /** Words followed by the arrow that says they go somewhere. */
     fun onward(value: CharSequence) =
         SpannableStringBuilder(value).append("  ").apply {
-            val arrow = icon(R.drawable.ic_next, accent, 18)
+            val arrow = icon(R.drawable.ic_next, color(R.color.arrow), 18)
             setSpan(ImageSpan(arrow, ImageSpan.ALIGN_CENTER), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
 

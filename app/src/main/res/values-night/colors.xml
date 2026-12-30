@@ -17,4 +17,5 @@
     <color name="sheet_tint">#E6151318</color>
     <color name="solid">#F8EFEB</color>
     <color name="on_solid">#1C1114</color>
+    <color name="arrow">#5A6B00</color>
 </resources>
