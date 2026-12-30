@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/home.png" width="240" alt="Home screen with clock, next event, battery and the ask bar">
+  <img src="docs/images/home.png" width="240" alt="Home screen with clock, weather, next event, alarm, AI apps and the ask bar">
   <img src="docs/images/panel.png" width="240" alt="Share panel with actions and a choice of AI apps">
-  <img src="docs/images/colours.gif" width="180" alt="The look screen changing its accent colour">
+  <img src="docs/images/news.png" width="240" alt="News page with stories from the added feeds">
 </p>
 
 ## What it does
@@ -20,7 +20,8 @@
   One-time codes are masked, amounts stay hidden until tapped.
 - **Chats.** A page of cards for each AI app: what you sent from Dawnly, its notifications and the shared
   chat links you saved. You choose what goes on a card. It cannot read the other app's own chat list.
-- **Home screen.** Pages, folders, an app list with groups, other apps' widgets and shortcuts, a count of new
+- **Home screen.** Every app on the page to the right, on tabs by kind, with search. Pages of your own for
+  shortcuts and other apps' widgets, a count of new
   notifications on each icon, icon shapes and packs, moving weather behind the glass, four tones of glass or
   your wallpaper or photo on every screen.
 - **Make it yours.** Saved looks, one-colour icons, fonts, home gestures, picture, countdown and to-do widgets.
@@ -29,9 +30,16 @@
 - **Saved commands** and a basket for collecting several things before asking.
 
 <p align="center">
-  <img src="docs/images/welcome.png" width="200" alt="Choosing which AI apps to ask">
+  <img src="docs/images/apps.png" width="200" alt="App list with a tab for each group">
+  <img src="docs/images/chats.png" width="200" alt="Chats page with a tab for each AI app">
   <img src="docs/images/settings.png" width="200" alt="Settings with a switch for each group">
   <img src="docs/images/look.png" width="200" alt="Colour, background and first page choices">
+</p>
+
+<p align="center">
+  <img src="docs/images/pages.gif" width="220" alt="Swiping between news, home and the app list">
+  <img src="docs/images/folder.gif" width="220" alt="A folder in the app list opening over the page">
+  <img src="docs/images/pull.gif" width="220" alt="Pulling the home screen down to refresh it">
 </p>
 
 ## Install
