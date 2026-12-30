@@ -119,7 +119,8 @@ class HomeActivity : Activity() {
         super.onResume()
         DawnlyListener.onChange = ::show
         show()
-        pages.show()
+        // The other pages are out of sight: they are built once the first one is on the glass.
+        pager.post { pages.show() }
         weather.refresh(::show)
     }
 
