@@ -25,4 +25,6 @@ data class NotificationShape(
     val isGroupSummary: Boolean = false,
     /** `ApplicationInfo.category`. */
     val appCategory: Int = -1,
+    /** An AI app: what it keeps pinned is work in progress, not a background helper. */
+    val isAssistant: Boolean = false,
 )

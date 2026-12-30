@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.service.notification.StatusBarNotification
+import app.dawnly.ai.AiApps
 import app.dawnly.core.AppCatalog
 import app.dawnly.core.NotificationShape
 import app.dawnly.core.Redactor
@@ -47,6 +48,7 @@ class NotificationReader(
             hasProgress = notification.extras.getInt(Notification.EXTRA_PROGRESS_MAX) > 0,
             isGroupSummary = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0,
             appCategory = appCategoryOf(source.packageName),
+            isAssistant = source.packageName in AiApps.KNOWN,
         )
     }
 

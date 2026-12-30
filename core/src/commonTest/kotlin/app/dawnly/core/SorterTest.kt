@@ -28,6 +28,13 @@ class SorterTest {
     }
 
     @Test
+    fun `what an AI app keeps pinned is work in progress`() {
+        val working = NotificationShape("com.anthropic.claude", isOngoing = true, isAssistant = true)
+
+        assertEquals(Group.LIVE, sorter.sort(working))
+    }
+
+    @Test
     fun `a direct message and a like from one app part ways`() {
         val message = NotificationShape("com.instagram.android", style = "MessagingStyle", appCategory = 4)
         val like = NotificationShape("com.instagram.android", appCategory = 4)

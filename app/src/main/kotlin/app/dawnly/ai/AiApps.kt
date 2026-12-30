@@ -93,7 +93,7 @@ class AiApps(
         }
     }
 
-    private companion object {
+    companion object {
         val KNOWN =
             listOf(
                 "com.anthropic.claude",

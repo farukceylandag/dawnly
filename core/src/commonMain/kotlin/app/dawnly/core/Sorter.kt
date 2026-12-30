@@ -11,6 +11,8 @@ class Sorter(
 
             isLive(shape) -> Group.LIVE
 
+            shape.isOngoing && shape.isAssistant -> Group.LIVE
+
             // Background helpers pin an ongoing notification that is not worth a card.
             shape.isOngoing -> null
 
