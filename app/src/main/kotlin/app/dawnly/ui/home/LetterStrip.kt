@@ -44,6 +44,6 @@ class LetterStrip(
     }
 
     private companion object {
-        const val HEIGHT_DP = 32
+        const val HEIGHT_DP = 48
     }
 }

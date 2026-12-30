@@ -71,6 +71,7 @@ class AppsPage(
     private var watching = false
     private var shownFor = ""
     private var unread = true
+    private var seenProfiles = ""
     private var hidden: (() -> Unit)? = null
 
     fun appsChanged() {
@@ -280,8 +281,11 @@ class AppsPage(
     /** The list is made again only when the apps or the way they are sorted have changed. */
     private fun load(anyway: Boolean = false) {
         // Reading every app takes long enough to be felt on the way home, so only when something changed.
-        if (unread || anyway) launchables.load()
+        // A private space may have locked or opened while nobody was listening.
+        val quiet = launchables.otherProfiles().toString()
+        if (unread || anyway || quiet != seenProfiles) launchables.load()
         unread = false
+        seenProfiles = quiet
         val now =
             listOf(
                 launchables.all.keys,
@@ -640,6 +644,7 @@ class AppsPage(
     ) {
         val id = id(app)
         activity.showSheet(style, name) { body, close ->
+            if (id in user.hiddenFromDrawer) this@AppsPage.hidden = close
             launchables.addShortcuts(id, style, body, close)
             val info =
                 style.link(activity.getString(R.string.app_info)) {

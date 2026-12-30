@@ -49,6 +49,7 @@ class HomePages(
         }
 
     private var stale = true
+    private val asked = HashSet<String>()
     private var carrying = false
     private var drawn: Any? = null
     private var marked: Map<String, Int> = emptyMap()
@@ -109,7 +110,10 @@ class HomePages(
         user.dropArranged()
         val stored = user.home.orEmpty()
         // A shortcut pinned since the apps were read is not to be taken for one that is gone.
-        if (stored.any { item -> item.apps.any { !apps.installed(apps.current(it)) } }) apps.load()
+        // A shortcut that stays unreadable is asked for once, not at every redraw.
+        val missing = stored.flatMap { it.apps }.filter { !apps.installed(apps.current(it)) }
+        val pinnedSince = stored.flatMap { it.apps }.filter { apps.unread(it) && asked.add(it) }
+        if (missing.isNotEmpty() || pinnedSince.isNotEmpty()) apps.load()
         val items =
             stored
                 .map { item ->

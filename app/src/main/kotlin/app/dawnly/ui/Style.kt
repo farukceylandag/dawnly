@@ -622,7 +622,7 @@ class Style(
             if (maxLines > 1) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         background = glass(24)
-        setPadding(dp(20), dp(14), dp(20), dp(14))
+        setPadding(dp(20), dp(16), dp(20), dp(16))
     }
 
     /** A frosted row that holds other views. */

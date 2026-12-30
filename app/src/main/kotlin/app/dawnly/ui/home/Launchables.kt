@@ -40,6 +40,9 @@ class Launchables(
     /** An app or a shortcut that can be shown and opened right now. */
     fun has(id: String) = id in all || id in pinned
 
+    /** A shortcut that was not there when the apps were read: it may have been pinned since. */
+    fun unread(id: String) = id.startsWith(SHORTCUT) && id !in pinned
+
     /** Apps come and go while we are away, so this is asked again each time a screen returns. */
     fun load() {
         // ponytail: icons load on the main thread; move them off if a phone needs it
