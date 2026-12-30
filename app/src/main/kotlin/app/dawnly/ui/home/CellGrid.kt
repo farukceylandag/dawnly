@@ -2,11 +2,9 @@ package app.dawnly.ui.home
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import app.dawnly.core.Grid
 import app.dawnly.core.Item
 import kotlin.math.roundToInt
@@ -14,22 +12,23 @@ import kotlin.math.roundToInt
 /**
  * One home page: each child carries its [Item] as its tag. A page with widgets is a grid of cells
  * standing on the bottom edge. A page of apps only is an apps screen: [heading] at the top, and under
- * it one box for each, in reading order, filling the rest of the page.
+ * it one box for each, in reading order, filling the rest of the page. [heading] is a child without an
+ * item, shown on the apps screen only.
  */
 @SuppressLint("ViewConstructor")
 class CellGrid(
     context: Context,
-    private val heading: TextView,
+    private val heading: View,
 ) : ViewGroup(context) {
     private val wide get() = (width - paddingLeft - paddingRight) / Grid.columns
     private val high get() = high(height)
     private val start get() = height - paddingBottom - Grid.ROWS * high
     private val mirrored get() = layoutDirection == LAYOUT_DIRECTION_RTL
     private val items get() = children().map { it.tag as Item }
-    private val apps get() = childCount > 0 && items.none { it.widget != null }
+    private val apps get() = items.isNotEmpty() && items.none { it.widget != null }
 
     init {
-        setWillNotDraw(false)
+        addView(heading)
     }
 
     private fun shown(): List<View> = children().sortedWith(compareBy({ (it.tag as Item).y }, { (it.tag as Item).x }))
@@ -39,7 +38,7 @@ class CellGrid(
         width: Int,
         height: Int,
     ): List<Rect> {
-        val count = childCount
+        val count = children().size
         val across =
             when {
                 count <= ONE_ACROSS -> 1
@@ -90,14 +89,6 @@ class CellGrid(
         return cells.lastOrNull { (column, row) -> items.none { it.covers(it.page, column, row) } } ?: (0 to 0)
     }
 
-    override fun onDraw(canvas: Canvas) {
-        if (!apps) return
-        canvas.save()
-        canvas.translate(paddingLeft.toFloat(), paddingTop.toFloat())
-        heading.draw(canvas)
-        canvas.restore()
-    }
-
     override fun onMeasure(
         widthSpec: Int,
         heightSpec: Int,
@@ -108,7 +99,6 @@ class CellGrid(
             MeasureSpec.makeMeasureSpec(width - paddingLeft - paddingRight, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
         )
-        heading.layout(0, 0, heading.measuredWidth, heading.measuredHeight)
         setMeasuredDimension(width, height)
         if (apps) {
             shown().zip(boxes(width, height)).forEach { (view, box) ->
@@ -139,6 +129,9 @@ class CellGrid(
         right: Int,
         bottom: Int,
     ) {
+        val headed = if (apps) heading.measuredHeight else 0
+        val from = paddingLeft
+        heading.layout(from, paddingTop, from + heading.measuredWidth, paddingTop + headed)
         if (apps) {
             shown().zip(boxes(width, height)).forEach { (view, box) ->
                 view.layout(box.left, box.top, box.right, box.bottom)
@@ -155,7 +148,7 @@ class CellGrid(
         }
     }
 
-    private fun children(): List<View> = (0 until childCount).map(::getChildAt)
+    private fun children(): List<View> = (0 until childCount).map(::getChildAt).filter { it.tag is Item }
 
     companion object {
         /** A row of apps: the icon, its name and a little air. */

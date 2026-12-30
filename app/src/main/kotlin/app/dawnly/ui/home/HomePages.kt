@@ -9,6 +9,7 @@ import android.view.DragEvent
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.Space
 import android.widget.TextView
 import app.dawnly.R
@@ -30,6 +31,7 @@ import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
 import app.dawnly.ui.label
+import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showSheet
 
@@ -178,10 +180,36 @@ class HomePages(
     private fun grid() =
         CellGrid(
             activity,
-            style.text(activity.getString(R.string.apps_title), Style.Text.DISPLAY, Style.Weight.STRONG),
+            appsHeading(),
         ).apply {
             setPadding(style.dp(20), style.dp(8), style.dp(20), style.dp(12))
             clipToPadding = false
+        }
+
+    /** The title of an apps screen and the way to find an app without looking for its group. */
+    private fun appsHeading() =
+        style.column().apply {
+            addView(style.text(activity.getString(R.string.apps_title), Style.Text.DISPLAY, Style.Weight.STRONG))
+            val search = style.panelRow()
+            val words = activity.getString(R.string.search_apps)
+            search.addView(style.text(words, Style.Text.BODY, tint = style.muted), style.filling())
+            search.setOnClickListener {
+                val find = Intent(activity, DrawerActivity::class.java)
+                activity.startActivity(find.putExtra(DrawerActivity.EXTRA_SEARCH, true))
+            }
+            val talk =
+                style.iconButton(
+                    R.drawable.ic_mic,
+                    activity.getString(R.string.widget_talk),
+                    style.accent,
+                    style.onAccent,
+                )
+            talk.setOnClickListener {
+                val ask = Intent(activity, PanelActivity::class.java)
+                activity.startActivity(ask.putExtra(PanelActivity.EXTRA_TALK, true))
+            }
+            search.addView(talk, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
+            addView(search, style.below(8))
         }
 
     private fun nameOf(item: Item) =
@@ -340,7 +368,7 @@ class HomePages(
         (0 until grid.childCount)
             .map(grid::getChildAt)
             .find {
-                val item = it.tag as Item
+                val item = it.tag as? Item ?: return@find false
                 item != dragged && item.covers(item.page, cell.first, cell.second)
             }
 

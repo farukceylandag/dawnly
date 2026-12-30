@@ -21,6 +21,7 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -159,6 +160,10 @@ class DrawerActivity : Activity() {
                 override fun afterTextChanged(text: Editable?) = Unit
             },
         )
+        if (intent.getBooleanExtra(EXTRA_SEARCH, false)) {
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+            search.requestFocus()
+        }
     }
 
     /** At the thumb: type to find an app, or tap the mic to ask something instead. */
@@ -676,7 +681,10 @@ class DrawerActivity : Activity() {
         body.addView(choices, style.below(12))
     }
 
-    private companion object {
+    companion object {
+        /** Opens with the keyboard up, ready to type the name of an app. */
+        const val EXTRA_SEARCH = "search"
+
         const val CELL_DP = 80
         const val PEOPLE = 5
         const val CONTACTS_REQUEST = 3
