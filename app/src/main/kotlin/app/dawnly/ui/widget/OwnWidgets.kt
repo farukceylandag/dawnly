@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import app.dawnly.R
@@ -137,7 +138,11 @@ class TodoWidget : OwnWidget() {
         val store = WidgetStore(context)
         val items = store.todo(id)
         // A second tap, or one on an old picture, must not take the thing that moved up.
-        if (items.getOrNull(at) == intent.getStringExtra(EXTRA_WORDS)) {
+        // Nor, right after a tick, the one that has just taken its place under the finger.
+        val now = SystemClock.elapsedRealtime()
+        val settled = now - (ticked[id] ?: -SETTLE_MILLIS) >= SETTLE_MILLIS
+        if (settled && items.getOrNull(at) == intent.getStringExtra(EXTRA_WORDS)) {
+            ticked[id] = now
             store.keepTodo(id, items.filterIndexed { index, _ -> index != at })
         }
         AppWidgetManager.getInstance(context).updateAppWidget(id, views(context, id))
@@ -148,5 +153,9 @@ class TodoWidget : OwnWidget() {
         const val EXTRA_AT = "at"
         const val EXTRA_WORDS = "words"
         const val ROWS = 6
+        const val SETTLE_MILLIS = 800L
+
+        /** When each list was last ticked; two taps come close enough to find the process still alive. */
+        val ticked = HashMap<Int, Long>()
     }
 }
