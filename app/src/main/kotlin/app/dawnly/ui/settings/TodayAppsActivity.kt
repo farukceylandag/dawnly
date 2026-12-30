@@ -65,7 +65,11 @@ class TodayAppsActivity : Activity() {
             .sortedBy { it.value.lowercase() }
             .forEach { (packageName, name) ->
                 val row =
-                    style.toggle(name, checked = packageName !in user.hiddenApps) { on ->
+                    style.toggle(
+                        name,
+                        checked = packageName !in user.hiddenApps,
+                        picture = apps.icon(packageName),
+                    ) { on ->
                         user.hiddenApps = if (on) user.hiddenApps - packageName else user.hiddenApps + packageName
                     }
                 list.addView(row, style.below(8))

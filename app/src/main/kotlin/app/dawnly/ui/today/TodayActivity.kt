@@ -20,6 +20,7 @@ import app.dawnly.data.CardStore
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
 import app.dawnly.ui.Style
+import app.dawnly.ui.icon
 import app.dawnly.ui.label
 import app.dawnly.ui.open
 import app.dawnly.ui.openBackgroundSettings
@@ -27,6 +28,7 @@ import app.dawnly.ui.openNotificationAccess
 import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.settings.SettingsActivity
 import app.dawnly.ui.showScreen
+import app.dawnly.ui.tint
 
 /** Everything that arrived, by group. */
 class TodayActivity : Activity() {
@@ -36,6 +38,7 @@ class TodayActivity : Activity() {
     private val revealed = HashSet<String>()
     private val expanded = HashSet<String>()
     private var hintDue = false
+    private var firstShow = true
     private lateinit var list: LinearLayout
     private val showHint =
         Runnable {
@@ -79,14 +82,24 @@ class TodayActivity : Activity() {
         val byGroup = cards.groupBy { it.group }
         Group.entries.forEach { group ->
             val members = byGroup[group] ?: return@forEach
-            list.addView(style.label("${getString(group.label)}  ${members.size}"), style.below(18))
+            list.addView(
+                style.label("${getString(group.label)}  ${members.size}", group.icon, group.tint),
+                style.below(18),
+            )
             if (group == Group.SOCIAL) addByApp(members) else members.forEach(::addCard)
+        }
+        if (firstShow) {
+            firstShow = false
+            repeat(list.childCount) { style.arrive(list.getChildAt(it), it) }
         }
     }
 
     private fun header() =
         style.row().apply {
-            addView(style.text(getString(R.string.today), Style.Text.DISPLAY, Style.Weight.STRONG), style.filling())
+            val words = style.column()
+            words.addView(style.text(getString(R.string.today), Style.Text.DISPLAY, Style.Weight.STRONG))
+            words.addView(style.text(today(), Style.Text.SMALL, tint = style.muted))
+            addView(words, style.filling())
             addView(
                 style.chip(getString(R.string.clear_all), R.drawable.ic_check) {
                     // Cards of switched-off groups and apps are not on screen, so they stay.
@@ -159,6 +172,11 @@ class TodayActivity : Activity() {
             }
         }
         list.addView(box, style.below(8))
+    }
+
+    private fun today(): String {
+        val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_NO_YEAR
+        return DateUtils.formatDateTime(this, System.currentTimeMillis(), flags)
     }
 
     private fun appIcon(packageName: String) =

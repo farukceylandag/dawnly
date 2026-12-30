@@ -42,3 +42,43 @@ val Group.label: Int
             Group.SOCIAL -> R.string.group_social
             Group.OTHER -> R.string.group_other
         }
+
+val Group.icon: Int
+    get() =
+        when (this) {
+            Group.LIVE -> R.drawable.ic_live
+            Group.MESSAGES -> R.drawable.ic_second
+            Group.MAIL -> R.drawable.ic_mail
+            Group.CALENDAR -> R.drawable.ic_calendar
+            Group.MONEY -> R.drawable.ic_money
+            Group.SHOPPING -> R.drawable.ic_basket
+            Group.DEVELOPER -> R.drawable.ic_code
+            Group.SOCIAL -> R.drawable.ic_people
+            Group.OTHER -> R.drawable.ic_other
+        }
+
+val Group.tint: Int
+    get() =
+        when (this) {
+            Group.LIVE -> R.color.group_live
+            Group.MESSAGES -> R.color.group_messages
+            Group.MAIL -> R.color.group_mail
+            Group.CALENDAR -> R.color.group_calendar
+            Group.MONEY -> R.color.group_money
+            Group.SHOPPING -> R.color.group_shopping
+            Group.DEVELOPER -> R.color.group_developer
+            Group.SOCIAL -> R.color.group_social
+            Group.OTHER -> R.color.group_other
+        }
+
+val QuickAction.tint: Int
+    get() =
+        when (this) {
+            QuickAction.REPLY -> R.color.group_messages
+            QuickAction.TRANSLATE, QuickAction.TRANSLATE_IMAGE -> R.color.group_mail
+            QuickAction.SUMMARIZE, QuickAction.DESCRIBE_IMAGE -> R.color.group_money
+            QuickAction.CHECK -> R.color.group_developer
+            QuickAction.DECLINE -> R.color.group_calendar
+            QuickAction.EXPLAIN_ERROR -> R.color.group_shopping
+            QuickAction.EXPLAIN_BILL -> R.color.group_social
+        }

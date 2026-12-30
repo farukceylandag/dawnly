@@ -46,7 +46,7 @@ class PanelDialogs(
             showChoices()
 
             val save =
-                style.button(activity.getString(R.string.save)) {
+                style.button(activity.getString(R.string.save), drawable = R.drawable.ic_check) {
                     val command = Command(name.text.toString().trim(), prompt.text.toString().trim(), app)
                     if (command.name.isNotEmpty() && command.prompt.isNotEmpty()) {
                         onSave(command)
@@ -72,7 +72,7 @@ class PanelDialogs(
                 body.addView(row, style.below(8))
             }
             val add =
-                style.button(activity.getString(R.string.command_add)) {
+                style.button(activity.getString(R.string.command_add), drawable = R.drawable.ic_add) {
                     close()
                     onAdd()
                 }
@@ -87,7 +87,7 @@ class PanelDialogs(
         val question = activity.getString(R.string.command_delete_question, command.name)
         activity.showSheet(style, question) { body, close ->
             val delete =
-                style.button(activity.getString(R.string.delete)) {
+                style.button(activity.getString(R.string.delete), drawable = R.drawable.ic_close) {
                     onDelete()
                     close()
                 }
@@ -123,7 +123,7 @@ class PanelDialogs(
             showApps()
 
             val save =
-                style.button(activity.getString(R.string.save)) {
+                style.button(activity.getString(R.string.save), drawable = R.drawable.ic_check) {
                     onPick(selected)
                     close()
                 }
@@ -157,13 +157,13 @@ class PanelDialogs(
             showItems()
 
             val send =
-                style.button(sendLabel) {
+                style.button(sendLabel, drawable = R.drawable.ic_second) {
                     close()
                     onSend(kept)
                 }
             body.addView(send, style.below(16, height = style.dp(BUTTON_DP)))
             val empty =
-                style.button(activity.getString(R.string.empty), primary = false) {
+                style.button(activity.getString(R.string.empty), primary = false, drawable = R.drawable.ic_close) {
                     onChange(emptyList())
                     close()
                 }

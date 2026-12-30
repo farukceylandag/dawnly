@@ -10,10 +10,12 @@ import app.dawnly.ai.AiApps
 import app.dawnly.core.Group
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
+import app.dawnly.ui.icon
 import app.dawnly.ui.label
 import app.dawnly.ui.panel.PanelDialogs
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
+import app.dawnly.ui.tint
 
 class SettingsActivity : Activity() {
     private val style by lazy { Style(this) }
@@ -39,19 +41,31 @@ class SettingsActivity : Activity() {
         section(R.string.your_ai_apps)
         val chosen = apps.shown(apps.targets(false), user.chosenApps)
         val names = chosen.joinToString { apps.name(it) }.ifEmpty { getString(R.string.choose_apps) }
-        row(style.link(names) { pickApps() })
+        row(style.link(names, picture = chosen.firstNotNullOfOrNull(apps::icon)) { pickApps() })
 
         section(R.string.settings_groups)
         Group.entries.forEach(::addGroup)
 
         section(R.string.settings_more)
-        row(
+        val todayApps =
             style.link(
                 getString(R.string.apps_in_today),
-            ) { startActivity(Intent(this, TodayAppsActivity::class.java)) },
+                picture = style.tile(R.drawable.ic_apps, R.color.group_mail),
+            ) {
+                startActivity(Intent(this, TodayAppsActivity::class.java))
+            }
+        row(todayApps)
+        val saved = user.commands.joinToString { it.name }
+        row(
+            style.link(getString(R.string.commands), saved, style.tile(R.drawable.ic_star, R.color.group_money)) {
+                showCommands()
+            },
         )
-        row(style.link(getString(R.string.commands), user.commands.joinToString { it.name }) { showCommands() })
-        row(style.link(getString(R.string.privacy)) { showPrivacy() })
+        row(
+            style.link(getString(R.string.privacy), picture = style.tile(R.drawable.ic_lock, R.color.group_messages)) {
+                showPrivacy()
+            },
+        )
     }
 
     private fun section(title: Int) = list.addView(style.label(getString(title)), style.below(18))
@@ -61,7 +75,12 @@ class SettingsActivity : Activity() {
     private fun addGroup(group: Group) {
         val note = if (group == Group.MONEY) getString(R.string.money_hidden) else ""
         row(
-            style.toggle(getString(group.label), note, group.name !in user.hiddenGroups) { on ->
+            style.toggle(
+                getString(group.label),
+                note,
+                group.name !in user.hiddenGroups,
+                style.tile(group.icon, group.tint),
+            ) { on ->
                 user.hiddenGroups = if (on) user.hiddenGroups - group.name else user.hiddenGroups + group.name
             },
         )

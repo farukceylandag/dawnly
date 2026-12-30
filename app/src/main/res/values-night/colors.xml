@@ -6,4 +6,8 @@
     <color name="glow_start">#4A2016</color>
     <color name="glow_middle">#1C1218</color>
     <color name="glow_end">#341A34</color>
+    <color name="edge">#24FFFFFF</color>
+    <color name="bloom_one">#73E2622B</color>
+    <color name="bloom_two">#59C0336F</color>
+    <color name="bloom_three">#4D5A3BD6</color>
 </resources>

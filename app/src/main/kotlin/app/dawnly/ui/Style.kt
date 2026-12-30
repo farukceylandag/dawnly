@@ -2,14 +2,15 @@ package app.dawnly.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.InputType
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
+import android.text.style.ImageSpan
 import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
@@ -25,17 +26,11 @@ import kotlin.math.roundToInt
 class Style(
     private val context: Context,
 ) {
-    private val night =
-        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-            Configuration.UI_MODE_NIGHT_YES
-
     val ink = color(R.color.ink)
     val muted = color(R.color.muted)
     val surface = color(R.color.surface)
     val accent = color(R.color.accent)
     val onAccent = color(R.color.on_accent)
-    val primary = ink
-    val onPrimary = if (night) color(R.color.on_accent) else color(R.color.paper)
 
     private val regular = context.resources.getFont(R.font.geist_regular)
     private val medium = context.resources.getFont(R.font.geist_medium)
@@ -61,14 +56,76 @@ class Style(
     ) = GradientDrawable().apply {
         setColor(fill)
         cornerRadius = dp(radius).toFloat()
+        // Frosted surfaces get a lit edge, so that they read as glass on the glow.
+        if (fill == surface) setStroke(dp(1), color(R.color.edge))
     }
 
-    /** The warm glow behind every screen. */
-    fun glow(radius: Int = 0) =
+    /** The warm glow behind every screen and sheet: a base with three soft lights on it. */
+    fun glow(radius: Int = 0): Drawable {
+        val corner = dp(radius).toFloat()
+        val base =
+            GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(color(R.color.glow_start), color(R.color.glow_middle), color(R.color.glow_end)),
+            ).apply { cornerRadius = corner }
+        val lights =
+            listOf(
+                bloom(R.color.bloom_one, 0.05f, 0.02f),
+                bloom(R.color.bloom_two, 1f, 0.55f),
+                bloom(R.color.bloom_three, 0.1f, 1f),
+            )
+        lights.forEach { it.cornerRadius = corner }
+        return LayerDrawable(arrayOf(base, *lights.toTypedArray()))
+    }
+
+    private fun bloom(
+        resource: Int,
+        x: Float,
+        y: Float,
+    ) = GradientDrawable().apply {
+        val tint = color(resource)
+        colors = intArrayOf(tint, tint and 0x00FFFFFF)
+        gradientType = GradientDrawable.RADIAL_GRADIENT
+        gradientRadius = dp(BLOOM_DP).toFloat()
+        setGradientCenter(x, y)
+    }
+
+    /** The colour of the main action: a sunrise. */
+    private fun sunrise(radius: Int) =
         GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(color(R.color.glow_start), color(R.color.glow_middle), color(R.color.glow_end)),
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(color(R.color.warm_start), color(R.color.warm_end)),
         ).apply { cornerRadius = dp(radius).toFloat() }
+
+    /** One of our glyphs on a rounded square of [fill]. */
+    fun tile(
+        drawable: Int,
+        fill: Int,
+        size: Int = TILE_DP,
+    ): Drawable {
+        val glyph = icon(drawable, onAccent, size)
+        val inset = dp(size) / TILE_PADDING
+        return LayerDrawable(arrayOf(rounded(color(fill), size / 3), glyph)).apply {
+            setLayerInset(1, inset, inset, inset, inset)
+            setBounds(0, 0, dp(size), dp(size))
+        }
+    }
+
+    /** Rows slide up into place one after another. The system's animation setting still applies. */
+    fun arrive(
+        view: View,
+        place: Int,
+    ) {
+        view.alpha = 0f
+        view.translationY = dp(14).toFloat()
+        view
+            .animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay(minOf(place, LAST_DELAYED) * STEP_MILLIS)
+            .setDuration(ARRIVE_MILLIS)
+            .start()
+    }
 
     fun text(
         value: CharSequence,
@@ -92,7 +149,29 @@ class Style(
         if (maxLines != Int.MAX_VALUE) ellipsize = TextUtils.TruncateAt.END
     }
 
-    fun label(value: CharSequence) = text(value, Text.SMALL, Weight.STRONG, muted)
+    fun label(
+        value: CharSequence,
+        drawable: Int = 0,
+        fill: Int = R.color.accent,
+    ) = text(value, Text.SMALL, Weight.STRONG, muted).apply {
+        if (drawable == 0) return@apply
+        setTextColor(ink)
+        setCompoundDrawablesRelative(tile(drawable, fill, LABEL_TILE_DP), null, null, null)
+        compoundDrawablePadding = dp(9)
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    /** A round accent mark above a page's words. */
+    fun badge(drawable: Int) =
+        ImageView(context).apply {
+            setImageDrawable(icon(drawable, onAccent, 34))
+            scaleType = ImageView.ScaleType.CENTER
+            background = sunrise(24)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+    /** An app's own icon, or one of ours, at the size the rows use. */
+    private fun sized(picture: Drawable?) = picture?.apply { if (bounds.isEmpty) setBounds(0, 0, dp(28), dp(28)) }
 
     fun icon(
         drawable: Int,
@@ -145,13 +224,22 @@ class Style(
     fun button(
         value: CharSequence,
         primary: Boolean = true,
+        drawable: Int = 0,
         onClick: (View) -> Unit,
-    ) = text(value, Text.BODY, Weight.STRONG, if (primary) onPrimary else ink).apply {
+    ) = text(value, Text.BODY, Weight.STRONG, if (primary) onAccent else ink).apply {
+        if (drawable != 0) text = withIcon(value, icon(drawable, if (primary) onAccent else ink, 18))
         gravity = Gravity.CENTER
         textAlignment = View.TEXT_ALIGNMENT_GRAVITY
-        if (primary) background = rounded(this@Style.primary, BUTTON_RADIUS)
+        if (primary) background = sunrise(BUTTON_RADIUS)
         minHeight = dp(48)
         setOnClickListener(onClick)
+    }
+
+    private fun withIcon(
+        value: CharSequence,
+        mark: Drawable,
+    ) = SpannableStringBuilder("  ").append(value).apply {
+        setSpan(ImageSpan(mark, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     fun field(
@@ -210,9 +298,12 @@ class Style(
         title: CharSequence,
         note: CharSequence = "",
         checked: Boolean,
+        picture: Drawable? = null,
         onChange: (Boolean) -> Unit,
     ) = Switch(context).apply {
         text = titled(title, note)
+        setCompoundDrawablesRelative(sized(picture), null, null, null)
+        compoundDrawablePadding = dp(12)
         isChecked = checked
         setTextColor(ink)
         typeface = regular
@@ -232,9 +323,10 @@ class Style(
     fun link(
         title: CharSequence,
         note: CharSequence = "",
+        picture: Drawable? = null,
         onClick: (View) -> Unit,
     ) = text(titled(title, note), Text.BODY).apply {
-        setCompoundDrawablesRelative(null, null, icon(R.drawable.ic_next, muted, 20), null)
+        setCompoundDrawablesRelative(sized(picture), null, icon(R.drawable.ic_next, muted, 20), null)
         compoundDrawablePadding = dp(12)
         gravity = Gravity.CENTER_VERTICAL
         minHeight = dp(56)
@@ -276,12 +368,19 @@ class Style(
         gap: Int = 0,
     ) = LinearLayout.LayoutParams(0, height, 1f).apply { marginStart = dp(gap) }
 
-    private fun color(resource: Int) = context.getColor(resource)
+    fun color(resource: Int) = context.getColor(resource)
 
     companion object {
         const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
         private const val BUTTON_RADIUS = 26
+        private const val BLOOM_DP = 320
+        private const val TILE_DP = 36
+        private const val LABEL_TILE_DP = 24
+        private const val TILE_PADDING = 5
+        private const val LAST_DELAYED = 8
+        private const val STEP_MILLIS = 35L
+        private const val ARRIVE_MILLIS = 260L
         private const val FIELD_LINES = 6
     }
 }

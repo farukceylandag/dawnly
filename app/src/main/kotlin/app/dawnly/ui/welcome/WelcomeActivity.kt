@@ -58,20 +58,25 @@ class WelcomeActivity : Activity() {
         screen.addView(View(this), LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
         when (step) {
             Step.NOTIFICATIONS -> {
-                page(R.string.welcome_see_title, R.string.welcome_see_body)
-                choice(R.string.allow_notifications, { openNotificationAccess() }, R.string.not_now) {
+                page(R.drawable.ic_logo, R.string.welcome_see_title, R.string.welcome_see_body)
+                choice(
+                    R.string.allow_notifications,
+                    R.drawable.ic_bell,
+                    { openNotificationAccess() },
+                    R.string.not_now,
+                ) {
                     step = afterNotifications()
                     show()
                 }
             }
 
             Step.AUTOSTART -> {
-                page(R.string.welcome_keep_title, R.string.welcome_keep_body)
+                page(R.drawable.ic_power, R.string.welcome_keep_title, R.string.welcome_keep_body)
                 val start = {
                     autostartOpened = true
                     openBackgroundSettings()
                 }
-                choice(R.string.open_autostart, start, R.string.skip) {
+                choice(R.string.open_autostart, R.drawable.ic_power, start, R.string.skip) {
                     step = Step.APPS
                     show()
                 }
@@ -84,20 +89,34 @@ class WelcomeActivity : Activity() {
     }
 
     private fun page(
+        mark: Int,
         title: Int,
         body: Int,
     ) {
+        screen.addView(
+            style.badge(mark),
+            LinearLayout.LayoutParams(style.dp(64), style.dp(64)).apply {
+                bottomMargin =
+                    style.dp(20)
+            },
+        )
         screen.addView(style.text(getString(title), Style.Text.DISPLAY, Style.Weight.STRONG))
         screen.addView(style.text(getString(body), Style.Text.BODY, tint = style.muted), style.below(10))
     }
 
     private fun choice(
         main: Int,
+        mark: Int,
         onMain: () -> Unit,
         other: Int,
         onOther: () -> Unit,
     ) {
-        screen.addView(style.button(getString(main)) { onMain() }, style.below(24, height = style.dp(BUTTON_DP)))
+        screen.addView(
+            style.button(getString(main), drawable = mark) {
+                onMain()
+            },
+            style.below(24, height = style.dp(BUTTON_DP)),
+        )
         screen.addView(
             style.button(getString(other), primary = false) { onOther() },
             style.below(4, height = style.dp(BUTTON_DP)),
@@ -111,14 +130,14 @@ class WelcomeActivity : Activity() {
         val selected = apps.shown(targets, user.chosenApps).toSet()
         (selected + apps.shown(targets, null)).sortedBy { apps.name(it).lowercase() }.forEach { target ->
             val row =
-                style.toggle(apps.name(target), checked = target in selected) { on ->
+                style.toggle(apps.name(target), checked = target in selected, picture = apps.icon(target)) { on ->
                     val now = apps.shown(targets, user.chosenApps).toSet()
                     user.chosenApps = if (on) now + target else now - target
                 }
             screen.addView(row, style.below(8))
         }
         val others =
-            style.link(getString(R.string.choose_apps)) {
+            style.link(getString(R.string.choose_apps), picture = style.tile(R.drawable.ic_apps, R.color.group_mail)) {
                 PanelDialogs(this, style, apps).pickApps(targets, apps.shown(targets, user.chosenApps).toSet()) {
                     user.chosenApps = apps.merged(it, targets, user.chosenApps)
                     show()
@@ -126,7 +145,7 @@ class WelcomeActivity : Activity() {
             }
         screen.addView(others, style.below(8))
         val done =
-            style.button(getString(R.string.done)) {
+            style.button(getString(R.string.done), drawable = R.drawable.ic_check) {
                 user.welcomed = true
                 finish()
             }
