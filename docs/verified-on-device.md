@@ -29,14 +29,16 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 - Tone (lilac), icon shape (circle) and five columns.
 - With Dawnly as the home app, "add to home screen" for the Today widget: added, bound and drawn.
 - Locked hidden apps: the owner's fingerprint opens the list, and leaving the app closes it.
+- With TalkBack on, every control on home, app list, news, panel, chats and settings has a label.
+- The thin step in the moving cloud is gone with the new noise (six captures over fifty seconds).
 - A minified release build installed beside the debug one: welcome from start to end, home.
 
 ## Known
-- A thin step can show in the moving cloud. Two changes to the noise did not remove it.
 - HyperOS turns gesture navigation off while another home app is the default, and may leave it off after
   switching back.
 
 ## Not checked yet
 - Icon packs (none installed), clear glass ground, five columns with widgets.
-- TalkBack.
+- Listening through the screens with TalkBack; only the labels were checked.
+- "Add to home screen" again, since the last change to how it asks for permission.
 - The notification listener after many hours.

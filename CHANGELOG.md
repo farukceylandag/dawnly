@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+- No more thin line in the moving cloud on some phones.
+- Adding a widget another app asks for holds up when the screen is remade or tapped twice.
 - A widget another app asks to add now appears on the page; it stayed empty before.
 - Icon shapes also apply on phones that hand out finished icons, such as HyperOS.
 - The app list is now the page right of home, with search at its top. It replaces the pages of folders that

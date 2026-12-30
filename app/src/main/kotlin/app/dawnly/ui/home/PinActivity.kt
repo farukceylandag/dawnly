@@ -9,7 +9,6 @@ import android.content.pm.LauncherApps
 import android.os.Bundle
 import android.widget.Toast
 import app.dawnly.R
-import app.dawnly.core.Grid
 import app.dawnly.core.Item
 import app.dawnly.core.place
 import app.dawnly.data.UserStore
@@ -43,9 +42,13 @@ class PinActivity : Activity() {
                     null
                 }
             }
-        if (request == null || name == null || !request.isValid) return finish()
+        if (request == null || name == null || !request.isValid) {
+            if (request != null) refused()
+            return finish()
+        }
         // Closing the sheet any way leaves this see-through screen with nothing to do.
-        showSheet(style, name, ::finish) { body, close ->
+        // A screen made again takes its sheet down with it, which must not end the new one.
+        showSheet(style, name, { if (!isDestroyed) finish() }) { body, close ->
             val yes =
                 style.button(getString(R.string.add_to_home), drawable = R.drawable.ic_check) {
                     add(request)
@@ -59,7 +62,8 @@ class PinActivity : Activity() {
     }
 
     private fun add(request: LauncherApps.PinItemRequest) {
-        if (!request.isValid) return
+        // One question at a time: a second tap would set aside a second number.
+        if (!request.isValid || pending != AppWidgetManager.INVALID_APPWIDGET_ID) return
         if (request.requestType == LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT) {
             val shortcut = request.shortcutInfo ?: return refused()
             if (!request.accept()) return refused()
@@ -68,12 +72,16 @@ class PinActivity : Activity() {
         val info = request.getAppWidgetProviderInfo(this) ?: return refused()
         val id = host().allocateAppWidgetId()
         // Accepting does not tie the widget to its number; that is done first, with the owner's leave.
-        if (AppWidgetManager.getInstance(this).bindAppWidgetIdIfAllowed(id, info.provider)) return accept(request, id)
+        val manager = AppWidgetManager.getInstance(this)
+        if (manager.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null)) return accept(request, id)
         pending = id
+        // Written down, so that the home screen does not take the number back while the phone is asking.
+        UserStore(this).pendingWidget = id
         val consent =
             Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.profile)
         try {
             startActivityForResult(consent, CONSENT)
         } catch (_: ActivityNotFoundException) {
@@ -91,7 +99,7 @@ class PinActivity : Activity() {
     ) {
         val request = getSystemService(LauncherApps::class.java).getPinItemRequest(intent)
         if (resultCode == RESULT_OK && request?.isValid == true) accept(request, pending) else giveBack()
-        pending = AppWidgetManager.INVALID_APPWIDGET_ID
+        settled()
         finish()
     }
 
@@ -110,8 +118,7 @@ class PinActivity : Activity() {
             host().deleteAppWidgetId(id)
             return refused()
         }
-        val width = info.targetCellWidth.coerceIn(2, Grid.columns)
-        val height = info.targetCellHeight.coerceIn(1, Grid.ROWS)
+        val (width, height) = Widgets.cells(info, resources.displayMetrics)
         place(Item(0, 0, 0, widget = id, width = width, height = height))
     }
 
@@ -124,7 +131,15 @@ class PinActivity : Activity() {
 
     private fun host() = AppWidgetHost(applicationContext, Widgets.HOST)
 
-    private fun giveBack() = host().deleteAppWidgetId(pending)
+    private fun giveBack() {
+        host().deleteAppWidgetId(pending)
+        settled()
+    }
+
+    private fun settled() {
+        pending = AppWidgetManager.INVALID_APPWIDGET_ID
+        UserStore(this).pendingWidget = pending
+    }
 
     private fun refused() = Toast.makeText(this, R.string.app_refused, Toast.LENGTH_LONG).show()
 

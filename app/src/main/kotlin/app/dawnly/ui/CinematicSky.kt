@@ -61,11 +61,19 @@ class CinematicSky {
             uniform float kind;
             uniform float night;
 
+            float m289(float x) {
+                float r = x - 289.0 * floor(x * (1.0 / 289.0));
+                return r - 289.0 * step(288.5, r);
+            }
+
             float hash(float2 p) {
-                // No sine: large inputs would lose their precision and turn the noise into blocks.
-                float3 q = fract(float3(p.x, p.y, p.x) * 0.1031);
-                q += dot(q, float3(q.y, q.z, q.x) + 33.33);
-                return fract((q.x + q.y) * q.z);
+                // Whole numbers all the way: two cells must agree on the corner they share to the last bit,
+                // or a line shows between them. It also has no sine, which loses its precision far out.
+                float a = m289(p.x);
+                a = m289((34.0 * a + 10.0) * a);
+                a = m289(a + p.y);
+                a = m289((34.0 * a + 10.0) * a);
+                return (a + 0.5) / 289.0;
             }
 
             float noise(float2 p) {
