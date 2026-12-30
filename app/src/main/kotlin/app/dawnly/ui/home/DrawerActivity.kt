@@ -349,7 +349,8 @@ class DrawerActivity : Activity() {
                 if (typed != query || isDestroyed) return@runOnUiThread
                 others.removeAllViews()
                 people.forEach { person ->
-                    val row = style.link(person.name) { open(Intent(Intent.ACTION_VIEW, person.link)) }
+                    val face = style.person(person.name, person.photo)
+                    val row = style.link(person.name, picture = face) { open(Intent(Intent.ACTION_VIEW, person.link)) }
                     others.addView(row, style.below(8))
                 }
             }

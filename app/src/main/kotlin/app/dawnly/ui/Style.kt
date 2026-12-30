@@ -3,8 +3,12 @@ package app.dawnly.ui
 import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
@@ -318,6 +322,37 @@ class Style(
         }
     }
 
+    /** A person as a round picture, or as their first letter on a colour that stays theirs. */
+    fun person(
+        name: String,
+        photo: Bitmap?,
+    ): Drawable {
+        val size = dp(PERSON_DP)
+        val face = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(face)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val middle = size / 2f
+        if (photo != null) {
+            paint.shader =
+                BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+                    setLocalMatrix(
+                        Matrix().apply { setScale(size / photo.width.toFloat(), size / photo.height.toFloat()) },
+                    )
+                }
+            canvas.drawCircle(middle, middle, middle, paint)
+        } else {
+            paint.color = ACCENTS[Math.floorMod(name.hashCode(), ACCENTS.size)]
+            canvas.drawCircle(middle, middle, middle, paint)
+            paint.color = ink
+            paint.typeface = semiBold
+            paint.textSize = size * LETTER
+            paint.textAlign = Paint.Align.CENTER
+            val letter = String(Character.toChars(name.trim().codePointAt(0))).uppercase()
+            canvas.drawText(letter, middle, middle - (paint.ascent() + paint.descent()) / 2, paint)
+        }
+        return BitmapDrawable(context.resources, face)
+    }
+
     /** A folder's face: its first four apps on a pane. The icons passed in are resized, so pass fresh ones. */
     fun folderPicture(apps: List<Drawable>): Drawable {
         val size = appPx
@@ -619,6 +654,8 @@ class Style(
         private const val REGULAR_WEIGHT = 400
         private const val MEDIUM_WEIGHT = 500
         private const val STRONG_WEIGHT = 600
+        private const val PERSON_DP = 40
+        private const val LETTER = 0.45f
         private const val FROST = 0xB3FFFFFF.toInt()
 
         /** A pop-up over a picture: white enough to read on, with the wallpaper's colour left to show. */
