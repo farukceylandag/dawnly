@@ -200,4 +200,10 @@
     <string name="tone_sea">समुद्र</string>
     <string name="tone_mint">पुदीना</string>
     <string name="tone_lilac">बैंगनी</string>
+    <string name="icon_size">आइकन का आकार</string>
+    <string name="name_size">नाम का आकार</string>
+    <string name="columns">कॉलम</string>
+    <string name="size_small">छोटा</string>
+    <string name="size_normal">सामान्य</string>
+    <string name="size_large">बड़ा</string>
 </resources>

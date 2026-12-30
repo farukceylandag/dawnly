@@ -6,9 +6,8 @@ import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
+import app.dawnly.core.Grid
 import app.dawnly.core.Item
-import app.dawnly.core.PAGE_COLUMNS
-import app.dawnly.core.PAGE_ROWS
 import kotlin.math.roundToInt
 
 /**
@@ -20,9 +19,9 @@ class CellGrid(
     context: Context,
     private val pane: Drawable,
 ) : ViewGroup(context) {
-    private val wide get() = (width - paddingLeft - paddingRight) / PAGE_COLUMNS
+    private val wide get() = (width - paddingLeft - paddingRight) / Grid.columns
     private val high get() = high(height)
-    private val start get() = height - paddingBottom - PAGE_ROWS * high
+    private val start get() = height - paddingBottom - Grid.ROWS * high
     private val mirrored get() = layoutDirection == LAYOUT_DIRECTION_RTL
     private val edge = dp(PANE_EDGE_DP)
 
@@ -33,16 +32,16 @@ class CellGrid(
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
 
-    private fun high(height: Int) = minOf((height - paddingTop - paddingBottom) / PAGE_ROWS, dp(CELL_DP))
+    private fun high(height: Int) = minOf((height - paddingTop - paddingBottom) / Grid.ROWS, dp(CELL_DP))
 
     /** The column and row under a point of this page. */
     fun cellAt(
         x: Float,
         y: Float,
     ): Pair<Int, Int> {
-        val column = ((x - paddingLeft) / maxOf(wide, 1)).toInt().coerceIn(0, PAGE_COLUMNS - 1)
-        val row = ((y - start) / maxOf(high, 1)).toInt().coerceIn(0, PAGE_ROWS - 1)
-        return (if (mirrored) PAGE_COLUMNS - 1 - column else column) to row
+        val column = ((x - paddingLeft) / maxOf(wide, 1)).toInt().coerceIn(0, Grid.columns - 1)
+        val row = ((y - start) / maxOf(high, 1)).toInt().coerceIn(0, Grid.ROWS - 1)
+        return (if (mirrored) Grid.columns - 1 - column else column) to row
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -64,7 +63,7 @@ class CellGrid(
     ) {
         val width = MeasureSpec.getSize(widthSpec)
         val height = MeasureSpec.getSize(heightSpec)
-        val cellWidth = (width - paddingLeft - paddingRight) / PAGE_COLUMNS
+        val cellWidth = (width - paddingLeft - paddingRight) / Grid.columns
         val cellHeight = high(height)
         children().forEach {
             val item = it.tag as Item
@@ -88,7 +87,7 @@ class CellGrid(
         val first = start
         children().forEach {
             val item = it.tag as Item
-            val column = if (mirrored) PAGE_COLUMNS - item.x - item.width else item.x
+            val column = if (mirrored) Grid.columns - item.x - item.width else item.x
             val x = paddingLeft + column * wide
             val y = first + item.y * high + (item.height * high - it.measuredHeight) / 2
             it.layout(x, y, x + it.measuredWidth, y + it.measuredHeight)

@@ -241,11 +241,14 @@ class Style(
     }
 
     /** An app as an icon with its name under it. */
+    private val appPx get() = (dp(APP_DP) * SCALES[UserStore(context).iconSize]).toInt()
+
     fun appCell(
         name: CharSequence,
         picture: Drawable?,
         onClick: (View) -> Unit,
     ) = text(name, Text.CAPTION, maxLines = 1).apply {
+        textSize = Text.CAPTION.size * SCALES[UserStore(context).nameSize]
         picture(this, picture)
         compoundDrawablePadding = dp(5)
         ellipsize = TextUtils.TruncateAt.END
@@ -261,7 +264,7 @@ class Style(
         cell: TextView,
         picture: Drawable?,
     ) {
-        picture?.setBounds(0, 0, dp(APP_DP), dp(APP_DP))
+        picture?.setBounds(0, 0, appPx, appPx)
         cell.setCompoundDrawables(null, picture, null, null)
     }
 
@@ -282,7 +285,7 @@ class Style(
 
     /** A folder's face: its first four apps on a pane. The icons passed in are resized, so pass fresh ones. */
     fun folderPicture(apps: List<Drawable>): Drawable {
-        val size = dp(APP_DP)
+        val size = appPx
         val picture = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(picture)
         val pane = rounded(surface, FOLDER_RADIUS)
@@ -570,6 +573,7 @@ class Style(
         private const val FIGURE_SP = 32f
         private const val SQUARE_RADIUS = 20
         private const val TILE_DP = 36
+        private val SCALES = floatArrayOf(0.85f, 1f, 1.15f)
         private const val APP_DP = 64
         private const val SWATCH_DP = 36
         private const val DOT_DP = 22

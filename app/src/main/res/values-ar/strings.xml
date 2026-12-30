@@ -212,4 +212,10 @@
     <string name="tone_sea">البحر</string>
     <string name="tone_mint">النعناع</string>
     <string name="tone_lilac">الليلك</string>
+    <string name="icon_size">حجم الأيقونات</string>
+    <string name="name_size">حجم الأسماء</string>
+    <string name="columns">الأعمدة</string>
+    <string name="size_small">صغير</string>
+    <string name="size_normal">عادي</string>
+    <string name="size_large">كبير</string>
 </resources>

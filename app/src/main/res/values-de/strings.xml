@@ -200,4 +200,10 @@
     <string name="tone_sea">Meer</string>
     <string name="tone_mint">Minze</string>
     <string name="tone_lilac">Flieder</string>
+    <string name="icon_size">Symbolgröße</string>
+    <string name="name_size">Namensgröße</string>
+    <string name="columns">Spalten</string>
+    <string name="size_small">Klein</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Groß</string>
 </resources>

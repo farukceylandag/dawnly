@@ -203,4 +203,10 @@
     <string name="tone_sea">Mare</string>
     <string name="tone_mint">Menta</string>
     <string name="tone_lilac">Lilla</string>
+    <string name="icon_size">Dimensione icone</string>
+    <string name="name_size">Dimensione nomi</string>
+    <string name="columns">Colonne</string>
+    <string name="size_small">Piccola</string>
+    <string name="size_normal">Normale</string>
+    <string name="size_large">Grande</string>
 </resources>

@@ -197,4 +197,10 @@
     <string name="tone_sea">海蓝</string>
     <string name="tone_mint">薄荷</string>
     <string name="tone_lilac">丁香</string>
+    <string name="icon_size">图标大小</string>
+    <string name="name_size">名称大小</string>
+    <string name="columns">列数</string>
+    <string name="size_small">小</string>
+    <string name="size_normal">标准</string>
+    <string name="size_large">大</string>
 </resources>

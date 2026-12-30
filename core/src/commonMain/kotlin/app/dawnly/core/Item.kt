@@ -1,8 +1,10 @@
 package app.dawnly.core
 
-/** Cells across and down on a home page. */
-const val PAGE_COLUMNS = 4
-const val PAGE_ROWS = 7
+/** Cells across and down on a home page. The owner may choose a column more. */
+object Grid {
+    var columns = 4
+    const val ROWS = 7
+}
 
 /**
  * Something on a home page: one app, a folder of several, or a widget, on a grid of cells.
@@ -32,7 +34,7 @@ data class Item(
             other.y < y + height
 
     internal fun fits(others: List<Item>) =
-        x >= 0 && y >= 0 && x + width <= PAGE_COLUMNS && y + height <= PAGE_ROWS && others.none(::overlaps)
+        x >= 0 && y >= 0 && x + width <= Grid.columns && y + height <= Grid.ROWS && others.none(::overlaps)
 }
 
 fun List<Item>.at(
@@ -46,16 +48,16 @@ fun List<Item>.place(
     item: Item,
     page: Int = 0,
 ): List<Item> {
-    val width = item.width.coerceIn(1, PAGE_COLUMNS)
-    val height = item.height.coerceIn(1, PAGE_ROWS)
+    val width = item.width.coerceIn(1, Grid.columns)
+    val height = item.height.coerceIn(1, Grid.ROWS)
     val free =
         generateSequence(page) { it + 1 }
             .flatMap { onPage ->
-                (0 until PAGE_ROWS * PAGE_COLUMNS).asSequence().map {
+                (0 until Grid.ROWS * Grid.columns).asSequence().map {
                     item.copy(
                         page = onPage,
-                        x = it % PAGE_COLUMNS,
-                        y = it / PAGE_COLUMNS,
+                        x = it % Grid.columns,
+                        y = it / Grid.columns,
                         width = width,
                         height = height,
                     )
@@ -90,10 +92,10 @@ fun List<Item>.resize(
     width: Int,
     height: Int,
 ): List<Item> {
-    val wide = width.coerceIn(1, PAGE_COLUMNS)
-    val high = height.coerceIn(1, PAGE_ROWS)
-    val x = minOf(widget.x, PAGE_COLUMNS - wide)
-    val y = minOf(widget.y, PAGE_ROWS - high)
+    val wide = width.coerceIn(1, Grid.columns)
+    val high = height.coerceIn(1, Grid.ROWS)
+    val x = minOf(widget.x, Grid.columns - wide)
+    val y = minOf(widget.y, Grid.ROWS - high)
     return (this - widget).makeRoomFor(widget.copy(x = x, y = y, width = wide, height = high))
 }
 
@@ -125,8 +127,8 @@ fun Item.corner(
     row: Int,
     grabbed: Pair<Int, Int>,
 ): Pair<Int, Int> =
-    (column - grabbed.first).coerceIn(0, PAGE_COLUMNS - width) to
-        (row - grabbed.second).coerceIn(0, PAGE_ROWS - height)
+    (column - grabbed.first).coerceIn(0, Grid.columns - width) to
+        (row - grabbed.second).coerceIn(0, Grid.ROWS - height)
 
 /** A folder taken apart: its apps go to free cells from its page on. */
 fun List<Item>.spread(folder: Item): List<Item> {
@@ -136,8 +138,14 @@ fun List<Item>.spread(folder: Item): List<Item> {
 
 /** Every page's block moved down to the bottom edge, within a thumb's reach. */
 fun List<Item>.toBottom(): List<Item> {
-    val below = groupBy { it.page }.mapValues { page -> PAGE_ROWS - page.value.maxOf { it.y + it.height } }
+    val below = groupBy { it.page }.mapValues { page -> Grid.ROWS - page.value.maxOf { it.y + it.height } }
     return map { it.copy(y = it.y + maxOf(below.getValue(it.page), 0)) }
+}
+
+/** After a change of grid: what no longer fits on its page is placed again, the rest stays put. */
+fun List<Item>.refit(): List<Item> {
+    val (inside, outside) = partition { it.x + it.width <= Grid.columns }
+    return outside.fold(inside) { items, item -> items.place(item, item.page) }
 }
 
 /** Empty pages close up, so that the ones left are numbered from 0 without gaps. */

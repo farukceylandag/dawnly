@@ -7,9 +7,8 @@ import android.content.pm.LauncherApps
 import android.os.Bundle
 import android.widget.Toast
 import app.dawnly.R
+import app.dawnly.core.Grid
 import app.dawnly.core.Item
-import app.dawnly.core.PAGE_COLUMNS
-import app.dawnly.core.PAGE_ROWS
 import app.dawnly.core.place
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
@@ -71,8 +70,8 @@ class PinActivity : Activity() {
                     host.deleteAppWidgetId(id)
                     return false
                 }
-                val width = info.targetCellWidth.coerceIn(2, PAGE_COLUMNS)
-                val height = info.targetCellHeight.coerceIn(1, PAGE_ROWS)
+                val width = info.targetCellWidth.coerceIn(2, Grid.columns)
+                val height = info.targetCellHeight.coerceIn(1, Grid.ROWS)
                 Item(0, 0, 0, widget = id, width = width, height = height)
             }
         // Pages not laid out yet would be replaced by the first arrangement, so there is nothing to add to.

@@ -200,4 +200,10 @@
     <string name="tone_sea">Deniz</string>
     <string name="tone_mint">Nane</string>
     <string name="tone_lilac">Leylak</string>
+    <string name="icon_size">Simge boyutu</string>
+    <string name="name_size">Ad boyutu</string>
+    <string name="columns">Sütun</string>
+    <string name="size_small">Küçük</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Büyük</string>
 </resources>

@@ -16,7 +16,7 @@ class ItemTest {
     @Test
     fun placingTakesTheFirstFreeCellAndOpensAPageWhenFull() {
         assertEquals(app("c", 2), two.place(app("c", 0)).last())
-        val full = (0 until PAGE_ROWS * PAGE_COLUMNS).fold(emptyList<Item>()) { all, i -> all.place(app("$i", 0)) }
+        val full = (0 until Grid.ROWS * Grid.columns).fold(emptyList<Item>()) { all, i -> all.place(app("$i", 0)) }
         assertEquals(app("z", 0, page = 1), full.place(app("z", 0)).last())
     }
 
@@ -59,7 +59,7 @@ class ItemTest {
         val held = widget.grabbedAt(2, 1)
         assertEquals(2 to 1, held)
         assertEquals(0 to 2, widget.corner(3, 3, held))
-        assertEquals(0 to PAGE_ROWS - 2, widget.corner(2, PAGE_ROWS - 1, 0 to 0))
+        assertEquals(0 to Grid.ROWS - 2, widget.corner(2, Grid.ROWS - 1, 0 to 0))
     }
 
     @Test
@@ -73,7 +73,7 @@ class ItemTest {
     @Test
     fun theFirstHomeHasFoldersFirstAndNoFolderOfOne() {
         val home = arrangeHome(listOf("One" to listOf("a"), "Two" to listOf("b", "c"), "None" to emptyList()))
-        val last = PAGE_ROWS - 1
+        val last = Grid.ROWS - 1
         assertEquals(listOf(Item(0, 0, last, listOf("b", "c"), "Two"), app("a", 1, y = last)), home)
     }
 
@@ -87,7 +87,7 @@ class ItemTest {
 
     @Test
     fun pagesSitAgainstTheBottom() {
-        assertEquals(List(2) { PAGE_ROWS - 1 }, two.toBottom().map { it.y })
+        assertEquals(List(2) { Grid.ROWS - 1 }, two.toBottom().map { it.y })
     }
 
     @Test
@@ -96,5 +96,11 @@ class ItemTest {
         val grown = (two + widget).resize(widget, 4, 2)
         assertEquals(widget.copy(x = 0, width = 4, height = 2), grown.first { it.widget == 1 })
         assertEquals(listOf(2, 2), grown.filter { it.widget == null }.map { it.y })
+    }
+
+    @Test
+    fun aNarrowerGridPlacesAgainWhatFellOff() {
+        val items = listOf(app("a", 0), app("b", Grid.columns))
+        assertEquals(listOf(0, 1), items.refit().map { it.x })
     }
 }

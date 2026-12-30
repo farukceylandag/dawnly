@@ -197,4 +197,10 @@
     <string name="tone_sea">海</string>
     <string name="tone_mint">ミント</string>
     <string name="tone_lilac">ライラック</string>
+    <string name="icon_size">アイコンの大きさ</string>
+    <string name="name_size">名前の大きさ</string>
+    <string name="columns">列</string>
+    <string name="size_small">小</string>
+    <string name="size_normal">標準</string>
+    <string name="size_large">大</string>
 </resources>

@@ -11,9 +11,8 @@ import android.view.ViewGroup
 import android.widget.TextView
 import app.dawnly.R
 import app.dawnly.ai.AiApps
+import app.dawnly.core.Grid
 import app.dawnly.core.Item
-import app.dawnly.core.PAGE_COLUMNS
-import app.dawnly.core.PAGE_ROWS
 import app.dawnly.core.Shelf
 import app.dawnly.core.Shelves
 import app.dawnly.core.arrangeHome
@@ -384,8 +383,8 @@ class HomePages(
             }
             body.addView(flow, style.below(4))
         }
-        choose(R.string.width, PAGE_COLUMNS, item.width) { width -> change { it.resize(item, width, item.height) } }
-        choose(R.string.height, PAGE_ROWS, item.height) { height -> change { it.resize(item, item.width, height) } }
+        choose(R.string.width, Grid.columns, item.width) { width -> change { it.resize(item, width, item.height) } }
+        choose(R.string.height, Grid.ROWS, item.height) { height -> change { it.resize(item, item.width, height) } }
     }
 
     private fun change(edit: (List<Item>) -> List<Item>) {
@@ -438,10 +437,10 @@ class HomePages(
                         }
                 }
             val box = style.column()
-            cells.chunked(PAGE_COLUMNS).forEach { line ->
+            cells.chunked(Grid.columns).forEach { line ->
                 val row = style.row()
                 line.forEach { row.addView(it, style.filling()) }
-                repeat(PAGE_COLUMNS - line.size) { row.addView(View(activity), style.filling()) }
+                repeat(Grid.columns - line.size) { row.addView(View(activity), style.filling()) }
                 box.addView(row, style.below(12))
             }
             body.addView(box, style.below(4))

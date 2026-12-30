@@ -206,4 +206,10 @@
     <string name="tone_sea">Море</string>
     <string name="tone_mint">Мята</string>
     <string name="tone_lilac">Сирень</string>
+    <string name="icon_size">Размер значков</string>
+    <string name="name_size">Размер названий</string>
+    <string name="columns">Столбцы</string>
+    <string name="size_small">Мелкий</string>
+    <string name="size_normal">Обычный</string>
+    <string name="size_large">Крупный</string>
 </resources>

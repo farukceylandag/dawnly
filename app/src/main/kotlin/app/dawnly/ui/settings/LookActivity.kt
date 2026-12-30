@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.core.Sky
+import app.dawnly.core.refit
 import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Background
@@ -122,6 +123,24 @@ class LookActivity : Activity() {
         toggle(R.string.app_names, user.appNames) { user.appNames = it }
         toggle(R.string.icon_dots, user.dots) { user.dots = it }
         with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
+
+        val sizes = listOf(R.string.size_small, R.string.size_normal, R.string.size_large).map(::getString)
+        section(R.string.icon_size)
+        choices(sizes, user.iconSize) {
+            user.iconSize = it
+            show()
+        }
+        section(R.string.name_size)
+        choices(sizes, user.nameSize) {
+            user.nameSize = it
+            show()
+        }
+        section(R.string.columns)
+        choices(COLUMNS.map(Int::toString), COLUMNS.indexOf(user.columns)) { at ->
+            user.columns = COLUMNS[at]
+            user.home = user.home?.refit()
+            show()
+        }
     }
 
     private fun pickPhoto() {
@@ -234,6 +253,7 @@ class LookActivity : Activity() {
     }
 
     private companion object {
+        val COLUMNS = listOf(4, 5)
         const val SWATCH_DP = 48
         const val PHOTO_REQUEST = 1
         val COLOURS =

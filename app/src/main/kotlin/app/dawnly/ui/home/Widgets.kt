@@ -12,8 +12,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import app.dawnly.R
-import app.dawnly.core.PAGE_COLUMNS
-import app.dawnly.core.PAGE_ROWS
+import app.dawnly.core.Grid
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.showSheet
@@ -167,12 +166,12 @@ class Widgets(
         val info = manager.getAppWidgetInfo(pending) ?: return give()
         // The cells the widget asks for; an old one only says how large it is.
         val metrics = activity.resources.displayMetrics
-        val cellWidth = metrics.widthPixels / PAGE_COLUMNS
+        val cellWidth = metrics.widthPixels / Grid.columns
         val cellHeight = CellGrid.CELL_DP * metrics.density
         val wide = info.targetCellWidth.takeIf { it > 0 } ?: ceil(info.minWidth / cellWidth.toFloat()).toInt()
         val high = info.targetCellHeight.takeIf { it > 0 } ?: ceil(info.minHeight / cellHeight).toInt()
-        val width = wide.coerceIn(1, PAGE_COLUMNS)
-        val height = high.coerceIn(1, PAGE_ROWS)
+        val width = wide.coerceIn(1, Grid.columns)
+        val height = high.coerceIn(1, Grid.ROWS)
         added(pending, width, height)
         pending = AppWidgetManager.INVALID_APPWIDGET_ID
     }

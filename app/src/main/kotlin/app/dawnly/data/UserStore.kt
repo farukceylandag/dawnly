@@ -2,6 +2,7 @@ package app.dawnly.data
 
 import android.content.Context
 import app.dawnly.core.Folder
+import app.dawnly.core.Grid
 import app.dawnly.core.Item
 import app.dawnly.core.Shelf
 import app.dawnly.core.Sky
@@ -33,6 +34,27 @@ class UserStore(
     context: Context,
 ) {
     private val preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE)
+
+    init {
+        // Whoever lays out pages reads the owner's settings first, so the grid is set here.
+        Grid.columns = columns
+    }
+
+    var columns: Int
+        get() = preferences.getInt(COLUMNS, Grid.columns)
+        set(value) {
+            preferences.edit().putInt(COLUMNS, value).apply()
+            Grid.columns = value
+        }
+
+    /** 0 small, 1 as usual, 2 large. */
+    var iconSize: Int
+        get() = preferences.getInt(ICON_SIZE, 1)
+        set(value) = preferences.edit().putInt(ICON_SIZE, value).apply()
+
+    var nameSize: Int
+        get() = preferences.getInt(NAME_SIZE, 1)
+        set(value) = preferences.edit().putInt(NAME_SIZE, value).apply()
 
     /** Kept one day: it may quote a notification. */
     var lastQuestion: String
@@ -252,6 +274,9 @@ class UserStore(
         const val BACKGROUND = "background"
         const val ANCHORED = "sevenRows"
         const val TONE = "tone"
+        const val COLUMNS = "columns"
+        const val ICON_SIZE = "iconSize"
+        const val NAME_SIZE = "nameSize"
         const val DEGREES = "degrees"
         const val SKY = "sky"
         const val APP_NAMES = "appNames"
