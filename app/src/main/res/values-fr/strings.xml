@@ -130,4 +130,5 @@
         <item quantity="other">%d nouvelles notifications</item>
     </plurals>
     <string name="voice_note">Vous voyez le texte avant l’envoi.</string>
+    <string name="apps_title">Applis</string>
 </resources>

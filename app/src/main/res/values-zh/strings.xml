@@ -124,4 +124,5 @@
         <item quantity="other">%d 条新通知</item>
     </plurals>
     <string name="voice_note">发送前你会先看到文字。</string>
+    <string name="apps_title">应用</string>
 </resources>

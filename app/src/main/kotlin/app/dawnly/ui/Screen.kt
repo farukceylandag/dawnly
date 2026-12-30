@@ -9,11 +9,12 @@ import android.widget.ScrollView
 
 /**
  * A full screen: the glow behind, a column that scrolls, clear of the system bars.
- * A [header] stays put above the column while it scrolls.
+ * A [header] stays put above the column while it scrolls, a [footer] below it.
  */
 fun Activity.showScreen(
     style: Style,
     header: View? = null,
+    footer: View? = null,
 ): LinearLayout {
     val list = style.column()
     val scroll =
@@ -27,11 +28,13 @@ fun Activity.showScreen(
     scroll.setOnScrollChangeListener { _, _, _, _, _ -> list.redraw() }
     header?.let(page::addView)
     page.addView(scroll, LinearLayout.LayoutParams(Style.MATCH, 0, 1f))
+    footer?.let { page.addView(it, style.below(0).apply { setMargins(style.dp(12), style.dp(6), style.dp(12), 0) }) }
     page.setOnApplyWindowInsetsListener { _, insets ->
         val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
         // The top inset is on the page, so that rows never pass under the status bar.
-        page.setPadding(0, bars.top, 0, 0)
-        list.setPadding(style.dp(16), style.dp(12), style.dp(16), bars.bottom + style.dp(24))
+        page.setPadding(0, bars.top, 0, if (footer == null) 0 else bars.bottom + style.dp(8))
+        val below = if (footer == null) bars.bottom + style.dp(24) else style.dp(8)
+        list.setPadding(style.dp(16), style.dp(12), style.dp(16), below)
         insets
     }
     setContentView(page)

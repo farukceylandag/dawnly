@@ -127,4 +127,5 @@
         <item quantity="other">%d yeni bildirim</item>
     </plurals>
     <string name="voice_note">Göndermeden önce metni görürsün.</string>
+    <string name="apps_title">Uygulamalar</string>
 </resources>

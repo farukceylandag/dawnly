@@ -133,4 +133,5 @@
         <item quantity="other">%d нового уведомления</item>
     </plurals>
     <string name="voice_note">Вы увидите текст до отправки.</string>
+    <string name="apps_title">Приложения</string>
 </resources>

@@ -127,4 +127,5 @@
         <item quantity="other">%d neue Benachrichtigungen</item>
     </plurals>
     <string name="voice_note">Du siehst den Text, bevor er gesendet wird.</string>
+    <string name="apps_title">Apps</string>
 </resources>

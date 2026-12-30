@@ -2,6 +2,7 @@ package app.dawnly.ui.home
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.graphics.drawable.Drawable
@@ -12,17 +13,21 @@ import android.text.TextWatcher
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import app.dawnly.R
+import app.dawnly.ai.AiApps
 import app.dawnly.core.Shelf
 import app.dawnly.core.Shelves
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
 import app.dawnly.ui.label
+import app.dawnly.ui.open
+import app.dawnly.ui.panel.PanelActivity
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
 import java.text.Collator
@@ -37,6 +42,8 @@ class DrawerActivity : Activity() {
     private val user by lazy { UserStore(this) }
     private val shelves = Shelves()
     private val launcher by lazy { getSystemService(LauncherApps::class.java) }
+    private val apps by lazy { AiApps(this) }
+    private lateinit var assistants: LinearLayout
     private lateinit var grid: LinearLayout
     private lateinit var tabs: LinearLayout
     private lateinit var tabScroll: HorizontalScrollView
@@ -80,12 +87,19 @@ class DrawerActivity : Activity() {
 
         val search = style.field(getString(R.string.search_apps), maxLines = 1)
         val top = style.column()
-        top.setPadding(0, style.dp(8), 0, 0)
-        top.addView(search, style.below(0).apply { setMargins(style.dp(16), 0, style.dp(16), 0) })
+        val title = style.text(getString(R.string.apps_title), Style.Text.DISPLAY, Style.Weight.STRONG)
+        title.setPadding(style.dp(22), style.dp(18), style.dp(22), style.dp(4))
+        top.addView(title)
         top.addView(tabScroll)
-        val screen = showScreen(style, top)
+        val screen = showScreen(style, top, searchBar(search))
+        assistants = style.row()
+        assistants.background = style.glass(CARD_RADIUS)
+        assistants.setPadding(style.dp(8), style.dp(12), style.dp(8), style.dp(10))
+        screen.addView(assistants)
         grid = style.column()
-        screen.addView(grid)
+        grid.background = style.glass(CARD_RADIUS)
+        grid.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(12))
+        screen.addView(grid, style.below(10))
         search.addTextChangedListener(
             object : TextWatcher {
                 override fun beforeTextChanged(
@@ -108,6 +122,32 @@ class DrawerActivity : Activity() {
                 override fun afterTextChanged(text: Editable?) = Unit
             },
         )
+    }
+
+    /** At the thumb: type to find an app, or tap the mic to ask something instead. */
+    private fun searchBar(search: EditText) =
+        style.panelRow().apply {
+            search.background = null
+            addView(search, style.filling())
+            val talk =
+                style.iconButton(R.drawable.ic_mic, getString(R.string.widget_talk), style.accent, style.onAccent)
+            talk.setOnClickListener {
+                startActivity(
+                    Intent(this@DrawerActivity, PanelActivity::class.java).putExtra(PanelActivity.EXTRA_TALK, true),
+                )
+            }
+            addView(talk, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
+        }
+
+    /** The AI apps stay on top of every tab. */
+    private fun showAssistants() {
+        assistants.removeAllViews()
+        apps.shown(apps.targets(false), user.chosenApps).take(ASSISTANTS).forEach { packageName ->
+            val start = packageManager.getLaunchIntentForPackage(packageName) ?: return@forEach
+            val cell = style.appCell(apps.name(packageName), apps.icon(packageName)) { open(start) }
+            assistants.addView(cell, style.filling())
+        }
+        assistants.visibility = if (query.isEmpty() && assistants.childCount > 0) View.VISIBLE else View.GONE
     }
 
     /** Apps come and go while we are away. */
@@ -180,6 +220,7 @@ class DrawerActivity : Activity() {
     }
 
     private fun show() {
+        showAssistants()
         showTabs()
         grid.removeAllViews()
         val found =
@@ -188,6 +229,7 @@ class DrawerActivity : Activity() {
             } else {
                 shown().filter { shelf == null || shelfFor(it.first) == shelf }
             }
+        grid.visibility = if (found.isEmpty()) View.GONE else View.VISIBLE
         // As many as fit side by side, so that the icons sit close at any width.
         val columns = (resources.configuration.screenWidthDp / CELL_DP).coerceIn(MIN_COLUMNS, MAX_COLUMNS)
         found.chunked(columns).forEach { apps ->
@@ -276,6 +318,8 @@ class DrawerActivity : Activity() {
         const val MIN_COLUMNS = 4
         const val MAX_COLUMNS = 6
         const val SWIPE_DP = 64
+        const val CARD_RADIUS = 28
+        const val ASSISTANTS = 5
         const val ALL = "ALL"
     }
 }

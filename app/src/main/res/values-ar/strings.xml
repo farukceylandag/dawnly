@@ -139,4 +139,5 @@
         <item quantity="other">%d إشعار جديد</item>
     </plurals>
     <string name="voice_note">سترى النص قبل إرساله.</string>
+    <string name="apps_title">التطبيقات</string>
 </resources>
