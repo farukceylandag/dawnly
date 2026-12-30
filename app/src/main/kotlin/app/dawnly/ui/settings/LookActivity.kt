@@ -22,6 +22,7 @@ class LookActivity : Activity() {
     private val style by lazy { Style(this) }
     private val user by lazy { UserStore(this) }
     private lateinit var list: LinearLayout
+    private lateinit var pane: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +63,7 @@ class LookActivity : Activity() {
         }
 
         section(R.string.weather)
+        newPane()
         toggle(R.string.weather_sky, user.skyShown) { user.skyShown = it }
         val degrees = listOf("", "C", "F")
         val units = listOf(getString(R.string.automatic), "°C", "°F")
@@ -73,6 +75,7 @@ class LookActivity : Activity() {
         }
 
         section(R.string.first_page)
+        newPane()
         HomePart.entries.forEach { part ->
             toggle(part.label, part !in user.hiddenParts) { on ->
                 user.hiddenParts = if (on) user.hiddenParts - part else user.hiddenParts + part
@@ -80,9 +83,10 @@ class LookActivity : Activity() {
         }
 
         section(R.string.pages)
+        newPane()
         toggle(R.string.app_names, user.appNames) { user.appNames = it }
         toggle(R.string.icon_dots, user.dots) { user.dots = it }
-        list.addView(style.link(getString(R.string.arrange_again)) { confirmArrange() }, style.below(8))
+        with(style) { pane.row(link(getString(R.string.arrange_again)) { confirmArrange() }) }
     }
 
     private fun pickPhoto() {
@@ -126,13 +130,18 @@ class LookActivity : Activity() {
                 HomePart.APPS -> R.string.part_apps
             }
 
+    private fun newPane() {
+        pane = style.pane()
+        list.addView(pane, style.below(8))
+    }
+
     private fun section(title: Int) = list.addView(style.label(getString(title)), style.below(18))
 
     private fun toggle(
         title: Int,
         checked: Boolean,
         onChange: (Boolean) -> Unit,
-    ) = list.addView(Style(this).toggle(getString(title), checked = checked, onChange = onChange), style.below(8))
+    ) = with(style) { pane.row(toggle(getString(title), checked = checked, onChange = onChange)) }
 
     private fun choices(
         names: List<String>,

@@ -461,6 +461,22 @@ class Style(
         }
     }
 
+    /** Rows that belong together share one pane, with a hairline between them. */
+    fun pane(): LinearLayout =
+        column().apply {
+            background = glass(PANE_RADIUS)
+            setPadding(0, dp(4), 0, dp(4))
+            val line = rounded(muted and HAIRLINE_ALPHA, 0).apply { setSize(0, dp(1)) }
+            dividerDrawable = InsetDrawable(line, dp(20), 0, dp(20), 0)
+            showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+        }
+
+    /** Adds a row to a [pane]: the pane is its background. */
+    fun LinearLayout.row(view: View) {
+        view.background = null
+        addView(view, LinearLayout.LayoutParams(MATCH, WRAP))
+    }
+
     /** A setting that opens something. */
     fun link(
         title: CharSequence,
@@ -540,6 +556,8 @@ class Style(
         private const val SWATCH_DP = 36
         private const val DOT_DP = 16
         private const val SWITCH_DP = 28
+        private const val PANE_RADIUS = 28
+        private const val HAIRLINE_ALPHA = 0x33FFFFFF
         private const val FROST = 0xB3FFF8F3.toInt()
 
         /** Lime, amber, sky, rose, violet: all light enough for dark words on them. */

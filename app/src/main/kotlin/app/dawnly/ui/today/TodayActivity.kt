@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateUtils
+import android.view.Gravity
 import android.widget.LinearLayout
 import app.dawnly.R
 import app.dawnly.ai.AiApps
@@ -43,7 +44,7 @@ class TodayActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        list = showScreen(style)
+        list = showScreen(style, footer = footer())
         DawnlyListener.reconnect(this)
     }
 
@@ -82,7 +83,13 @@ class TodayActivity : Activity() {
                 style.label("${getString(group.label)}  ${members.size}", group.icon, group.tint),
                 style.below(18),
             )
-            if (group == Group.SOCIAL) addByApp(members) else members.forEach(::addCard)
+            if (group == Group.SOCIAL) {
+                addByApp(members)
+            } else {
+                val pane = style.pane()
+                members.forEach { addCard(pane, it) }
+                list.addView(pane, style.below(8))
+            }
         }
         if (firstShow) {
             firstShow = false
@@ -90,7 +97,10 @@ class TodayActivity : Activity() {
         }
     }
 
-    private fun addCard(card: Card) = list.addView(cardViews.view(card), style.below(8))
+    private fun addCard(
+        pane: LinearLayout,
+        card: Card,
+    ) = with(style) { pane.row(cardViews.view(card)) }
 
     private fun header() =
         style.row().apply {
@@ -98,14 +108,21 @@ class TodayActivity : Activity() {
             words.addView(style.text(getString(R.string.today), Style.Text.DISPLAY, Style.Weight.STRONG))
             words.addView(style.text(today(), Style.Text.SMALL, tint = style.muted))
             addView(words, style.filling())
-            addView(
+        }
+
+    /** What is done to the whole list sits under the thumb. */
+    private fun footer() =
+        style.row().apply {
+            val clear =
                 style.chip(getString(R.string.clear_all), R.drawable.ic_check) {
                     // Cards of switched-off groups and apps are not on screen, so they stay.
                     store.remove(store.load().filter(UserStore(this@TodayActivity)::shows).map { it.key })
                     UserStore(this@TodayActivity).lastQuestion = ""
                     show()
-                },
-            )
+                }
+            // Pushed to the end of the row, next to Settings.
+            gravity = Gravity.END
+            addView(clear, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(48)))
             val settings = style.iconButton(R.drawable.ic_settings, getString(R.string.settings))
             settings.setOnClickListener { startActivity(Intent(this@TodayActivity, SettingsActivity::class.java)) }
             addView(settings, LinearLayout.LayoutParams(style.dp(48), style.dp(48)).apply { marginStart = style.dp(8) })
@@ -133,7 +150,11 @@ class TodayActivity : Activity() {
                     show()
                 }
             list.addView(row, style.below(8))
-            if (packageName in expanded) members.forEach(::addCard)
+            if (packageName in expanded) {
+                val pane = style.pane()
+                members.forEach { addCard(pane, it) }
+                list.addView(pane, style.below(8))
+            }
         }
     }
 

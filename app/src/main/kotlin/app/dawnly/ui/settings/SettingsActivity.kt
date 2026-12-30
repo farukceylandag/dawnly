@@ -30,6 +30,7 @@ class SettingsActivity : Activity() {
     private val user by lazy { UserStore(this) }
     private val dialogs by lazy { PanelDialogs(this, style, apps) }
     private lateinit var list: LinearLayout
+    private lateinit var pane: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,9 +135,13 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun section(title: Int) = list.addView(style.label(getString(title)), style.below(18))
+    private fun section(title: Int) {
+        list.addView(style.label(getString(title)), style.below(18))
+        pane = style.pane()
+        list.addView(pane, style.below(8))
+    }
 
-    private fun row(view: View) = list.addView(view, style.below(8))
+    private fun row(view: View) = with(style) { pane.row(view) }
 
     private fun addGroup(group: Group) {
         val note = if (group == Group.MONEY) getString(R.string.money_hidden) else ""

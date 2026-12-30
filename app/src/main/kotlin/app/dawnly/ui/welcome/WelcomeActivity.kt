@@ -128,13 +128,15 @@ class WelcomeActivity : Activity() {
         screen.addView(style.text(getString(R.string.welcome_apps_title), Style.Text.DISPLAY, Style.Weight.STRONG))
         val targets = apps.targets(false)
         val selected = apps.shown(targets, user.chosenApps).toSet()
+        val pane = style.pane()
+        screen.addView(pane, style.below(20))
         (selected + apps.shown(targets, null)).sortedBy { apps.name(it).lowercase() }.forEach { target ->
             val row =
                 style.toggle(apps.name(target), checked = target in selected, picture = apps.icon(target)) { on ->
                     val now = apps.shown(targets, user.chosenApps).toSet()
                     user.chosenApps = if (on) now + target else now - target
                 }
-            screen.addView(row, style.below(8))
+            with(style) { pane.row(row) }
         }
         val others =
             style.link(getString(R.string.choose_apps), picture = style.tile(R.drawable.ic_apps, R.color.group_mail)) {
@@ -143,7 +145,7 @@ class WelcomeActivity : Activity() {
                     show()
                 }
             }
-        screen.addView(others, style.below(8))
+        with(style) { pane.row(others) }
         val done =
             style.button(getString(R.string.done), drawable = R.drawable.ic_check) {
                 user.welcomed = true

@@ -66,6 +66,7 @@ class TodayAppsActivity : Activity() {
         if (all.isEmpty()) {
             list.addView(style.text(getString(R.string.no_cards), Style.Text.BODY, tint = style.muted), style.below(18))
         }
+        val pane = style.pane()
         all.entries
             .filter { it.value.contains(query, ignoreCase = true) }
             .sortedBy { it.value.lowercase() }
@@ -78,7 +79,8 @@ class TodayAppsActivity : Activity() {
                     ) { on ->
                         user.hiddenApps = if (on) user.hiddenApps - packageName else user.hiddenApps + packageName
                     }
-                list.addView(row, style.below(8))
+                with(style) { pane.row(row) }
             }
+        if (pane.childCount > 0) list.addView(pane, style.below(12))
     }
 }
