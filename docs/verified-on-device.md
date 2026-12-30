@@ -28,6 +28,7 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 - News: feeds, swiping a story away, pull to refresh. A screen closes when pulled down.
 - Tone (lilac), icon shape (circle) and five columns.
 - With Dawnly as the home app, "add to home screen" for the Today widget: added, bound and drawn.
+- Locked hidden apps: the owner's fingerprint opens the list, and leaving the app closes it.
 - A minified release build installed beside the debug one: welcome from start to end, home.
 
 ## Known
@@ -37,6 +38,5 @@ POCO X6 Pro, Android 16, HyperOS 3.0, debug build, 2026-12-30. Measurements are 
 
 ## Not checked yet
 - Icon packs (none installed), clear glass ground, five columns with widgets.
-- The lock on hidden apps, which needs the owner's fingerprint.
 - TalkBack.
 - The notification listener after many hours, and what it costs the battery.
