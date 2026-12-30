@@ -104,7 +104,7 @@ class Style(
             setCompoundDrawablesRelative(icon(drawable, tint, 17), null, null, null)
             compoundDrawablePadding = if (value.isEmpty()) 0 else dp(7)
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = dp(44)
+            minHeight = dp(48)
             setPaddingRelative(dp(13), dp(8), dp(14), dp(8))
             background = rounded(if (selected) accent else surface, 16)
             setOnClickListener(onClick)
