@@ -231,4 +231,17 @@
     <string name="feed_failed">По этому адресу ленты нет</string>
     <string name="background_glass">Стекло</string>
     <string name="new_chat">Новый чат</string>
+    <string name="gestures">Жесты</string>
+    <string name="swipe_down">Смахнуть вниз</string>
+    <string name="double_tap">Двойное касание</string>
+    <string name="nothing">Ничего</string>
+    <string name="saved_looks">Сохранённые виды</string>
+    <string name="save_look">Сохранить этот вид</string>
+    <string name="look_n">Вид %1$d</string>
+    <string name="delete_look">Этот сохранённый вид будет удалён.</string>
+    <string name="one_colour">Одноцветные значки</string>
+    <string name="font">Шрифт</string>
+    <string name="font_phone">Как в телефоне</string>
+    <string name="font_serif">С засечками</string>
+    <string name="font_mono">Моноширинный</string>
 </resources>

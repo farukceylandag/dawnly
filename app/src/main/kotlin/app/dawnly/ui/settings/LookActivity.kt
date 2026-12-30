@@ -11,6 +11,7 @@ import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.core.Sky
 import app.dawnly.core.refit
+import app.dawnly.data.HomeGesture
 import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.ui.Background
@@ -46,6 +47,35 @@ class LookActivity : Activity() {
         val style = Style(this)
         list.removeAllViews()
         list.addView(style.text(getString(R.string.look), Style.Text.DISPLAY, Style.Weight.STRONG))
+
+        section(R.string.saved_looks)
+        val kept = style.flow()
+        user.looks.forEachIndexed { at, look ->
+            val name = getString(R.string.look_n, at + 1)
+            val chip =
+                style.chip(name, 0) {
+                    user.wear(look)
+                    changed()
+                }
+            chip.setOnLongClickListener {
+                confirm(R.string.delete, R.string.delete_look) {
+                    user.looks = user.looks.filterIndexed { index, _ -> index != at }
+                    show()
+                }
+                true
+            }
+            kept.addView(chip)
+        }
+        val save =
+            style.chip(getString(R.string.save_look), R.drawable.ic_add) {
+                user.looks = user.looks + user.look()
+                show()
+            }
+        kept.addView(save)
+        list.addView(kept, style.below(8))
+        section(R.string.gestures)
+        gesture(R.string.swipe_down, user.swipeDown) { user.swipeDown = it }
+        gesture(R.string.double_tap, user.doubleTap) { user.doubleTap = it }
 
         section(R.string.accent)
         val swatches = style.row()
@@ -153,6 +183,14 @@ class LookActivity : Activity() {
                 show()
             }
         }
+        section(R.string.one_colour)
+        newPane()
+        toggle(R.string.one_colour, user.oneColour) { user.oneColour = it }
+        section(R.string.font)
+        choices(Style.Font.entries.map { getString(it.label) }, user.font.ordinal) {
+            user.font = Style.Font.entries[it]
+            recreate()
+        }
         section(R.string.icon_size)
         choices(sizes, user.iconSize) {
             user.iconSize = it
@@ -173,11 +211,38 @@ class LookActivity : Activity() {
 
     private fun stand(background: Background) {
         user.background = background
-        choices++
         photoFile(this).delete()
+        changed()
+    }
+
+    private fun changed() {
+        choices++
         StatWidgets.update(this)
         TodayWidget.update(this)
         recreate()
+    }
+
+    private fun gesture(
+        title: Int,
+        chosen: HomeGesture,
+        onPick: (HomeGesture) -> Unit,
+    ) {
+        val named = getString(chosen.label)
+        val row =
+            style.link(getString(title), named) {
+                showSheet(style, getString(title)) { body, close ->
+                    HomeGesture.entries.forEach { each ->
+                        val choice =
+                            style.choice(getString(each.label), null, each == chosen) {
+                                onPick(each)
+                                close()
+                                show()
+                            }
+                        body.addView(choice, style.below(8))
+                    }
+                }
+            }
+        list.addView(row, style.below(8))
     }
 
     private fun pickPhoto() {

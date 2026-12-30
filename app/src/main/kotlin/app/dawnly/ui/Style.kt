@@ -50,9 +50,30 @@ class Style(
     private val solid = color(R.color.solid)
     private val onSolid = color(R.color.on_solid)
 
-    private val regular = context.resources.getFont(R.font.geist_regular)
-    private val medium = context.resources.getFont(R.font.geist_medium)
-    private val semiBold = context.resources.getFont(R.font.geist_semibold)
+    private val font = UserStore(context).font
+    private val regular = face(R.font.geist_regular, REGULAR_WEIGHT)
+    private val medium = face(R.font.geist_medium, MEDIUM_WEIGHT)
+    private val semiBold = face(R.font.geist_semibold, STRONG_WEIGHT)
+
+    enum class Font(
+        val label: Int,
+    ) {
+        GEIST(R.string.font_geist),
+        PHONE(R.string.font_phone),
+        SERIF(R.string.font_serif),
+        MONO(R.string.font_mono),
+    }
+
+    private fun face(
+        own: Int,
+        weight: Int,
+    ): Typeface =
+        when (font) {
+            Font.GEIST -> context.resources.getFont(own)
+            Font.PHONE -> Typeface.create(Typeface.DEFAULT, weight, false)
+            Font.SERIF -> Typeface.create(Typeface.SERIF, weight, false)
+            Font.MONO -> Typeface.create(Typeface.MONOSPACE, weight, false)
+        }
 
     enum class Text(
         val size: Float,
@@ -592,6 +613,9 @@ class Style(
         private const val PANE_RADIUS = 28
         private const val HAIRLINE_ALPHA = 0x33FFFFFF
         private const val MOST_SHOWN = 99
+        private const val REGULAR_WEIGHT = 400
+        private const val MEDIUM_WEIGHT = 500
+        private const val STRONG_WEIGHT = 600
         private const val FROST = 0xB3FFF8F3.toInt()
 
         /** Lime, amber, sky, rose, violet: all light enough for dark words on them. */

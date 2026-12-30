@@ -228,4 +228,17 @@
     <string name="feed_failed">No se encontró ningún canal en esa dirección</string>
     <string name="background_glass">Cristal</string>
     <string name="new_chat">Chat nuevo</string>
+    <string name="gestures">Gestos</string>
+    <string name="swipe_down">Deslizar hacia abajo</string>
+    <string name="double_tap">Tocar dos veces</string>
+    <string name="nothing">Nada</string>
+    <string name="saved_looks">Estilos guardados</string>
+    <string name="save_look">Guardar este estilo</string>
+    <string name="look_n">Estilo %1$d</string>
+    <string name="delete_look">Se quitará este estilo guardado.</string>
+    <string name="one_colour">Iconos de un color</string>
+    <string name="font">Tipo de letra</string>
+    <string name="font_phone">La del teléfono</string>
+    <string name="font_serif">Con remates</string>
+    <string name="font_mono">Monoespaciada</string>
 </resources>

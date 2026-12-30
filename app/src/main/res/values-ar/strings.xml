@@ -237,4 +237,17 @@
     <string name="feed_failed">لم يُعثر على خلاصة في هذا العنوان</string>
     <string name="background_glass">زجاج</string>
     <string name="new_chat">محادثة جديدة</string>
+    <string name="gestures">الإيماءات</string>
+    <string name="swipe_down">السحب لأسفل</string>
+    <string name="double_tap">النقر المزدوج</string>
+    <string name="nothing">لا شيء</string>
+    <string name="saved_looks">المظاهر المحفوظة</string>
+    <string name="save_look">حفظ هذا المظهر</string>
+    <string name="look_n">مظهر %1$d</string>
+    <string name="delete_look">سيُحذف هذا المظهر المحفوظ.</string>
+    <string name="one_colour">أيقونات بلون واحد</string>
+    <string name="font">الخط</string>
+    <string name="font_phone">خط الهاتف</string>
+    <string name="font_serif">بذيول</string>
+    <string name="font_mono">ثابت العرض</string>
 </resources>

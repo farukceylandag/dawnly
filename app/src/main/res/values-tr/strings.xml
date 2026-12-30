@@ -225,4 +225,17 @@
     <string name="feed_failed">Bu adreste akış bulunamadı</string>
     <string name="background_glass">Cam</string>
     <string name="new_chat">Yeni sohbet</string>
+    <string name="gestures">Hareketler</string>
+    <string name="swipe_down">Aşağı kaydırma</string>
+    <string name="double_tap">Çift dokunma</string>
+    <string name="nothing">Hiçbir şey</string>
+    <string name="saved_looks">Kayıtlı görünümler</string>
+    <string name="save_look">Bu görünümü kaydet</string>
+    <string name="look_n">Görünüm %1$d</string>
+    <string name="delete_look">Bu kayıtlı görünüm silinecek.</string>
+    <string name="one_colour">Tek renk simgeler</string>
+    <string name="font">Yazı tipi</string>
+    <string name="font_phone">Telefonunki</string>
+    <string name="font_serif">Tırnaklı</string>
+    <string name="font_mono">Eş aralıklı</string>
 </resources>

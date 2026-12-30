@@ -11,9 +11,12 @@ import android.graphics.Canvas
 import android.graphics.Path
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.os.Build
 import app.dawnly.R
 import app.dawnly.data.UserStore
+import app.dawnly.ui.Style
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import org.xmlpull.v1.XmlPullParserFactory
@@ -34,16 +37,33 @@ class IconStyle(
 
     private val user = UserStore(context)
     private val shape = user.iconShape
+    private val oneColour = user.oneColour
+    private val tint = Style(context).accent
     private val pack = user.iconPack.takeIf { it.isNotEmpty() }?.let(::load)
 
     fun apply(
         app: ComponentName,
         icon: Drawable,
-    ): Drawable = pack?.icon(app) ?: shaped(icon)
+    ): Drawable = pack?.icon(app) ?: mark(icon) ?: shaped(icon)
+
+    /** The app's own one-colour mark on the accent, in the chosen shape; null when it ships none. */
+    private fun mark(icon: Drawable): Drawable? {
+        if (!oneColour || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        val glyph = (icon as? AdaptiveIconDrawable)?.monochrome?.mutate() ?: return null
+        glyph.setTint(context.getColor(R.color.on_accent))
+        return draw(if (shape == Shape.PHONE) Shape.CIRCLE else shape, listOf(ColorDrawable(tint), glyph))
+    }
 
     /** Only icons drawn in layers can be cut to another shape; an old flat one stays as it is. */
     private fun shaped(icon: Drawable): Drawable {
         if (shape == Shape.PHONE || icon !is AdaptiveIconDrawable) return icon
+        return draw(shape, listOfNotNull(icon.background, icon.foreground))
+    }
+
+    private fun draw(
+        shape: Shape,
+        layers: List<Drawable>,
+    ): Drawable {
         val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val path = Path()
@@ -56,7 +76,7 @@ class IconStyle(
         canvas.clipPath(path)
         // The layers are larger than what shows, by the margin the shape is cut from.
         val margin = (SIZE * AdaptiveIconDrawable.getExtraInsetFraction()).toInt()
-        listOfNotNull(icon.background, icon.foreground).forEach {
+        layers.forEach {
             it.setBounds(-margin, -margin, SIZE + margin, SIZE + margin)
             it.draw(canvas)
         }

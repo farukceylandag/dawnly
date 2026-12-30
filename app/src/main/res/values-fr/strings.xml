@@ -228,4 +228,17 @@
     <string name="feed_failed">Aucun flux à cette adresse</string>
     <string name="background_glass">Verre</string>
     <string name="new_chat">Nouvelle discussion</string>
+    <string name="gestures">Gestes</string>
+    <string name="swipe_down">Balayer vers le bas</string>
+    <string name="double_tap">Toucher deux fois</string>
+    <string name="nothing">Rien</string>
+    <string name="saved_looks">Styles enregistrés</string>
+    <string name="save_look">Enregistrer ce style</string>
+    <string name="look_n">Style %1$d</string>
+    <string name="delete_look">Ce style enregistré sera supprimé.</string>
+    <string name="one_colour">Icônes d’une couleur</string>
+    <string name="font">Police</string>
+    <string name="font_phone">Celle du téléphone</string>
+    <string name="font_serif">Avec empattements</string>
+    <string name="font_mono">Chasse fixe</string>
 </resources>

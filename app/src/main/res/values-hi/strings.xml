@@ -225,4 +225,17 @@
     <string name="feed_failed">उस पते पर कोई फ़ीड नहीं मिली</string>
     <string name="background_glass">काँच</string>
     <string name="new_chat">नई चैट</string>
+    <string name="gestures">जेस्चर</string>
+    <string name="swipe_down">नीचे स्वाइप करें</string>
+    <string name="double_tap">दो बार टैप</string>
+    <string name="nothing">कुछ नहीं</string>
+    <string name="saved_looks">सहेजे गए रूप</string>
+    <string name="save_look">यह रूप सहेजें</string>
+    <string name="look_n">रूप %1$d</string>
+    <string name="delete_look">यह सहेजा गया रूप हटा दिया जाएगा।</string>
+    <string name="one_colour">एक रंग के आइकन</string>
+    <string name="font">फ़ॉन्ट</string>
+    <string name="font_phone">फ़ोन का अपना</string>
+    <string name="font_serif">सेरिफ़</string>
+    <string name="font_mono">मोनोस्पेस</string>
 </resources>

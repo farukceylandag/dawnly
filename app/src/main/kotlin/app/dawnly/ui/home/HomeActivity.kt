@@ -28,6 +28,7 @@ import android.window.OnBackInvokedDispatcher
 import app.dawnly.R
 import app.dawnly.ai.AiApps
 import app.dawnly.data.CardStore
+import app.dawnly.data.HomeGesture
 import app.dawnly.data.HomePart
 import app.dawnly.data.UserStore
 import app.dawnly.notify.DawnlyListener
@@ -69,6 +70,7 @@ class HomeActivity : Activity() {
     private lateinit var pages: HomePages
     private lateinit var widgets: Widgets
     private var atEnd = true
+    private var atStart = true
     private var made = ""
     private val redraw =
         Runnable {
@@ -89,13 +91,32 @@ class HomeActivity : Activity() {
                         atEnd && down != null && down.y - up.y > style.dp(SWIPE_DP) &&
                             -velocityY > kotlin.math.abs(velocityX)
                     if (upward) openDrawer()
+                    val downward =
+                        atStart && down != null && up.y - down.y > style.dp(SWIPE_DP) &&
+                            velocityY > kotlin.math.abs(velocityX)
+                    val pulled = downward && act(UserStore(this@HomeActivity).swipeDown)
                     // Past the first page, against the way the pages run, lies the news.
                     val back = down != null && isBack(up.x - down.x, up.y - down.y, velocityX)
                     if (back) openNews()
-                    return upward || back
+                    return upward || back || pulled
                 }
+
+                override fun onDoubleTap(event: MotionEvent) = act(UserStore(this@HomeActivity).doubleTap)
             },
         )
+    }
+
+    /** False when the gesture is left to do nothing. */
+    private fun act(gesture: HomeGesture): Boolean {
+        when (gesture) {
+            HomeGesture.NONE -> return false
+            HomeGesture.APPS -> openDrawer()
+            HomeGesture.NEWS -> openNews()
+            HomeGesture.TODAY -> startActivity(Intent(this, TodayActivity::class.java))
+            HomeGesture.ASK -> ask(talk = false)
+            HomeGesture.TALK -> ask(talk = true)
+        }
+        return true
     }
 
     private fun isBack(
@@ -182,6 +203,8 @@ class HomeActivity : Activity() {
                 it.nameSize,
                 it.iconShape,
                 it.iconPack,
+                it.font,
+                it.oneColour,
             ).joinToString()
         }
 
@@ -275,6 +298,8 @@ class HomeActivity : Activity() {
                 } else {
                     !pages.onWidget(event.x - pager.left, event.y - pager.top)
                 }
+            // A widget may scroll, so a pull that starts on one is the widget's own.
+            atStart = if (pager.current == 0) !first.canScrollVertically(-1) else atEnd
         }
         // What was a swipe must not also click what it started on.
         if (swipes.onTouchEvent(event)) event.action = MotionEvent.ACTION_CANCEL

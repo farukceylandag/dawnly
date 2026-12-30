@@ -225,4 +225,17 @@
     <string name="feed_failed">Unter dieser Adresse gibt es keinen Feed</string>
     <string name="background_glass">Glas</string>
     <string name="new_chat">Neuer Chat</string>
+    <string name="gestures">Gesten</string>
+    <string name="swipe_down">Nach unten wischen</string>
+    <string name="double_tap">Doppeltippen</string>
+    <string name="nothing">Nichts</string>
+    <string name="saved_looks">Gespeicherte Looks</string>
+    <string name="save_look">Diesen Look speichern</string>
+    <string name="look_n">Look %1$d</string>
+    <string name="delete_look">Dieser gespeicherte Look wird entfernt.</string>
+    <string name="one_colour">Einfarbige Symbole</string>
+    <string name="font">Schrift</string>
+    <string name="font_phone">Vom Handy</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Dicktengleich</string>
 </resources>

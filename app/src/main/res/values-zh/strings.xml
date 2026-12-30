@@ -222,4 +222,17 @@
     <string name="feed_failed">该地址没有找到订阅源</string>
     <string name="background_glass">玻璃</string>
     <string name="new_chat">新对话</string>
+    <string name="gestures">手势</string>
+    <string name="swipe_down">下滑</string>
+    <string name="double_tap">双击</string>
+    <string name="nothing">无操作</string>
+    <string name="saved_looks">已存外观</string>
+    <string name="save_look">保存当前外观</string>
+    <string name="look_n">外观 %1$d</string>
+    <string name="delete_look">将删除这个已保存的外观。</string>
+    <string name="one_colour">单色图标</string>
+    <string name="font">字体</string>
+    <string name="font_phone">手机字体</string>
+    <string name="font_serif">衬线</string>
+    <string name="font_mono">等宽</string>
 </resources>

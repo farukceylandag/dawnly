@@ -226,4 +226,18 @@
     <string name="feed_failed">No feed was found at that address</string>
     <string name="background_glass">Glass</string>
     <string name="new_chat">New chat</string>
+    <string name="gestures">Gestures</string>
+    <string name="swipe_down">Swipe down</string>
+    <string name="double_tap">Double tap</string>
+    <string name="nothing">Nothing</string>
+    <string name="saved_looks">Saved looks</string>
+    <string name="save_look">Save this look</string>
+    <string name="look_n">Look %1$d</string>
+    <string name="delete_look">This saved look will be removed.</string>
+    <string name="one_colour">One-colour icons</string>
+    <string name="font">Font</string>
+    <string name="font_phone">Phone’s own</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Monospace</string>
+    <string name="font_geist" translatable="false">Geist</string>
 </resources>

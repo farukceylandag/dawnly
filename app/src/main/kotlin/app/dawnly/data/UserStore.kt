@@ -1,6 +1,8 @@
 package app.dawnly.data
 
 import android.content.Context
+import android.content.SharedPreferences
+import app.dawnly.R
 import app.dawnly.core.Folder
 import app.dawnly.core.Grid
 import app.dawnly.core.Item
@@ -8,6 +10,7 @@ import app.dawnly.core.Shelf
 import app.dawnly.core.Sky
 import app.dawnly.core.toBottom
 import app.dawnly.ui.Background
+import app.dawnly.ui.Style
 import app.dawnly.ui.Tone
 import app.dawnly.ui.home.IconStyle
 import org.json.JSONArray
@@ -30,6 +33,18 @@ data class BasketItem(
 
 /** What the first home page can show or leave out. */
 enum class HomePart { CLOCK, GREETING, CARDS, COPIED, APPS }
+
+/** What a swipe down or a double tap on the home screen can do. */
+enum class HomeGesture(
+    val label: Int,
+) {
+    NONE(R.string.nothing),
+    APPS(R.string.apps_title),
+    TODAY(R.string.today),
+    ASK(R.string.widget_ask),
+    TALK(R.string.widget_talk),
+    NEWS(R.string.news),
+}
 
 /** The user's own choices. */
 class UserStore(
@@ -66,29 +81,11 @@ class UserStore(
         try {
             val all = JSONObject(text)
             if (!all.has(HOME)) return false
-            all.keys().asSequence().filter { it !in NOT_KEPT }.forEach { key ->
-                val one = all.getJSONObject(key)
-                // A file from elsewhere may say anything: a value of another kind would fail at every start.
-                if (one.getString("t") != KINDS[key]) return@forEach
-                when (one.getString("t")) {
-                    "s" -> {
-                        editor.putString(key, one.getString("v"))
-                    }
-
-                    "b" -> {
-                        editor.putBoolean(key, one.getBoolean("v"))
-                    }
-
-                    "i" -> {
-                        editor.putInt(key, one.getInt("v"))
-                    }
-
-                    "set" -> {
-                        val values = one.getJSONArray("v")
-                        editor.putStringSet(key, List(values.length(), values::getString).toSet())
-                    }
-                }
-            }
+            all
+                .keys()
+                .asSequence()
+                .filter { it !in NOT_KEPT }
+                .forEach { put(editor, it, all.getJSONObject(it)) }
         } catch (_: JSONException) {
             return false
         }
@@ -97,6 +94,81 @@ class UserStore(
         home = home?.filter { it.widget == null }
         Grid.columns = columns
         return true
+    }
+
+    var swipeDown: HomeGesture
+        get() = gesture("swipeDown")
+        set(value) = preferences.edit().putString("swipeDown", value.name).apply()
+
+    var doubleTap: HomeGesture
+        get() = gesture("doubleTap")
+        set(value) = preferences.edit().putString("doubleTap", value.name).apply()
+
+    private fun gesture(key: String) =
+        HomeGesture.entries.find { it.name == preferences.getString(key, null) } ?: HomeGesture.NONE
+
+    var font: Style.Font
+        get() = Style.Font.entries.find { it.name == preferences.getString("font", null) } ?: Style.Font.GEIST
+        set(value) = preferences.edit().putString("font", value.name).apply()
+
+    /** Icons drawn in one colour, where an app ships such a mark. */
+    var oneColour: Boolean
+        get() = preferences.getBoolean("oneColour", false)
+        set(value) = preferences.edit().putBoolean("oneColour", value).apply()
+
+    /** Looks kept under a number, to go back to. */
+    var looks: List<String>
+        get() =
+            runCatching { JSONArray(preferences.getString("looks", "[]")) }
+                .map { kept -> List(kept.length()) { kept.getString(it) } }
+                .getOrDefault(emptyList())
+        set(value) = preferences.edit().putString("looks", JSONArray(value).toString()).apply()
+
+    /** How things look right now, as text. */
+    fun look(): String {
+        val all = JSONObject(backup())
+        val look = JSONObject()
+        LOOK_KEYS.forEach { key -> all.optJSONObject(key)?.let { look.put(key, it) } }
+        return look.toString()
+    }
+
+    /** Puts a kept [look] on: what it does not mention goes back to how it came. */
+    fun wear(look: String) {
+        val all = JSONObject(look)
+        val editor = preferences.edit()
+        LOOK_KEYS.forEach { key ->
+            editor.remove(key)
+            all.optJSONObject(key)?.let { put(editor, key, it) }
+        }
+        editor.apply()
+        Grid.columns = columns
+    }
+
+    private fun put(
+        editor: SharedPreferences.Editor,
+        key: String,
+        one: JSONObject,
+    ) {
+        // A file from elsewhere may say anything: a value of another kind would fail at every start.
+        if (one.getString("t") != KINDS[key]) return
+        when (one.getString("t")) {
+            "s" -> {
+                editor.putString(key, one.getString("v"))
+            }
+
+            "b" -> {
+                editor.putBoolean(key, one.getBoolean("v"))
+            }
+
+            "i" -> {
+                editor.putInt(key, one.getInt("v"))
+            }
+
+            "set" -> {
+                val values = one.getJSONArray("v")
+                editor.putStringSet(key, List(values.length(), values::getString).toSet())
+            }
+        }
     }
 
     var columns: Int
@@ -379,6 +451,19 @@ class UserStore(
         const val BASKET = "basket"
 
         /** What each setting is stored as. A backup is held to this. */
+        val LOOK_KEYS =
+            listOf(
+                ACCENT,
+                BACKGROUND,
+                TONE,
+                ICON_SIZE,
+                NAME_SIZE,
+                APP_NAMES,
+                "iconShape",
+                "iconPack",
+                "font",
+                "oneColour",
+            )
         val KINDS =
             mapOf(
                 BACKGROUND to "s",
@@ -392,6 +477,11 @@ class UserStore(
                 BASKET to "s",
                 "iconShape" to "s",
                 "iconPack" to "s",
+                "swipeDown" to "s",
+                "doubleTap" to "s",
+                "font" to "s",
+                "looks" to "s",
+                "oneColour" to "b",
                 SKY to "b",
                 DOTS to "b",
                 APP_NAMES to "b",
