@@ -123,4 +123,5 @@
     <plurals name="new_notifications">
         <item quantity="other">新しい通知 %d 件</item>
     </plurals>
+    <string name="voice_note">送信する前に文章を確認できます。</string>
 </resources>

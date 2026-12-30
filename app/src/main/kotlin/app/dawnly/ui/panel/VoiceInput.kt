@@ -22,6 +22,8 @@ class VoiceInput(
         )
 
         fun onFailed()
+
+        fun onLevel(rms: Float)
     }
 
     private var recognizer: SpeechRecognizer? = null
@@ -62,7 +64,7 @@ class VoiceInput(
 
             override fun onBeginningOfSpeech() = Unit
 
-            override fun onRmsChanged(rmsdB: Float) = Unit
+            override fun onRmsChanged(rmsdB: Float) = listener.onLevel(rmsdB)
 
             override fun onBufferReceived(buffer: ByteArray?) = Unit
 

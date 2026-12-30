@@ -129,4 +129,5 @@
         <item quantity="many">%d de notifications nouvelles</item>
         <item quantity="other">%d nouvelles notifications</item>
     </plurals>
+    <string name="voice_note">Vous voyez le texte avant l’envoi.</string>
 </resources>

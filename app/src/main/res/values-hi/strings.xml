@@ -126,4 +126,5 @@
         <item quantity="one">%d नई सूचना</item>
         <item quantity="other">%d नई सूचनाएँ</item>
     </plurals>
+    <string name="voice_note">भेजने से पहले आप टेक्स्ट देखेंगे।</string>
 </resources>

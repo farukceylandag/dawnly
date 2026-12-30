@@ -126,4 +126,5 @@
         <item quantity="one">%d neue Benachrichtigung</item>
         <item quantity="other">%d neue Benachrichtigungen</item>
     </plurals>
+    <string name="voice_note">Du siehst den Text, bevor er gesendet wird.</string>
 </resources>

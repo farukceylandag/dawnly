@@ -123,4 +123,5 @@
     <plurals name="new_notifications">
         <item quantity="other">%d 条新通知</item>
     </plurals>
+    <string name="voice_note">发送前你会先看到文字。</string>
 </resources>

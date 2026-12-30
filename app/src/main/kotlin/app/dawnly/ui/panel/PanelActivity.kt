@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.HorizontalScrollView
@@ -62,6 +63,7 @@ class PanelActivity :
     private lateinit var send: TextView
     private lateinit var basket: TextView
     private var draft: String? = null
+    private var listening: ListeningView? = null
 
     private val language: String
         get() =
@@ -458,27 +460,64 @@ class PanelActivity :
         }
         if (!voice.isAvailable()) return toast(R.string.no_speech)
         textBeforeSpeaking = input.text.toString()
+        showListening()
         voice.start()
+    }
+
+    /** Laid over the sheet rather than replacing it, so a finger held on the mic stays held. */
+    private fun showListening() {
+        closeListening()
+        val row = style.row()
+        val view = ListeningView(style, this, sideways(row)) { voice.stop() }
+
+        fun fill() {
+            row.removeAllViews()
+            apps.shown(apps.targets(attached.isNotEmpty()), user.chosenApps).forEach { packageName ->
+                val cell =
+                    style.appCell(apps.name(packageName), apps.icon(packageName)) {
+                        target = packageName
+                        fill()
+                        showApps()
+                    }
+                cell.alpha = if (packageName == target) 1f else UNPICKED_ALPHA
+                row.addView(cell, LinearLayout.LayoutParams(style.dp(76), Style.WRAP))
+            }
+        }
+        fill()
+        addContentView(view, ViewGroup.LayoutParams(Style.MATCH, Style.MATCH))
+        listening = view
+    }
+
+    private fun closeListening() {
+        listening?.let { (it.parent as ViewGroup).removeView(it) }
+        listening = null
     }
 
     override fun onListening() {
         input.setHint(R.string.listening)
     }
 
+    override fun onLevel(rms: Float) {
+        listening?.level(rms)
+    }
+
     override fun onWords(
         words: String,
         final: Boolean,
     ) {
+        listening?.show(words)
         if (words.isNotEmpty()) {
             input.setText(listOf(textBeforeSpeaking, words).filter { it.isNotEmpty() }.joinToString("\n"))
         }
         if (final) {
+            closeListening()
             input.setHint(R.string.ask_hint)
             matchCommand(words)
         }
     }
 
     override fun onFailed() {
+        closeListening()
         input.setHint(R.string.ask_hint)
         toast(R.string.voice_failed)
     }
@@ -520,6 +559,7 @@ class PanelActivity :
         private const val STATE_TARGET = "target"
         private const val STATE_IMAGES = "images"
         private const val MICROPHONE_REQUEST = 1
+        private const val UNPICKED_ALPHA = 0.55f
         private const val SLIDE_MILLIS = 320L
         private const val MAX_INPUT_LINES = 5
         private const val THUMBNAIL_SAMPLE = 8

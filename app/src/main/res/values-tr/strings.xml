@@ -126,4 +126,5 @@
         <item quantity="one">%d yeni bildirim</item>
         <item quantity="other">%d yeni bildirim</item>
     </plurals>
+    <string name="voice_note">Göndermeden önce metni görürsün.</string>
 </resources>
