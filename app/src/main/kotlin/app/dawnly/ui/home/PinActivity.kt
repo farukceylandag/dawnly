@@ -76,7 +76,7 @@ class PinActivity : Activity() {
         if (manager.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null)) return accept(request, id)
         pending = id
         // Written down, so that the home screen does not take the number back while the phone is asking.
-        UserStore(this).pendingWidget = id
+        UserStore(this).pinWidget = id
         val consent =
             Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
@@ -138,7 +138,7 @@ class PinActivity : Activity() {
 
     private fun settled() {
         pending = AppWidgetManager.INVALID_APPWIDGET_ID
-        UserStore(this).pendingWidget = pending
+        UserStore(this).pinWidget = pending
     }
 
     private fun refused() = Toast.makeText(this, R.string.app_refused, Toast.LENGTH_LONG).show()

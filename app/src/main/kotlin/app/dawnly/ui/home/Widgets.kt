@@ -46,7 +46,9 @@ class Widgets(
 
     /** Gives back the numbers of widgets that are no longer anywhere. */
     fun keepOnly(ids: Set<Int>) =
-        host.appWidgetIds.filter { it !in ids && it != pending }.forEach(host::deleteAppWidgetId)
+        host.appWidgetIds.filter { it !in ids && it != pending && it != user.pinWidget }.forEach(
+            host::deleteAppWidgetId,
+        )
 
     fun name(id: Int): String = manager.getAppWidgetInfo(id)?.loadLabel(activity.packageManager).orEmpty()
 

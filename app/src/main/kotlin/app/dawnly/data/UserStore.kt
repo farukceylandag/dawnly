@@ -364,6 +364,11 @@ class UserStore(
         get() = preferences.getInt(PENDING_WIDGET, 0)
         set(value) = preferences.edit().putInt(PENDING_WIDGET, value).apply()
 
+    /** The one another app asked for, kept apart so that neither takes the other's number. */
+    var pinWidget: Int
+        get() = preferences.getInt(PIN_WIDGET, 0)
+        set(value) = preferences.edit().putInt(PIN_WIDGET, value).apply()
+
     /** Which of the accent colours, counting from 0. */
     var accent: Int
         get() = preferences.getInt(ACCENT, 0)
@@ -479,7 +484,7 @@ class UserStore(
         const val MOST = 5
         const val MOST_PAGES = 100
         const val LAST_QUESTION = "lastQuestion"
-        val NOT_KEPT = setOf(HOME_BEFORE, "lastQuestion", "lastQuestionAt", "pendingWidget")
+        val NOT_KEPT = setOf(HOME_BEFORE, "lastQuestion", "lastQuestionAt", "pendingWidget", "pinWidget")
         const val LAST_QUESTION_AT = "lastQuestionAt"
         const val APPS = "apps"
         const val WELCOMED = "welcomed"
@@ -491,6 +496,7 @@ class UserStore(
         const val HOME_BEFORE = "homeBefore"
         const val LISTED = "listPage"
         const val PENDING_WIDGET = "pendingWidget"
+        const val PIN_WIDGET = "pinWidget"
         const val ACCENT = "accent"
         const val BACKGROUND = "background"
         const val ANCHORED = "sevenRows"
