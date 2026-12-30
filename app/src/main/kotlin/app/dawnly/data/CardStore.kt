@@ -22,9 +22,11 @@ class CardStore(
     }
 
     /** A live card ends with its notification, the others stay until they expire. */
-    fun onNotificationRemoved(key: String) {
+    fun onNotificationRemoved(key: String): Boolean {
         val card = preferences.getString(key, null)?.let { fromJson(key, it) }
-        if (card?.group == Group.LIVE) preferences.edit().remove(key).apply()
+        if (card?.group != Group.LIVE) return false
+        preferences.edit().remove(key).apply()
+        return true
     }
 
     /** Removals that happened while the listener was not bound are never reported, so catch up. */

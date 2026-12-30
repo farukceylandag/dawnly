@@ -153,7 +153,7 @@ class TodayActivity : Activity() {
 
         val ask = style.iconButton(R.drawable.ic_second, getString(R.string.ask_ai))
         ask.setOnClickListener { askAbout(title, body) }
-        box.addView(ask, LinearLayout.LayoutParams(style.dp(48), style.dp(48)))
+        box.addView(ask, LinearLayout.LayoutParams(style.dp(48), style.dp(48)).apply { marginStart = style.dp(8) })
 
         box.setOnClickListener {
             if (hidden) {

@@ -28,7 +28,16 @@ class UserStore(
     var lastQuestion: String
         get() {
             val age = System.currentTimeMillis() - preferences.getLong(LAST_QUESTION_AT, 0)
-            return if (age > TimeUnit.DAYS.toMillis(1)) "" else preferences.getString(LAST_QUESTION, "").orEmpty()
+            if (age >
+                TimeUnit.DAYS.toMillis(1)
+            ) {
+                preferences
+                    .edit()
+                    .remove(LAST_QUESTION)
+                    .remove(LAST_QUESTION_AT)
+                    .apply()
+            }
+            return preferences.getString(LAST_QUESTION, "").orEmpty()
         }
         set(value) =
             preferences

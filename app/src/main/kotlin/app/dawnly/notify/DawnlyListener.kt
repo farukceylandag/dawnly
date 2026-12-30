@@ -31,8 +31,8 @@ class DawnlyListener : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(notification: StatusBarNotification) {
+        if (!store.onNotificationRemoved(notification.key)) return
         openIntents.remove(notification.key)
-        store.onNotificationRemoved(notification.key)
         onChange?.invoke()
     }
 

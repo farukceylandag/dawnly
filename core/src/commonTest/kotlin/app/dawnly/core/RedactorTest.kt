@@ -19,6 +19,13 @@ class RedactorTest {
     }
 
     @Test
+    fun masksCodesThatSitBesideAnotherSum() {
+        assertEquals("Code •••• TL 1.250,00", Redactor.hideCodes("Code 482913 TL 1.250,00"))
+        assertEquals("500 TL •••• is your code", Redactor.hideCodes("500 TL 482913 is your code"))
+        assertEquals("1500 ₽", Redactor.hideCodes("1500 ₽"))
+    }
+
+    @Test
     fun findsSumsOfMoney() {
         assertTrue(Redactor.hasAmount("₺250 spent"))
         assertTrue(Redactor.hasAmount("1.250,00 TL"))

@@ -53,6 +53,13 @@ fun Activity.showSheet(
     dialog.setContentView(style.sheetHolder(body, dialog::dismiss))
     dialog.window?.setLayout(Style.MATCH, Style.MATCH)
     dialog.show()
+    window.decorView.addOnAttachStateChangeListener(
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) = Unit
+
+            override fun onViewDetachedFromWindow(view: View) = dialog.dismiss()
+        },
+    )
 }
 
 private const val SHEET_RADIUS = 36

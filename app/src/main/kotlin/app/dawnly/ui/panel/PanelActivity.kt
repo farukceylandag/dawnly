@@ -59,6 +59,7 @@ class PanelActivity :
     private lateinit var appRow: LinearLayout
     private lateinit var send: TextView
     private lateinit var basket: TextView
+    private var draft: String? = null
 
     private val language: String
         get() =
@@ -78,7 +79,8 @@ class PanelActivity :
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(STATE_TEXT, input.text.toString())
+        outState.putString(STATE_TEXT, shared)
+        outState.putString(STATE_INPUT, input.text.toString())
         outState.putString(STATE_ACTION, actionName)
         outState.putString(STATE_PROMPT, prompt)
         outState.putString(STATE_TARGET, target)
@@ -87,6 +89,7 @@ class PanelActivity :
 
     private fun restore(state: Bundle) {
         shared = state.getString(STATE_TEXT).orEmpty()
+        draft = state.getString(STATE_INPUT)
         actionName = state.getString(STATE_ACTION).orEmpty()
         prompt = state.getString(STATE_PROMPT).orEmpty()
         target = state.getString(STATE_TARGET).orEmpty()
@@ -151,7 +154,7 @@ class PanelActivity :
 
     private fun textField(): EditText {
         val hint = if (attached.isEmpty()) R.string.ask_hint else R.string.note_hint
-        return style.field(getString(hint), shared, maxLines = MAX_INPUT_LINES)
+        return style.field(getString(hint), draft ?: shared, maxLines = MAX_INPUT_LINES)
     }
 
     private fun thumbnails(): View {
@@ -325,6 +328,7 @@ class PanelActivity :
         val tint = if (selected) style.ink else style.muted
         val caption = style.text(name, Style.Text.CAPTION, weight, tint, maxLines = 1)
         caption.gravity = Gravity.CENTER
+        caption.textAlignment = View.TEXT_ALIGNMENT_GRAVITY
         cell.addView(caption, LinearLayout.LayoutParams(style.dp(68), Style.WRAP))
         // One target per app, read out with its name and whether it is picked.
         cell.contentDescription = name
@@ -335,10 +339,12 @@ class PanelActivity :
         appRow.addView(cell, LinearLayout.LayoutParams(style.dp(70), Style.WRAP))
     }
 
-    private fun pickApps() {
-        val targets = apps.targets(attached.isNotEmpty())
+    private fun pickApps(withImage: Boolean = attached.isNotEmpty()) {
+        val targets = apps.targets(withImage)
+        val before = user.chosenApps ?: apps.shown(apps.targets(false), null).toSet()
         dialogs.pickApps(targets, apps.shown(targets, user.chosenApps).toSet()) {
-            user.chosenApps = it + user.chosenApps.orEmpty().filterNot { app -> app in targets }
+            user.chosenApps = it + before.filterNot { app -> app in targets }
+            if (target !in targets) target = apps.shown(targets, user.chosenApps).firstOrNull().orEmpty()
             showApps()
         }
     }
@@ -413,8 +419,9 @@ class PanelActivity :
         val texts = items.map { it.text }.filter { it.isNotEmpty() }.joinToString("\n\n") { "- $it" }
         val text = listOf(prompt, texts).filter { it.isNotEmpty() }.joinToString("\n\n")
         val pictures = items.map { it.image }.filter { it.isNotEmpty() }
-        if (pictures.isNotEmpty() && target !in apps.targets(true)) return pickApps()
+        if (pictures.isNotEmpty() && target !in apps.targets(true)) return pickApps(withImage = true)
         if (!sendTo(text, pictures)) return
+        pictures.forEach { images.file(it).setLastModified(System.currentTimeMillis()) }
         user.basket -= items.toSet()
         finish()
     }
@@ -486,6 +493,7 @@ class PanelActivity :
         const val EXTRA_TALK = "talk"
         const val EXTRA_TODAY = "today"
         private const val STATE_TEXT = "text"
+        private const val STATE_INPUT = "input"
         private const val STATE_ACTION = "action"
         private const val STATE_PROMPT = "prompt"
         private const val STATE_TARGET = "target"

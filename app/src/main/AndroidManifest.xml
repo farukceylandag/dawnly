@@ -40,6 +40,7 @@
             android:name=".ui.panel.PanelActivity"
             android:exported="true"
             android:theme="@style/Theme.Dawnly.Sheet"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

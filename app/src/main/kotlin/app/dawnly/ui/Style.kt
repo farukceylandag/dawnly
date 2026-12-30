@@ -80,6 +80,8 @@ class Style(
                 Weight.STRONG -> semiBold
             }
         setTextColor(tint)
+        // Follow the screen's side even when a notification is written in the other direction.
+        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         this.maxLines = maxLines
         if (maxLines != Int.MAX_VALUE) ellipsize = TextUtils.TruncateAt.END
     }
@@ -140,6 +142,7 @@ class Style(
         onClick: (View) -> Unit,
     ) = text(value, Text.BODY, Weight.STRONG, if (primary) onPrimary else ink).apply {
         gravity = Gravity.CENTER
+        textAlignment = View.TEXT_ALIGNMENT_GRAVITY
         if (primary) background = rounded(this@Style.primary, BUTTON_RADIUS)
         minHeight = dp(48)
         setOnClickListener(onClick)
