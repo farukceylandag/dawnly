@@ -62,7 +62,6 @@
     </plurals>
     <string name="settings">Ayarlar</string>
     <string name="settings_groups">Bugün ekranındaki gruplar</string>
-    <string name="settings_more">Daha fazla</string>
     <string name="apps_in_today">Bugün ekranındaki uygulamalar</string>
     <string name="search_apps">Uygulama ara</string>
     <string name="commands">Komutlar</string>

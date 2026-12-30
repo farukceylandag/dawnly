@@ -231,6 +231,17 @@ class Style(
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
+    /** Several apps' icons in one small overlapping row. */
+    fun stack(icons: List<Drawable>): Drawable? {
+        if (icons.isEmpty()) return null
+        val size = dp(TILE_DP)
+        val step = size * 2 / STACK_SHOWN
+        val all = LayerDrawable(icons.toTypedArray())
+        icons.indices.forEach { at -> all.setLayerInset(at, at * step, 0, (icons.lastIndex - at) * step, 0) }
+        all.setBounds(0, 0, size + step * icons.lastIndex, size)
+        return all
+    }
+
     /** An app's own icon, or one of ours, at the size the rows use. */
     private fun sized(picture: Drawable?) = picture?.apply { if (bounds.isEmpty) setBounds(0, 0, dp(28), dp(28)) }
 
@@ -727,6 +738,7 @@ class Style(
         private const val FIGURE_SP = 32f
         private const val SQUARE_RADIUS = 20
         private const val TILE_DP = 36
+        private const val STACK_SHOWN = 3
         private val SCALES = floatArrayOf(0.85f, 1f, 1.15f)
         private const val APP_DP = 64
         private const val SWATCH_DP = 36

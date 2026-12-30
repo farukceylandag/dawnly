@@ -63,7 +63,6 @@
     </plurals>
     <string name="settings">Réglages</string>
     <string name="settings_groups">Groupes dans Aujourd\'hui</string>
-    <string name="settings_more">Plus</string>
     <string name="apps_in_today">Applis dans Aujourd\'hui</string>
     <string name="search_apps">Chercher une appli</string>
     <string name="commands">Commandes</string>

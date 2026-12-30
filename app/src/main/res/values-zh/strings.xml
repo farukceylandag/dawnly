@@ -61,7 +61,6 @@
     </plurals>
     <string name="settings">设置</string>
     <string name="settings_groups">“今天”里的分组</string>
-    <string name="settings_more">更多</string>
     <string name="apps_in_today">“今天”里的应用</string>
     <string name="search_apps">搜索应用</string>
     <string name="commands">指令</string>

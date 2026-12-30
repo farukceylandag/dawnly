@@ -14,18 +14,15 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import app.dawnly.R
 import app.dawnly.ai.AiApps
-import app.dawnly.core.Group
 import app.dawnly.data.UserStore
 import app.dawnly.data.readAtMost
 import app.dawnly.ui.Style
 import app.dawnly.ui.icon
-import app.dawnly.ui.label
 import app.dawnly.ui.open
 import app.dawnly.ui.panel.PanelDialogs
 import app.dawnly.ui.photoFile
 import app.dawnly.ui.showScreen
 import app.dawnly.ui.showSheet
-import app.dawnly.ui.tint
 import app.dawnly.ui.unlockThen
 import app.dawnly.ui.widget.TodayWidget
 import java.io.IOException
@@ -59,65 +56,39 @@ class SettingsActivity : Activity() {
         list.removeAllViews()
         list.addView(style.text(getString(R.string.settings), Style.Text.DISPLAY, Style.Weight.STRONG))
 
-        section(R.string.your_ai_apps)
         val chosen = apps.shown(apps.targets(false), user.chosenApps)
         val names = chosen.joinToString { apps.name(it) }.ifEmpty { getString(R.string.choose_apps) }
-        row(style.link(names, picture = chosen.firstNotNullOfOrNull(apps::icon)) { pickApps() })
+        val icons = style.stack(chosen.mapNotNull(apps::icon).take(SHOWN))
+        val asked = style.link(getString(R.string.your_ai_apps), names, icons) { pickApps() }
+        list.addView(asked, style.below(18))
 
-        section(R.string.settings_groups)
-        Group.entries.forEach(::addGroup)
-
-        section(R.string.settings_more)
-        val todayApps =
-            style.link(
-                getString(R.string.apps_in_today),
-                picture = style.tile(R.drawable.ic_apps, R.color.group_mail),
-            ) {
-                startActivity(Intent(this, TodayAppsActivity::class.java))
-            }
-        row(todayApps)
-        row(
-            style.link(
-                getString(R.string.look),
-                picture = style.tile(R.drawable.ic_settings, R.color.group_developer),
-            ) {
-                startActivity(Intent(this, LookActivity::class.java))
-            },
-        )
+        newPane()
+        row(entry(R.string.look, R.drawable.ic_settings) { startActivity(Intent(this, LookActivity::class.java)) })
+        row(entry(R.string.today, R.drawable.ic_bell) { startActivity(Intent(this, TodayAppsActivity::class.java)) })
         row(homeRow())
         val widgets = getSystemService(AppWidgetManager::class.java)
         if (widgets.isRequestPinAppWidgetSupported) {
             row(
-                style.link(
-                    getString(R.string.widget_add),
-                    picture = style.tile(R.drawable.ic_summary, R.color.group_developer),
-                ) {
+                entry(R.string.widget_add, R.drawable.ic_apps) {
                     widgets.requestPinAppWidget(ComponentName(this, TodayWidget::class.java), null, null)
                 },
             )
         }
         val saved = user.commands.joinToString { it.name }
-        row(
-            style.link(getString(R.string.commands), saved, style.tile(R.drawable.ic_star, R.color.group_money)) {
-                showCommands()
-            },
-        )
-        row(
-            style.link(getString(R.string.back_up), picture = style.tile(R.drawable.ic_basket, R.color.group_mail)) {
-                pickFile(Intent.ACTION_CREATE_DOCUMENT, BACKUP_REQUEST)
-            },
-        )
-        row(
-            style.link(getString(R.string.restore), picture = style.tile(R.drawable.ic_reply, R.color.group_calendar)) {
-                pickFile(Intent.ACTION_OPEN_DOCUMENT, RESTORE_REQUEST)
-            },
-        )
-        row(
-            style.link(getString(R.string.privacy), picture = style.tile(R.drawable.ic_lock, R.color.group_messages)) {
-                showPrivacy()
-            },
-        )
+        row(entry(R.string.commands, R.drawable.ic_star, saved) { showCommands() })
+
+        newPane()
+        row(entry(R.string.back_up, R.drawable.ic_save) { pickFile(Intent.ACTION_CREATE_DOCUMENT, BACKUP_REQUEST) })
+        row(entry(R.string.restore, R.drawable.ic_restore) { pickFile(Intent.ACTION_OPEN_DOCUMENT, RESTORE_REQUEST) })
+        row(entry(R.string.privacy, R.drawable.ic_lock) { showPrivacy() })
     }
+
+    private fun entry(
+        title: Int,
+        glyph: Int,
+        note: String = "",
+        onClick: () -> Unit,
+    ) = style.link(getString(title), note, style.tile(glyph, R.color.tile)) { onClick() }
 
     override fun onPause() {
         super.onPause()
@@ -191,7 +162,7 @@ class SettingsActivity : Activity() {
 
     private fun homeRow(): View {
         val state = getString(if (isHome()) R.string.on else R.string.off)
-        return style.link(getString(R.string.home_app), state, style.tile(R.drawable.ic_home, R.color.group_shopping)) {
+        return entry(R.string.home_app, R.drawable.ic_home, state) {
             when {
                 isHome() -> open(Intent(Settings.ACTION_HOME_SETTINGS))
                 Build.MANUFACTURER.equals("xiaomi", ignoreCase = true) -> warnAboutGestures()
@@ -222,27 +193,12 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun section(title: Int) {
-        list.addView(style.label(getString(title)), style.below(18))
+    private fun newPane() {
         pane = style.pane()
-        list.addView(pane, style.below(8))
+        list.addView(pane, style.below(14))
     }
 
     private fun row(view: View) = with(style) { pane.row(view) }
-
-    private fun addGroup(group: Group) {
-        val note = if (group == Group.MONEY) getString(R.string.money_hidden) else ""
-        row(
-            style.toggle(
-                getString(group.label),
-                note,
-                group.name !in user.hiddenGroups,
-                style.tile(group.icon, group.tint),
-            ) { on ->
-                user.hiddenGroups = if (on) user.hiddenGroups - group.name else user.hiddenGroups + group.name
-            },
-        )
-    }
 
     private fun pickApps() {
         val targets = apps.targets(false)
@@ -283,5 +239,6 @@ class SettingsActivity : Activity() {
         const val RESTORE_REQUEST = 21
         const val LARGEST = 1_000_000
         const val HOME_REQUEST = 1
+        const val SHOWN = 3
     }
 }

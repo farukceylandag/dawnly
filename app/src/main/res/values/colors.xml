@@ -50,4 +50,5 @@
     <color name="lilac_two">#668C2F8C</color>
     <color name="lilac_three">#CCF0B6E0</color>
     <color name="lilac_sheet">#C7EEE6FA</color>
+    <color name="tile">#12000000</color>
 </resources>

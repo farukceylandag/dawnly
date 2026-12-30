@@ -64,7 +64,6 @@
     </plurals>
     <string name="settings">Настройки</string>
     <string name="settings_groups">Группы в «Сегодня»</string>
-    <string name="settings_more">Ещё</string>
     <string name="apps_in_today">Приложения в «Сегодня»</string>
     <string name="search_apps">Поиск приложений</string>
     <string name="commands">Команды</string>
